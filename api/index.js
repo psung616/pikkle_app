@@ -798,10 +798,16 @@ async function main(req, res) {
   try {
     const dbh = db();
     if (!dbh) {
+      /* 어떤 경로로 들어왔는지 함께 돌려줘 라우팅을 바로 확인할 수 있게 한다 */
+      const u = String(req.url || '/');
+      const qi = u.indexOf('?');
+      const endpoint = String(req.method || 'GET').toUpperCase() + ' /api/' +
+        routeOf(req, queryParams(qi >= 0 ? u.slice(qi + 1) : ''));
       sendJson(res, 503, {
         ok: false,
         mode: 'static',
         error: 'no_database_url',
+        endpoint: endpoint,
         message: '아직 DB가 연결되지 않았어요 (Vercel에 Neon DATABASE_URL을 붙이면 켜집니다)'
       });
       return;
