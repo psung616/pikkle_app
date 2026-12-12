@@ -1701,13 +1701,16 @@ function drawRouteMap(nowArg) {
       /* label box reserved so neighbours don't overlap the pop-up */
       labelBoxes.push({ x1: px0, y1: py0, x2: px0 + pw, y2: cy + 6 });
     } else {
-      /* small name pill with collision avoidance */
+      /* small name pill: try right of the badge, then nudge up/down before giving up */
       g.font = '600 10.5px Pretendard, system-ui, sans-serif';
       const tw = g.measureText(s.name).width;
-      const lx = x + rad + 5, ly = cy;
-      const box = { x1: lx - 3, y1: ly - 8, x2: lx + tw + 5, y2: ly + 8 };
-      const clash = labelBoxes.some(b => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2));
-      if (!clash) {
+      const lx = x + rad + 5;
+      for (const dy of [0, 15, -15, 30, -30]) {
+        const ly = cy + dy;
+        if (ly < 10 || ly > h - 10) continue;
+        const box = { x1: lx - 3, y1: ly - 8, x2: lx + tw + 5, y2: ly + 8 };
+        const clash = labelBoxes.some(b => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2));
+        if (clash) continue;
         labelBoxes.push(box);
         rr(g, box.x1, box.y1, box.x2 - box.x1, 16, 8);
         g.fillStyle = isDark() ? 'rgba(14,18,16,.62)' : 'rgba(255,252,245,.85)';
@@ -1715,6 +1718,7 @@ function drawRouteMap(nowArg) {
         g.textAlign = 'left'; g.textBaseline = 'middle';
         g.fillStyle = isDark() ? 'rgba(240,232,214,.92)' : 'rgba(48,44,36,.86)';
         g.fillText(s.name, lx, ly + 0.5);
+        break;
       }
     }
   }
@@ -1768,8 +1772,10 @@ function stopDetailHtml(st) {
     : '<div class="mini-empty">이 도시 사진은 아직 없어요.<br>아래 버튼으로 올리면 이 도시 핀에 붙어요.</div>';
   const legRow = (a, b, dir) => {
     if (!a || !b) {
-      const end = a ? esc(a.name) + ' 출발' : esc(b.name) + ' 도착';
-      return '<div class="leg"><span>' + dir + '</span><b>' + end + '</b><em>여행 ' + (a ? '시작' : '끝') + '</em></div>';
+      if (dir === '이전') {
+        return '<div class="leg"><span>이전</span><b>인천 → ' + esc(b.name) + '</b><em>여행 시작 · 3/27 09:45 도착</em></div>';
+      }
+      return '<div class="leg"><span>다음</span><b>' + esc(a.name) + ' → 인천</b><em>여행 끝 · 4/10 11:10 출발</em></div>';
     }
     const L = legInfo(a, b);
     return '<div class="leg"><span>' + dir + '</span><b>' + esc(a.name) + ' → ' + esc(b.name) + '</b>' +
