@@ -142,6 +142,13 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
   padding:3px 8px;border-radius:99px;background:var(--gold);color:#241703;
 }
 .dday.live{background:var(--euca-2);color:#12200f}
+.sync-badge{
+  display:none;flex:0 0 auto;font-size:10px;font-weight:700;letter-spacing:.02em;
+  padding:3px 7px;border-radius:99px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink-3);white-space:nowrap;
+}
+.sync-badge.on{display:inline-block;color:var(--euca-2);border-color:currentColor}
+.sync-badge.off{display:inline-block}
 .icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:15px}
 .icon-btn.spin{animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -456,6 +463,7 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
       <div class="board-title">
         <h1>🇦🇺 호주 로드트립</h1>
         <span class="dday" id="boardDday">D-104</span>
+        <span class="sync-badge" id="syncBadge" title="저장 방식">이 기기에만</span>
       </div>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침">↻</button>
     </header>
@@ -578,8 +586,124 @@ function toast(msg) {
    localStorage('tg_static_state')에 저장하고, 백엔드가 있으면 예전처럼 api를 씁니다. */
 const STATIC_KEY = 'tg_static_state';
 let IS_STATIC = !(window.initialData && window.initialData.trip);
+let DB_LIVE = false;
 
 function nowIso() { return new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'); }
+
+/* 상단 배지: DB에 저장 중인지, 이 기기에만 저장하는지 */
+function setSyncBadge(live, why) {
+  const el = $('#syncBadge');
+  if (!el) return;
+  el.classList.remove('on', 'off');
+  if (live) {
+    el.classList.add('on');
+    el.textContent = '☁ 함께 저장';
+    el.title = 'Neon DB에 저장돼 두 휴대폰이 같은 상태를 봐요';
+  } else {
+    el.classList.add('off');
+    el.textContent = why === 'error' ? '저장 오류' : '이 기기에만';
+    el.title = why === 'error'
+      ? '서버에 닿지 못해 이 브라우저에만 저장해요'
+      : 'Vercel에 Neon DB를 붙이면 두 휴대폰이 함께 봐요';
+  }
+}
+
+/* 서버 응답({ ok, mode:'neon', state, ... })에서 상태만 꺼낸다 */
+function stateFromFeed(d) {
+  if (!d || typeof d !== 'object') return null;
+  if (d.state && d.state.trip) return d.state;
+  if (d.trip) return d;
+  return null;
+}
+
+/* 서버 상태를 localStorage에 가볍게 캐시해 두면 다음에 열 때 바로 그려진 뒤
+   DB 값으로 맞춰진다 (사진 본문은 빼고 목록만) */
+function cacheSharedState() {
+  if (IS_STATIC || !S) return;
+  try {
+    const light = JSON.parse(JSON.stringify(S));
+    (light.photos || []).forEach(p => { delete p.thumbDataUrl; delete p.dataUrl; });
+    localStorage.setItem(STATIC_KEY, JSON.stringify(light));
+  } catch (e) { /* 저장 공간이 없으면 넘어간다 */ }
+}
+
+/* DB가 연결되기 전에 이 브라우저에만 있던 기록은 따로 백업해 둔다 */
+function backupLocalState() {
+  const local = readStaticState();
+  if (!local) return;
+  try {
+    const key = STATIC_KEY + '_backup_' + nowIso().slice(0, 10);
+    localStorage.setItem(key, JSON.stringify(local));
+  } catch (e) { /* 공간 부족하면 백업 생략 */ }
+}
+
+/* ---- first-run migration: 이 기기에만 있던 사진을 DB로 올린다 ---- */
+const MIGRATED_KEY = 'tg_db_migrated_v1';
+
+async function migrateLocalPhotos() {
+  let moved = 0;
+  try {
+    if (localStorage.getItem(MIGRATED_KEY)) return 0;
+  } catch (e) { return 0; }
+  const local = readStaticState();
+  const list = (local && local.photos) || [];
+  for (const p of list) {
+    if (!p || !p.dataUrl) continue;
+    try {
+      const r = await api('photos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          image_base64: String(p.dataUrl).split(',').pop(),
+          thumb_base64: p.thumbDataUrl ? String(p.thumbDataUrl).split(',').pop() : '',
+          lat: p.lat, lng: p.lng, caption: p.caption || '',
+          taken_at: p.taken_at || '', location_name: p.place || '',
+          country_code: p.country || '', by: p.by || ''
+        })
+      });
+      if (r && r.state) S = r.state;
+      moved++;
+    } catch (e) { /* 한 장 실패는 건너뛴다 */ }
+  }
+  try { localStorage.setItem(MIGRATED_KEY, nowIso()); } catch (e) { /* noop */ }
+  if (moved) {
+    cacheSharedState();
+    renderAll(true);
+    toast('이 기기에 있던 사진 ' + moved + '장을 DB로 옮겼어요');
+  }
+  return moved;
+}
+
+/* Vercel /api/feed 가 살아 있으면 DB 모드로, 503(no_database_url)·404·
+   네트워크 오류면 예전처럼 localStorage 모드로 내려간다. */
+async function connectBackend() {
+  let res = null, data = null;
+  try {
+    res = await fetch('api/feed', { cache: 'no-store', headers: { 'Accept': 'application/json' } });
+    const txt = await res.text();
+    try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+  } catch (e) { res = null; data = null; }
+
+  const fresh = (res && res.ok) ? stateFromFeed(data) : null;
+  if (fresh) {
+    backupLocalState();
+    S = fresh;
+    IS_STATIC = false;
+    DB_LIVE = true;
+    setSyncBadge(true);
+    renderAll(true);
+    toast('Neon DB에 연결됐어요 · 두 휴대폰이 함께 저장돼요');
+    return true;
+  }
+
+  IS_STATIC = true;
+  DB_LIVE = false;
+  const status = res ? res.status : 0;
+  const broken = !!status && status !== 404 && status !== 405 && status !== 503;
+  setSyncBadge(false, broken ? 'error' : '');
+  if (broken) toast('서버에 닿지 못해 이 브라우저에만 저장해요');
+  return false;
+}
 
 function persistState() {
   try {
@@ -836,16 +960,26 @@ async function api(path, opts) {
   if (!res.ok) {
     if (!data && (res.status === 404 || res.status === 405)) {
       IS_STATIC = true;
+      setSyncBadge(false);
       return localApi(path, opts);
     }
-    throw new Error((data && data.error) || ('HTTP ' + res.status));
+    if (data && data.error === 'no_database_url') {
+      /* 아직 DB가 붙지 않은 배포: 이 기기 저장으로 되돌린다 */
+      IS_STATIC = true;
+      DB_LIVE = false;
+      setSyncBadge(false);
+      return localApi(path, opts);
+    }
+    throw new Error((data && (data.message || data.error)) || ('HTTP ' + res.status));
   }
   if (data && data.error) throw new Error(data.error);
-  if (!data || (method === 'GET' && !data.trip)) {
+  if (!data || (method === 'GET' && !data.trip && !(data.state && data.state.trip))) {
     /* api 대신 index.html이 돌아온 경우 = 백엔드 없음 */
     IS_STATIC = true;
+    setSyncBadge(false);
     return localApi(path, opts);
   }
+  if (!DB_LIVE) { DB_LIVE = true; setSyncBadge(true); }
   return data;
 }
 const jsonPatch = (path, body) => api(path, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -1466,7 +1600,8 @@ async function refresh() {
     return;
   }
   const d = await api('feed');
-  if (d && d.trip) { S = d; renderAll(true); }
+  const st = stateFromFeed(d);
+  if (st) { S = st; renderAll(true); cacheSharedState(); }
 }
 
 /* ------------------------------------------------------------ route tab */
@@ -2727,7 +2862,7 @@ $('#uploadBtn').onclick = async () => {
     const body = {
       image_base64: p.b64, thumb_base64: p.tb64,
       lat: p.lat, lng: p.lng, caption: cap,
-      taken_at: p.taken || '', country_code: cc || '',
+      taken_at: p.taken || '', country_code: cc || countryAt(p.lat, p.lng) || '',
       location_name: p.place || (p.lat != null ? placeName(p.lat, p.lng, '') : '')
     };
     try {
@@ -2944,7 +3079,7 @@ $('#lightboxDelete').onclick = async () => {
 };
 
 /* ================================================================ boot */
-function boot() {
+async function boot() {
   loadPalette();
   sizeCanvas();
   const init = window.initialData;
@@ -2958,7 +3093,20 @@ function boot() {
   renderStats();
   renderAll(true);
   startGlobe();
-  if (!IS_STATIC) refresh().catch(() => {});
+
+  if (init && init.trip) {
+    refresh().catch(() => {});
+    return;
+  }
+  /* 먼저 /api/feed 로 Neon DB가 붙었는지 본다. 붙어 있으면 서버 상태로
+     바꾸고 이후 저장은 전부 서버로, 아니면 브라우저 저장을 그대로 쓴다. */
+  try {
+    const live = await connectBackend();
+    if (live) {
+      await migrateLocalPhotos();
+      cacheSharedState();
+    }
+  } catch (e) { /* 연결 확인 실패는 정적 모드 유지 */ }
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -2969,7 +3117,7 @@ document.addEventListener('visibilitychange', () => {
 
 window.addEventListener('resize', () => { sizeCanvas(); if (G.alive) drawGlobe(); drawRouteMap(); });
 
-boot();
+boot().catch(() => {});
 </script>
 </body>
 </html>

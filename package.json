@@ -1,0 +1,15 @@
+{
+  "name": "travel-globe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "트래블 글로브 & 호주 로드트립 보드 — 정적 프론트엔드 + Vercel 서버리스 API + Neon Postgres",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "check": "node --check api/index.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  }
+}
