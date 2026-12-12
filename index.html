@@ -1171,11 +1171,12 @@ function stopDetailHtml(s) {
   const lat = s.lat.toFixed(4), lng = s.lng.toFixed(4);
   const day = (S && S.days ? S.days : []).find(d => d.day === s.day);
   const when = day ? 'Day ' + day.day + ' · ' + fmtDate(day.date, false) : '';
+  const inPickle = !!(window.initialData && window.initialData.trip);
   return '<div class="stop-detail">' +
     '<div class="row" style="justify-content:space-between"><b>' + esc(s.name) + '</b>' +
     '<span class="tiny muted">' + esc(when) + '</span></div>' +
     '<div class="addr">' + esc(ADDR[s.id] || '') + '</div>' +
-    '<iframe src="embed/googlemap/' + lat + ',' + lng + ',12" loading="lazy" title="' + esc(s.name) + ' 지도"></iframe>' +
+    (inPickle ? '<iframe src="embed/googlemap/' + lat + ',' + lng + ',12" loading="lazy" title="' + esc(s.name) + ' 지도"></iframe>' : '') +
     '<a href="https://maps.google.com/?q=' + lat + ',' + lng + '" target="_blank" rel="noreferrer">Google 지도에서 열기 →</a>' +
     '</div>';
 }
