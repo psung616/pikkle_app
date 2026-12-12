@@ -20,6 +20,7 @@
    저장해도 한쪽이 덮어쓰지 않습니다.
    ===================================================================== */
 
+const API_VERSION = 'neon-2026-12-12';
 const STATE_ID = 'main';
 const PHOTO_LIMIT = 120;                    /* 피드에 싣는 최근 사진 수 (Flask 백엔드와 동일) */
 const MAX_PHOTO_B64 = 320 * 1024;           /* base64 문자열 길이 상한 */
@@ -679,6 +680,7 @@ async function handle(req, res) {
     sendJson(res, 200, {
       ok: true,
       mode: 'neon',
+      api: API_VERSION,
       driver: typeof client === 'object' && client && client.raw ? 'serverless' : 'http',
       state_id: STATE_ID,
       version: loaded.version,
@@ -807,6 +809,7 @@ async function main(req, res) {
         ok: false,
         mode: 'static',
         error: 'no_database_url',
+        api: API_VERSION,
         endpoint: endpoint,
         message: '아직 DB가 연결되지 않았어요 (Vercel에 Neon DATABASE_URL을 붙이면 켜집니다)'
       });
