@@ -1113,7 +1113,7 @@ $('#btnReset').onclick = () => {
 };
 $('#pvClose').onclick = () => selectCountry(null);
 $('#pvOpen').onclick = () => {
-  const iso = $('#pvOpen').dataset.iso;
+  const iso = $('#pvOpen').dataset.iso || 'AUS';
   if (iso === 'AUS') openBoard();
   else { openBoard(); setTimeout(openPhotoSheet, 220); }
 };
