@@ -186,7 +186,9 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 /* route */
 /* route */
 .map-wrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--sea);min-width:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
-#routeMap{display:block;width:100%;height:360px;touch-action:manipulation;cursor:pointer}
+#routeMap{display:block;width:100%;height:360px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#routeMap.dragging{cursor:grabbing}
+.map-hint{font-size:10px;font-weight:700;color:var(--ink-3);text-align:right;padding:5px 3px 0;letter-spacing:.01em}
 @media (min-width:820px){ #routeMap{height:520px} }
 .map-legend{position:absolute;left:10px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:10.5px;color:var(--ink-2);background:color-mix(in srgb,var(--card) 85%,transparent);padding:5px 8px;border-radius:8px;border:1px solid var(--line)}
 .map-legend span{display:flex;align-items:center;gap:4px}
@@ -1372,7 +1374,9 @@ function mapTween(tlon, tlat, tz, dur) {
 function focusStop(id) {
   const st = STOPS.find(s => s.id === id);
   if (!st) return;
-  mapTween(st.lng, st.lat + 0.8, 1.8, 680);
+  /* keep a deeper manual zoom instead of pulling it back to 1.8 */
+  const z = clamp(Math.max(1.8, mapCam.z), MAP_Z_MIN, MAP_Z_MAX);
+  mapTween(st.lng, st.lat + 0.8, z, 680);
   mapCam.focus = id;
   mapPulseFrom = performance.now();
   mapPulseUntil = performance.now() + 7000;
@@ -1383,6 +1387,54 @@ function resetMapView() {
   mapTween(MAP_CENTER.lon, MAP_CENTER.lat, 1, 620);
   mapPulseFrom = performance.now();
   mapPulseUntil = performance.now() + 1200;
+  mapKick();
+}
+
+/* ---------- free pan / zoom on the Australia map ---------- */
+const MAP_Z_MIN = 1, MAP_Z_MAX = 3.2;
+
+/* keep the camera inside the map bounds for the current zoom (no tween) */
+function mapClampNow() {
+  const cv = $('#routeMap');
+  if (!cv) return;
+  const r = cv.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const s = mapBaseScale(r.width, r.height) * mapCam.z;
+  const halfLon = r.width / 2 / (MAP_KX * s), halfLat = r.height / 2 / s;
+  const spanLon = (MAPB.lonMax - MAPB.lonMin) / 2, spanLat = (MAPB.latMax - MAPB.latMin) / 2;
+  mapCam.lon = halfLon >= spanLon ? MAP_CENTER.lon : clamp(mapCam.lon, MAPB.lonMin + halfLon, MAPB.lonMax - halfLon);
+  mapCam.lat = halfLat >= spanLat ? MAP_CENTER.lat : clamp(mapCam.lat, MAPB.latMin + halfLat, MAPB.latMax - halfLat);
+}
+/* geographic point under a canvas pixel */
+function mapGeoAt(mx, my) {
+  const cv = $('#routeMap');
+  if (!cv) return null;
+  const r = cv.getBoundingClientRect();
+  if (!r.width || !r.height) return null;
+  const s = mapBaseScale(r.width, r.height) * mapCam.z;
+  return {
+    lon: mapCam.lon + (mx - r.width / 2) / (MAP_KX * s),
+    lat: mapCam.lat - (my - r.height / 2) / s
+  };
+}
+/* zoom while keeping the point under (mx,my) fixed */
+function mapZoomAt(mx, my, nz) {
+  const cv = $('#routeMap');
+  if (!cv) return;
+  const r = cv.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const geo = mapGeoAt(mx, my);
+  if (!geo) return;
+  const z = clamp(nz, MAP_Z_MIN, MAP_Z_MAX);
+  const s = mapBaseScale(r.width, r.height) * z;
+  mapCam.z = z;
+  mapCam.lon = geo.lon - (mx - r.width / 2) / (MAP_KX * s);
+  mapCam.lat = geo.lat + (my - r.height / 2) / s;
+  mapClampNow();
+  mapCam.flon = mapCam.tlon = mapCam.lon;
+  mapCam.flat = mapCam.tlat = mapCam.lat;
+  mapCam.fz = mapCam.tz = z;
+  mapCam.anim = false;
   mapKick();
 }
 
@@ -1740,12 +1792,94 @@ function drawRouteMap(nowArg) {
   }
 }
 
-/* tap a city pin on the canvas */
+/* tap a city pin on the canvas · drag to pan · pinch / ⌘+wheel to zoom */
 function wireMap() {
   const cv = $('#routeMap');
   if (!cv || cv.dataset.wired) return;
   cv.dataset.wired = '1';
+
+  const ptrs = new Map();          /* pointerId -> {x,y} in canvas pixels */
+  let drag = null;                 /* { x, y, x0, y0, moved } last applied client pos */
+  let pinch = null;                /* { d0, z0 } */
+  let swallowClick = false;        /* a drag just ended: the click that follows is not a tap */
+  const DRAG_SLOP = 6;
+
+  const localPt = e => {
+    const r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  const syncCam = () => {
+    mapCam.flon = mapCam.tlon = mapCam.lon;
+    mapCam.flat = mapCam.tlat = mapCam.lat;
+  };
+
+  cv.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    swallowClick = false;
+    ptrs.set(e.pointerId, localPt(e));
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    mapCam.anim = false;
+    if (ptrs.size === 1) {
+      pinch = null;
+      drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false };
+    } else if (ptrs.size === 2) {
+      const a = [...ptrs.values()];
+      pinch = { d0: Math.max(12, Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y)), z0: mapCam.z };
+      if (drag) drag.moved = true;   /* two fingers is never a tap */
+    }
+  });
+
+  cv.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, localPt(e));
+
+    /* pinch zoom around the midpoint */
+    if (ptrs.size >= 2 && pinch) {
+      const a = [...ptrs.values()];
+      const d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+      if (pinch.d0 > 4) mapZoomAt((a[0].x + a[1].x) / 2, (a[0].y + a[1].y) / 2, pinch.z0 * (d / pinch.d0));
+      drag && (drag.moved = true);
+      return;
+    }
+
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < DRAG_SLOP) return;
+    drag.moved = true;
+    const r = cv.getBoundingClientRect();
+    const s = mapBaseScale(r.width, r.height) * mapCam.z;
+    mapCam.lon -= (e.clientX - drag.x) / (MAP_KX * s);
+    mapCam.lat += (e.clientY - drag.y) / s;
+    mapClampNow();
+    syncCam();
+    drag.x = e.clientX; drag.y = e.clientY;
+    cv.classList.add('dragging');
+    mapKick();
+  });
+
+  const endPointer = e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    try { cv.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (ptrs.size < 2) pinch = null;
+    if (ptrs.size === 0) {
+      swallowClick = !!(drag && drag.moved);
+      drag = null;
+      cv.classList.remove('dragging');
+    }
+  };
+  cv.addEventListener('pointerup', endPointer);
+  cv.addEventListener('pointercancel', endPointer);
+
+  /* ⌘/Ctrl + wheel zooms; a plain wheel keeps scrolling the page */
+  cv.addEventListener('wheel', e => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    const p = localPt(e);
+    mapZoomAt(p.x, p.y, mapCam.z * (e.deltaY < 0 ? 1.12 : 1 / 1.12));
+  }, { passive: false });
+
   cv.addEventListener('click', e => {
+    if (swallowClick) { swallowClick = false; return; }   /* end of a drag, not a tap */
     const r = cv.getBoundingClientRect();
     const mx = e.clientX - r.left, my = e.clientY - r.top;
     let best = null, bd = 36;
@@ -1837,11 +1971,23 @@ function selectStop(id, fromMap) {
   const card = $('#stopCard');
   if (card) { card.innerHTML = stopDetailHtml(st); wireStopCard(card); }
   $$('#stopsScroll .chip').forEach(c => c.classList.toggle('on', c.dataset.stop === id));
-  const chip = $('#stopsScroll .chip.on');
-  if (chip && chip.scrollIntoView) chip.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  centerChip($('#stopsScroll .chip.on'));
   updateMapLeg(id);
   focusStop(id);
-  if (fromMap && card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  /* no vertical scrolling here on purpose: the page must stay exactly where it is */
+}
+
+/* scroll ONLY the horizontal chip bar so the active city is centred */
+function centerChip(chip) {
+  const bar = $('#stopsScroll');
+  if (!chip || !bar) return;
+  const br = bar.getBoundingClientRect(), cr = chip.getBoundingClientRect();
+  const left = bar.scrollLeft + (cr.left - br.left) - (bar.clientWidth - cr.width) / 2;
+  const max = Math.max(0, bar.scrollWidth - bar.clientWidth);
+  const target = Math.max(0, Math.min(max, left));
+  if (Math.abs(target - bar.scrollLeft) < 1) return;
+  if (bar.scrollTo) bar.scrollTo({ left: target, behavior: 'smooth' });
+  else bar.scrollLeft = target;
 }
 
 function renderRoutePanel() {
@@ -1866,6 +2012,7 @@ function renderRoutePanel() {
           '<span><i class="dot" style="background:var(--gold-2)"></i>선택</span>' +
           '<span><i class="dot" style="background:var(--terra)"></i>사진</span>' +
         '</div></div>' +
+      '<div class="map-hint">🖐 지도를 끌어서 이동 · 두 손가락(⌘+휠)로 확대</div>' +
       '<div class="stops-scroll" id="stopsScroll">' + STOPS.map(s =>
         '<button class="chip ' + (s.id === st.id ? 'on' : '') + '" data-stop="' + s.id + '">' +
         '<b>' + esc(s.name) + '</b><span>' + esc(s.sub) + '</span></button>').join('') + '</div>' +
