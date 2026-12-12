@@ -1588,6 +1588,24 @@ function drawRouteMap(nowArg) {
 
   /* ---------- city pins (2.5D elevated) */
   const labelBoxes = [];
+  /* reserve the selected city's pop-up area first so other labels step around it */
+  const selS = STOPS.find(s => s.id === selectedStop);
+  if (selS) {
+    const sx = P.px(selS.lng), sy = P.py(selS.lat);
+    if (!(sx < -60 || sx > w + 60 || sy < -60 || sy > h + 60)) {
+      const scy = sy - 21 - 13;
+      const sday = (S && S.days ? S.days : []).find(d => d.day === selS.day);
+      const s2 = (sday ? 'Day ' + sday.day : '') + (selS.sub ? (sday ? ' · ' : '') + selS.sub : '');
+      g.font = '800 12px Pretendard, system-ui, sans-serif';
+      let sw = g.measureText(selS.name).width;
+      g.font = '600 9.5px Pretendard, system-ui, sans-serif';
+      sw = Math.max(sw, s2 ? g.measureText(s2).width : 0);
+      const spw = sw + 20, sph = s2 ? 34 : 23;
+      const spx = clamp(sx - spw / 2, 4, Math.max(4, w - spw - 4));
+      const spy = Math.max(4, scy - 13 - 10 - sph);
+      labelBoxes.push({ x1: spx, y1: spy, x2: spx + spw, y2: scy + 6 });
+    }
+  }
   const ordered = STOPS.slice().sort((a, b) => (a.id === selectedStop ? 1 : 0) - (b.id === selectedStop ? 1 : 0));
   for (const s of ordered) {
     const x = P.px(s.lng), y = P.py(s.lat);
@@ -1698,8 +1716,6 @@ function drawRouteMap(nowArg) {
         g.fillText(l2, px0 + 10, py0 + 24);
       }
 
-      /* label box reserved so neighbours don't overlap the pop-up */
-      labelBoxes.push({ x1: px0, y1: py0, x2: px0 + pw, y2: cy + 6 });
     } else {
       /* small name pill: try right of the badge, then nudge up/down before giving up */
       g.font = '600 10.5px Pretendard, system-ui, sans-serif';
