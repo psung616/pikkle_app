@@ -418,7 +418,7 @@ function routeOf(req, query) {
     let altDecoded = '';
     try { altDecoded = decodeURIComponent(alt); } catch (e) { altDecoded = alt; }
     altDecoded = altDecoded.replace(/\/+$/, '');
-    if (knownRoute(altDecoded)) r = altDecoded;
+    if (altDecoded && knownRoute(altDecoded)) r = altDecoded;
   }
   if (r === 'index' || r === 'index.js') r = '';
   return r;
