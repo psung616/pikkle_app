@@ -1806,7 +1806,7 @@ function wireMap() {
 
   const localPt = e => {
     const r = cv.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    return { x: e.clientX - r.left, y: e.clientY - r.top, cx: e.clientX, cy: e.clientY };
   };
   const syncCam = () => {
     mapCam.flon = mapCam.tlon = mapCam.lon;
@@ -1861,6 +1861,11 @@ function wireMap() {
     ptrs.delete(e.pointerId);
     try { cv.releasePointerCapture(e.pointerId); } catch (_) {}
     if (ptrs.size < 2) pinch = null;
+    if (ptrs.size === 1 && drag) {
+      /* one finger left after a pinch: carry on panning from where it is now */
+      const p = [...ptrs.values()][0];
+      drag.x = p.cx; drag.y = p.cy;
+    }
     if (ptrs.size === 0) {
       swallowClick = !!(drag && drag.moved);
       drag = null;
