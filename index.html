@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#F5F0E6">
+<title>트래블 글로브</title>
+<style>
+:root{
+  --paper:#F5F0E6; --paper-2:#EFE7D6; --sea:#DCE5E8; --sea-2:#C7D6DD;
+  --ink:#2C2A29; --ink-2:#6B655C; --ink-3:#9A9387;
+  --gold:#D97706; --gold-2:#F59E0B; --gold-3:#FCE3B0;
+  --line:#E1D7C3; --card:#FFFCF5; --card-2:#FBF6EA;
+  --euca:#8CA98B; --euca-2:#6D8A6C; --terra:#C97B5A;
+  --shadow:rgba(70,58,40,.13); --shadow-2:rgba(70,58,40,.07);
+  --land:#E4DDD0; --land-line:#CFC5B2;
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#131619; --paper-2:#191D21; --sea:#1A252C; --sea-2:#0F181E;
+    --ink:#EDE6D6; --ink-2:#ADA597; --ink-3:#7A7367;
+    --gold:#F0A93B; --gold-2:#FFC65C; --gold-3:#4A3A1E;
+    --line:#2B3136; --card:#1B1F24; --card-2:#20252A;
+    --euca:#5F7F66; --euca-2:#7FA284; --terra:#B06A48;
+    --shadow:rgba(0,0,0,.5); --shadow-2:rgba(0,0,0,.3);
+    --land:#242C31; --land-line:#333D43;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:15px; line-height:1.5; overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;font-family:Hahmlet,"Apple SD Gothic Neo",serif;font-weight:700;letter-spacing:-.02em}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+#app{position:fixed;inset:0;overflow:hidden;display:flex;justify-content:center}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--paper)}
+.screen.active{display:flex}
+@media (min-width:820px){
+  #app{max-width:none}
+  .screen{width:100%;max-width:1080px;margin:0 auto;box-shadow:0 0 0 1px var(--line)}
+}
+
+/* ============================ GLOBE ============================ */
+#screenGlobe{background:var(--paper);overflow:hidden}
+#globe{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.globe-weave{
+  position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(var(--land-line) .6px,transparent .7px);
+  background-size:7px 7px;mix-blend-mode:multiply;
+}
+@media (prefers-color-scheme: dark){ .globe-weave{mix-blend-mode:screen;opacity:.15} }
+.globe-top{
+  position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:0;right:0;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  padding:0 18px;pointer-events:none;
+}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand .eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.brand h1{font-size:21px;line-height:1.15}
+.brand .sub{font-size:11.5px;color:var(--ink-2);font-family:Gaegu,cursive}
+.globe-stats{
+  display:flex;gap:6px;align-items:center;pointer-events:auto;
+  background:color-mix(in srgb,var(--card) 88%,transparent);
+  border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:11.5px;
+  box-shadow:0 2px 8px var(--shadow-2);backdrop-filter:blur(6px);
+}
+.globe-stats b{color:var(--gold);font-weight:700}
+.globe-tools{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:8px;z-index:4;
+}
+.globe-tools button{
+  width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);
+  box-shadow:0 3px 10px var(--shadow-2);font-size:15px;color:var(--ink-2);backdrop-filter:blur(6px);
+  transition:transform .15s ease;
+}
+.globe-tools button:active{transform:scale(.92)}
+.globe-tools button.wide{width:auto;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;gap:4px}
+.globe-hint{
+  position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom) + 22px);
+  font-family:Gaegu,cursive;font-size:13.5px;color:var(--ink-2);text-align:center;
+  pointer-events:none;transition:opacity .4s ease;text-shadow:0 1px 6px var(--paper);
+}
+.globe-hint.hide{opacity:0}
+
+/* preview sheet */
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:6;
+  background:var(--card);border-top:1px solid var(--line);
+  border-radius:22px 22px 0 0;box-shadow:0 -10px 34px var(--shadow);
+  padding:8px 18px calc(env(safe-area-inset-bottom) + 18px);
+  transform:translateY(130%);transition:transform .38s cubic-bezier(.22,.9,.24,1);
+}
+.sheet.show{transform:translateY(0)}
+.sheet-grab{width:38px;height:4px;border-radius:99px;background:var(--line);margin:2px auto 12px}
+.pv{display:flex;gap:13px;align-items:center}
+.pv-flag{
+  width:50px;height:50px;border-radius:14px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  font-size:26px;background:var(--gold-3);border:1px solid var(--line);
+}
+.pv-main{flex:1;min-width:0}
+.pv-main h2{font-size:18px;display:flex;align-items:center;gap:7px}
+.pv-main p{margin:2px 0 0;font-size:12.5px;color:var(--ink-2)}
+.pv-badge{font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:99px;background:var(--gold);color:#fff;font-family:Pretendard,sans-serif;font-weight:700}
+.pv-badge.locked{background:var(--land-line);color:var(--ink-2)}
+.pv-badge.open{background:var(--euca-2);color:#fff}
+.pv-actions{display:flex;gap:8px;margin-top:13px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:12px;padding:11px 14px;font-weight:700;font-size:14px;
+  background:var(--ink);color:var(--paper);border:1px solid var(--ink);
+  transition:transform .12s ease,opacity .12s;
+}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(180deg,var(--gold-2),var(--gold));border-color:var(--gold);color:#241703}
+.btn.ghost{background:transparent;color:var(--ink-2);border-color:var(--line)}
+.btn.soft{background:var(--card-2);color:var(--ink);border-color:var(--line)}
+.btn.grow{flex:1}
+.btn[disabled]{opacity:.5}
+
+/* ============================ BOARD ============================ */
+#screenBoard{background:var(--paper)}
+.board-top{
+  display:flex;align-items:center;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;
+  background:color-mix(in srgb,var(--paper) 92%,transparent);
+  border-bottom:1px solid var(--line);backdrop-filter:blur(8px);z-index:5;
+}
+.back-btn{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--ink-2);padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.board-title{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.board-title h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dday{
+  flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.02em;
+  padding:3px 8px;border-radius:99px;background:var(--gold);color:#241703;
+}
+.dday.live{background:var(--euca-2);color:#12200f}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:15px}
+.icon-btn.spin{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:9px 12px 0;flex:0 0 auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  flex:0 0 auto;padding:9px 13px 11px;font-size:13px;font-weight:600;color:var(--ink-3);
+  border-bottom:2.5px solid transparent;white-space:nowrap;border-radius:8px 8px 0 0;
+}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--gold)}
+.tabs button:active{background:var(--card-2)}
+
+.panels{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(env(safe-area-inset-bottom) + 34px)}
+.panel{display:none;min-width:0}
+.panel.on{display:block}
+@media (min-width:820px){ .panels{padding:18px 22px 40px} }
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 1px 2px var(--shadow-2);padding:14px;margin-bottom:12px;position:relative;min-width:0;
+}
+.card.tight{padding:11px 13px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.card-head h2{font-size:15.5px}
+.card-head .hint{font-size:11.5px;color:var(--ink-3);font-weight:600}
+.tape{position:relative}
+.tape::before{
+  content:"";position:absolute;top:-9px;left:22px;width:64px;height:17px;
+  background:color-mix(in srgb,var(--gold-2) 34%,transparent);
+  transform:rotate(-2.5deg);border-radius:1px;
+  box-shadow:0 1px 2px var(--shadow-2);
+}
+.muted{color:var(--ink-2)}
+.tiny{font-size:11.5px}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:10px}
+.gap{height:10px}
+.section-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:18px 4px 8px}
+.section-title::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* route */
+.map-wrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--sea);min-width:0}
+#routeMap{display:block;width:100%;height:340px;touch-action:manipulation}
+@media (min-width:820px){ #routeMap{height:460px} }
+.map-legend{position:absolute;left:10px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:10.5px;color:var(--ink-2);background:color-mix(in srgb,var(--card) 85%,transparent);padding:5px 8px;border-radius:8px;border:1px solid var(--line)}
+.map-legend span{display:flex;align-items:center;gap:4px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.stops-scroll{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:none}
+.stops-scroll::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;display:flex;flex-direction:column;gap:1px;align-items:flex-start;
+  padding:8px 12px;border-radius:11px;border:1px solid var(--line);background:var(--card);font-size:12px;
+}
+.chip.on{border-color:var(--gold);background:var(--gold-3);box-shadow:0 0 0 1px var(--gold) inset}
+.chip b{font-size:12.5px}
+.chip span{font-size:10px;color:var(--ink-3)}
+.stop-detail{display:flex;flex-direction:column;gap:8px}
+.stop-detail iframe{width:100%;height:210px;border:0;border-radius:12px;background:var(--sea);display:block}
+.stop-detail .addr{font-size:12.5px;color:var(--ink-2)}
+.stop-detail a{font-size:12.5px;color:var(--gold);font-weight:700;text-decoration:none}
+
+/* gallery */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:4px}
+.polaroid{
+  background:#FBF7EE;padding:5px 5px 20px;border-radius:3px;position:relative;
+  box-shadow:0 3px 7px var(--shadow);transform:rotate(-1.4deg);cursor:pointer;overflow:hidden;
+}
+.polaroid:nth-child(3n){transform:rotate(1.6deg)}
+.polaroid:nth-child(4n){transform:rotate(-.6deg)}
+.polaroid img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#e8e0d2;border-radius:1px}
+.polaroid .cap{position:absolute;left:6px;right:6px;bottom:4px;font-size:9px;color:#4A4136;font-family:Gaegu,cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.polaroid .who{position:absolute;top:7px;right:7px;font-size:8px;background:rgba(44,42,41,.62);color:#fff;border-radius:99px;padding:1px 5px}
+.empty{
+  text-align:center;color:var(--ink-3);font-size:12.5px;padding:18px 10px;border:1px dashed var(--line);
+  border-radius:12px;background:var(--card-2);line-height:1.6;
+}
+.fab{
+  position:sticky;bottom:calc(env(safe-area-inset-bottom) + 8px);margin:14px auto 0;display:flex;width:max-content;
+  align-items:center;gap:7px;padding:12px 20px;border-radius:999px;
+  background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#241703;font-weight:800;font-size:14px;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--gold) 40%,transparent);z-index:3;
+}
+.fab:active{transform:scale(.96)}
+
+/* days */
+.flight-strip{
+  display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:13px;
+  background:linear-gradient(105deg,var(--gold-3),transparent 70%);
+  border:1px dashed color-mix(in srgb,var(--gold) 45%,var(--line));font-size:12.5px;margin-bottom:12px;
+}
+.flight-strip .ico{font-size:17px}
+.day-card{border-left:3px solid var(--line);padding:0;overflow:hidden}
+.day-card.status-booked{border-left-color:var(--gold)}
+.day-card.status-done{border-left-color:var(--euca-2)}
+.day-head{display:flex;gap:11px;padding:12px 13px;align-items:flex-start;cursor:pointer}
+.day-no{
+  flex:0 0 auto;width:38px;height:38px;border-radius:11px;background:var(--card-2);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
+}
+.day-no b{font-size:12px;font-family:Hahmlet,serif}
+.day-no span{font-size:8.5px;color:var(--ink-3);margin-top:2px}
+.day-main{flex:1;min-width:0}
+.day-main h3{font-size:13.8px;line-height:1.3}
+.day-main .meta{font-size:11px;color:var(--ink-2);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 8px}
+.day-main .meta .km{color:var(--gold);font-weight:700}
+.tag{font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--ink-2);background:var(--card-2)}
+.tag.booked{background:var(--gold-3);border-color:var(--gold);color:var(--gold)}
+.tag.done{background:color-mix(in srgb,var(--euca) 30%,transparent);border-color:var(--euca-2);color:var(--euca-2)}
+.day-body{display:none;padding:0 13px 13px;border-top:1px dashed var(--line);margin-top:0}
+.day-card.open .day-body{display:block}
+.day-card.open .day-head{padding-bottom:10px}
+.note-area{
+  width:100%;min-height:66px;resize:vertical;border-radius:10px;border:1px solid var(--line);
+  background:var(--card-2);padding:9px 10px;font-size:12.5px;line-height:1.55;margin-top:9px;
+}
+.seg{display:flex;gap:5px;margin-top:9px;background:var(--card-2);padding:3px;border-radius:10px;border:1px solid var(--line)}
+.seg button{flex:1;padding:7px 4px;border-radius:8px;font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px var(--shadow-2)}
+.seg button.on[data-v="booked"]{color:var(--gold)}
+.seg button.on[data-v="done"]{color:var(--euca-2)}
+.opt{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:8px;background:var(--card);cursor:pointer}
+.opt.on{border-color:var(--gold);background:var(--gold-3)}
+.opt h4{font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.opt p{margin:4px 0 0;font-size:11.5px;color:var(--ink-2);line-height:1.5}
+.opt .rec{font-size:10px;font-weight:800;color:var(--gold)}
+
+/* logistics */
+.veh{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:8px;background:var(--card);cursor:pointer}
+.veh.on{border-color:var(--gold);background:var(--gold-3)}
+.veh .ic{font-size:19px;line-height:1}
+.veh .tx{flex:1;min-width:0}
+.veh h4{font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.veh p{margin:3px 0 0;font-size:11.5px;color:var(--ink-2)}
+.veh .pr{font-size:11.5px;font-weight:800;color:var(--gold);white-space:nowrap}
+.budget-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.budget-row:last-child{border-bottom:0}
+.budget-row .lbl{flex:1;min-width:0}
+.budget-row .lbl b{font-size:12.8px;font-weight:700;display:block}
+.budget-row .lbl span{font-size:10.5px;color:var(--ink-3);display:block;line-height:1.35}
+.amt{
+  width:104px;flex:0 0 auto;text-align:right;border:1px solid var(--line);border-radius:9px;
+  background:var(--card-2);padding:7px 9px;font-size:12.5px;font-weight:700;
+}
+.amt:focus{outline:2px solid var(--gold);outline-offset:0}
+.total-box{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:12px;padding:13px;border-radius:13px;background:linear-gradient(120deg,var(--gold-3),var(--card-2));border:1px solid var(--line)}
+.total-box b{font-size:20px;font-family:Hahmlet,serif}
+.total-box span{font-size:11.5px;color:var(--ink-2)}
+.rate-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:10px;color:var(--ink-2)}
+.rate-row input{width:96px;border:1px solid var(--line);border-radius:8px;background:var(--card-2);padding:6px 8px;font-size:12px;text-align:right}
+
+/* checklist */
+.progress{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-2),var(--euca-2));transition:width .3s ease}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.box{
+  flex:0 0 auto;width:21px;height:21px;border-radius:6px;border:1.5px solid var(--ink-3);margin-top:1px;
+  display:flex;align-items:center;justify-content:center;font-size:12px;color:transparent;transition:all .15s;
+}
+.check.on .box{background:var(--euca-2);border-color:var(--euca-2);color:#fff}
+.check .tx{flex:1;min-width:0}
+.check .tx b{font-size:12.8px;font-weight:600}
+.check.on .tx b{text-decoration:line-through;color:var(--ink-3)}
+.check .tx span{display:block;font-size:10.8px;color:var(--ink-3);line-height:1.4;margin-top:1px}
+
+/* modal */
+.modal{
+  position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(20,16,10,.42);backdrop-filter:blur(2px);
+}
+.modal.show{display:flex}
+.modal-inner{
+  width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:var(--card);
+  border-radius:20px 20px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom) + 22px);
+  border:1px solid var(--line);
+}
+@media (min-width:820px){ .modal{align-items:center} .modal-inner{border-radius:20px;max-height:80vh} }
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.modal-head h2{font-size:16px}
+.close-x{font-size:20px;color:var(--ink-3);line-height:1;padding:4px 6px}
+.drop{
+  border:1.5px dashed color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:14px;
+  padding:20px 14px;text-align:center;background:var(--card-2);cursor:pointer;
+}
+.drop b{display:block;font-size:13.5px}
+.drop span{font-size:11.5px;color:var(--ink-3);display:block;margin-top:3px}
+.pending{display:flex;flex-direction:column;gap:7px;margin-top:11px}
+.pitem{display:flex;gap:9px;align-items:center;padding:7px;border:1px solid var(--line);border-radius:10px;background:var(--card-2)}
+.pitem img{width:42px;height:42px;object-fit:cover;border-radius:7px;background:var(--line)}
+.pitem .inf{flex:1;min-width:0;font-size:11.5px}
+.pitem .inf b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitem .inf span{color:var(--ink-3)}
+.pitem .x{color:var(--ink-3);font-size:16px;padding:4px 6px}
+.field{margin-top:11px}
+.field label{display:block;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--ink-3);margin-bottom:5px}
+.field input[type=text],.field input[type=date],.field select{
+  width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card-2);padding:10px 11px;font-size:13px;
+}
+.loc-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.loc-row button{
+  flex:1;min-width:88px;padding:9px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);
+  font-size:11.5px;font-weight:700;color:var(--ink-2);
+}
+.loc-row button.on{border-color:var(--gold);background:var(--gold-3);color:var(--ink)}
+.country-pick{margin-top:9px}
+.toast{
+  position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(env(safe-area-inset-bottom) + 26px);
+  background:var(--ink);color:var(--paper);padding:11px 17px;border-radius:12px;font-size:12.5px;font-weight:600;
+  box-shadow:0 8px 24px var(--shadow);opacity:0;pointer-events:none;transition:all .28s ease;z-index:60;max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(12,10,8,.9);display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+.lightbox.show{display:flex}
+.lightbox img{max-width:100%;max-height:74vh;border-radius:8px;background:#222}
+.lightbox .cap{color:#F3EEDF;font-size:13px;margin-top:12px;text-align:center;line-height:1.5}
+.lightbox .acts{display:flex;gap:10px;margin-top:16px}
+.lightbox .acts button{padding:9px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.28);color:#F3EEDF;font-size:12.5px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============================ GLOBE SCREEN ============================ -->
+  <section class="screen active" id="screenGlobe">
+    <canvas id="globe"></canvas>
+    <div class="globe-weave"></div>
+    <div class="globe-top">
+      <div class="brand">
+        <div class="eyebrow">Travel Journal</div>
+        <h1>트래블 글로브</h1>
+        <div class="sub">사진 한 장으로 세상이 열립니다</div>
+      </div>
+      <div class="globe-stats">
+        <span>해금 <b id="statUnlocked">0</b></span>
+        <span class="muted">·</span>
+        <span>예정 <b id="statPlanned">1</b></span>
+      </div>
+    </div>
+    <div class="globe-tools">
+      <button id="btnZoomIn" aria-label="확대">＋</button>
+      <button id="btnZoomOut" aria-label="축소">−</button>
+      <button id="btnReset" class="wide" aria-label="호주로 이동">🇦🇺 호주</button>
+    </div>
+    <div class="globe-hint" id="globeHint">지구본을 돌려 나라를 눌러 보세요</div>
+
+    <div class="sheet" id="previewSheet">
+      <div class="sheet-grab"></div>
+      <div class="pv">
+        <div class="pv-flag" id="pvFlag">🇦🇺</div>
+        <div class="pv-main">
+          <h2><span id="pvName">호주</span><span class="pv-badge" id="pvBadge">예정</span></h2>
+          <p id="pvMeta">2027.03.26 ~ 04.10 · D-104 · 사진 0장</p>
+        </div>
+      </div>
+      <div class="pv-actions">
+        <button class="btn gold grow" id="pvOpen">호주 보드 열기 →</button>
+        <button class="btn ghost" id="pvClose">닫기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ BOARD SCREEN ============================ -->
+  <section class="screen" id="screenBoard">
+    <header class="board-top">
+      <button class="back-btn" id="btnBack">← 지구본</button>
+      <div class="board-title">
+        <h1>🇦🇺 호주 로드트립</h1>
+        <span class="dday" id="boardDday">D-104</span>
+      </div>
+      <button class="icon-btn" id="btnRefresh" aria-label="새로고침">↻</button>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="route" class="on">🗺️ 루트·포토맵</button>
+      <button data-tab="days">📅 15일 일정</button>
+      <button data-tab="plan">🚐 차량·예산</button>
+      <button data-tab="prep">🧳 준비물·공유</button>
+    </nav>
+
+    <main class="panels" id="panels">
+      <section class="panel on" id="panel-route"></section>
+      <section class="panel" id="panel-days"></section>
+      <section class="panel" id="panel-plan"></section>
+      <section class="panel" id="panel-prep"></section>
+    </main>
+  </section>
+</div>
+
+<!-- photo upload sheet -->
+<div class="modal" id="photoModal">
+  <div class="modal-inner">
+    <div class="modal-head">
+      <h2>📷 사진 올리기</h2>
+      <button class="close-x" id="photoClose">×</button>
+    </div>
+    <div class="drop" id="dropZone" role="button" tabindex="0">
+      <b>사진 선택 · 카메라</b>
+      <span>여러 장 한 번에 고를 수 있어요 · 업로드 전 자동 압축</span>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" multiple hidden>
+
+    <div class="pending" id="pendingList"></div>
+
+    <div class="field">
+      <label>위치 지정</label>
+      <div class="loc-row">
+        <button id="locExif" class="on">사진 GPS</button>
+        <button id="locNow">현재 위치</button>
+        <button id="locStop">거점 선택</button>
+      </div>
+      <div id="locStopRow" class="loc-row" style="display:none"></div>
+      <div class="country-pick">
+        <select id="countryPick">
+          <option value="">국가 자동 판별 (GPS 기준)</option>
+        </select>
+      </div>
+      <p class="tiny muted" id="locHint" style="margin:7px 0 0">GPS가 없는 사진은 현재 위치나 거점을 골라 주세요.</p>
+    </div>
+
+    <div class="field">
+      <label>한 줄 메모</label>
+      <input type="text" id="captionInput" maxlength="80" placeholder="예: 12사도 바위에서 일몰">
+    </div>
+
+    <div class="pv-actions" style="margin-top:16px">
+      <button class="btn gold grow" id="uploadBtn" disabled>올리기</button>
+      <button class="btn ghost" id="uploadCancel">취소</button>
+    </div>
+    <p class="tiny muted" id="uploadStatus" style="margin:8px 0 0;text-align:center"></p>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <img id="lightboxImg" alt="">
+  <div class="cap" id="lightboxCap"></div>
+  <div class="acts">
+    <button id="lightboxDelete">삭제</button>
+    <button id="lightboxClose">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="seed-data.js"></script>
+<script src="world-data.js"></script>
+<script>
+/* ================================================================ utils */
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const D2R = Math.PI / 180;
+const KRW = n => '₩' + Math.round(n || 0).toLocaleString('ko-KR');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wrapLon = l => ((l + 540) % 360) - 180;
+const isDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+const TRIP = { from: '2027-03-26', to: '2027-04-10', code: 'AUS' };
+const STOPS = [
+  { id: 'mel', n: 1, name: '멜버른', sub: '시내 1박 · 캠핑카 픽업', lat: -37.8136, lng: 144.9631, day: 1 },
+  { id: 'bee', n: 2, name: '비치워스', sub: '옛 금광 마을 · 경유', lat: -36.3533, lng: 146.6924, day: 2 },
+  { id: 'alb', n: 3, name: '올버리', sub: '1박', lat: -36.0751, lng: 146.9095, day: 2 },
+  { id: 'can', n: 4, name: '캔버라', sub: '1박', lat: -35.2802, lng: 149.1310, day: 3 },
+  { id: 'syd', n: 5, name: '시드니', sub: '2박', lat: -33.8623, lng: 151.2077, day: 4 },
+  { id: 'por', n: 6, name: '포트 스티븐스', sub: '1박', lat: -32.7685, lng: 151.8409, day: 7 },
+  { id: 'cof', n: 7, name: '코프스 하버', sub: '1박 · 최장 이동', lat: -30.2962, lng: 153.1139, day: 8 },
+  { id: 'byr', n: 8, name: '바이런 베이', sub: '1박', lat: -28.6422, lng: 153.6108, day: 9 },
+  { id: 'gol', n: 9, name: '골드코스트', sub: '경유', lat: -27.9769, lng: 153.3809, day: 10 },
+  { id: 'bri', n: 10, name: '브리즈번', sub: '4/5~4/10 · 캠핑카 반납', lat: -27.4705, lng: 153.0260, day: 10 }
+];
+const FLAGS = { AUS: '🇦🇺', KOR: '🇰🇷', JPN: '🇯🇵', CHN: '🇨🇳', USA: '🇺🇸', GBR: '🇬🇧', NZL: '🇳🇿', FRA: '🇫🇷', DEU: '🇩🇪', ITA: '🇮🇹', ESP: '🇪🇸', CAN: '🇨🇦', THA: '🇹🇭', VNM: '🇻🇳', PHL: '🇵🇭', IDN: '🇮🇩', SGP: '🇸🇬', MYS: '🇲🇾', TWN: '🇹🇼', PRK: '🇰🇵', MNG: '🇲🇳', GUM: '🇬🇺', FJI: '🇫🇯' };
+
+let S = null;
+let activeTab = 'route';
+let selectedStop = 'mel';
+let openDay = null;
+let seqTimer = 0;
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(seqTimer);
+  seqTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+async function api(path, opts) {
+  const res = await fetch('api/' + path, opts || {});
+  const txt = await res.text();
+  let data = null;
+  try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+  if (!res.ok) throw new Error((data && data.error) || ('HTTP ' + res.status));
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+const jsonPatch = (path, body) => api(path, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+/* ------- dates ------- */
+function daysUntil(str) {
+  const now = new Date();
+  const t0 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const p = str.split('-').map(Number);
+  return Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - t0) / 86400000);
+}
+function ddayText() {
+  const n = daysUntil(TRIP.from);
+  if (n > 0) return 'D-' + n;
+  if (n === 0) return 'D-DAY';
+  if (daysUntil(TRIP.to) >= 0) return '여행 중 D+' + (-n);
+  return '여행 완료';
+}
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+function fmtDate(str, withWd) {
+  const p = str.split('-').map(Number);
+  const d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+  const s = p[0] + '.' + String(p[1]).padStart(2, '0') + '.' + String(p[2]).padStart(2, '0');
+  return withWd ? s + ' (' + WD[d.getUTCDay()] + ')' : s;
+}
+function shortDate(str) { const p = str.split('-').map(Number); return p[1] + '/' + p[2]; }
+
+/* ------- geo helpers ------- */
+function haversine(a, b, c, d) {
+  const R = 6371, dLat = (c - a) * D2R, dLon = (d - b) * D2R;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a * D2R) * Math.cos(c * D2R) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function nearestStop(lat, lng) {
+  let best = null, bd = 1e9;
+  for (const s of STOPS) {
+    const d = haversine(lat, lng, s.lat, s.lng);
+    if (d < bd) { bd = d; best = s; }
+  }
+  return { stop: best, km: bd };
+}
+function placeName(lat, lng, countryName) {
+  if (lat == null) return '';
+  const n = nearestStop(lat, lng);
+  if (n.km < 70) return n.stop.name;
+  return countryName || (n.km < 400 ? n.stop.name + ' 근처' : '');
+}
+
+/* ================================================================ globe */
+const PAL = {};
+function cssv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function loadPalette() {
+  PAL.paper = cssv('--paper'); PAL.paper2 = cssv('--paper-2');
+  PAL.sea = cssv('--sea'); PAL.sea2 = cssv('--sea-2');
+  PAL.land = cssv('--land'); PAL.landLine = cssv('--land-line');
+  PAL.ink = cssv('--ink'); PAL.ink2 = cssv('--ink-2'); PAL.ink3 = cssv('--ink-3');
+  PAL.gold = cssv('--gold'); PAL.gold2 = cssv('--gold-2'); PAL.gold3 = cssv('--gold-3');
+  PAL.euca = cssv('--euca'); PAL.euca2 = cssv('--euca-2');
+  PAL.card = cssv('--card'); PAL.line = cssv('--line');
+}
+
+const WORLD = (window.WORLD_DATA || []).map(c => {
+  const rings = c.g.map(ring => {
+    const f = new Float64Array(ring.length * 2);
+    for (let i = 0; i < ring.length; i++) { f[i * 2] = ring[i][0]; f[i * 2 + 1] = ring[i][1]; }
+    return f;
+  });
+  let rad = 0;
+  for (const ring of c.g) for (const p of ring) {
+    const d = haversine(c.c[1], c.c[0], p[1], p[0]);
+    if (d > rad) rad = d;
+  }
+  return { i: c.i, n: c.n, e: c.e, c: c.c, rings, rad: Math.min(rad / 111, 89) };
+});
+
+const cvs = $('#globe'), ctx = cvs.getContext('2d');
+let W = 0, H = 0, DPR = 1, rafId = 0, lastT = 0;
+
+const G = {
+  lon: 134, lat: -25, zoom: 1, tzoom: 1,
+  vlon: 0, vlat: 0, pointers: new Map(), drag: null, pinch: null,
+  selected: null, depth: 0, tdepth: 0, hits: [], idle: 0, cx: 0, cy: 0, R: 0
+};
+
+function sizeCanvas() {
+  const r = cvs.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  W = r.width; H = r.height;
+  cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+const P3 = [0, 0, 0];
+function rot3(lon, lat) {
+  const l = (lon - G.lon) * D2R, p = lat * D2R, p0 = G.lat * D2R;
+  const cp = Math.cos(p), sp = Math.sin(p), cl = Math.cos(l), sl = Math.sin(l);
+  const c0 = Math.cos(p0), s0 = Math.sin(p0);
+  const zz = cp * cl;
+  const x = cp * sl;
+  const y = c0 * sp - s0 * zz;
+  const z = s0 * sp + c0 * zz;
+  P3[0] = x; P3[1] = y; P3[2] = z;
+  return P3;
+}
+
+function clipFront(pts) {
+  const out = [];
+  const n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    const ain = a[2] >= 0, bin = b[2] >= 0;
+    if (ain) out.push(a);
+    if (ain !== bin) {
+      const t = a[2] / (a[2] - b[2]);
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0]);
+    }
+  }
+  return out;
+}
+
+function paintPolys(polys, fill, stroke, lw, dash) {
+  ctx.beginPath();
+  for (const sp of polys) {
+    ctx.moveTo(sp[0][0], sp[0][1]);
+    for (let i = 1; i < sp.length; i++) ctx.lineTo(sp[i][0], sp[i][1]);
+    ctx.closePath();
+  }
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) {
+    ctx.setLineDash(dash || []);
+    ctx.strokeStyle = stroke; ctx.lineWidth = lw || 0.7; ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+function statusOf(iso) {
+  const c = S && S.countries ? S.countries[iso] : null;
+  if (!c) return 'locked';
+  return c.status || 'locked';
+}
+function photoCount(iso) {
+  const c = S && S.countries ? S.countries[iso] : null;
+  return c ? (c.count || 0) : 0;
+}
+function fillFor(st) {
+  if (st === 'unlocked') return isDark() ? 'rgba(95,127,102,.9)' : 'rgba(158,188,157,.95)';
+  if (st === 'planned') return isDark() ? 'rgba(240,169,59,.28)' : 'rgba(247,226,170,.98)';
+  return PAL.land;
+}
+function strokeFor(st) {
+  if (st === 'unlocked') return isDark() ? 'rgba(150,185,155,.85)' : 'rgba(88,118,86,.8)';
+  if (st === 'planned') return isDark() ? 'rgba(255,198,92,.95)' : 'rgba(202,110,6,.9)';
+  return isDark() ? 'rgba(95,110,120,.55)' : 'rgba(178,166,146,.6)';
+}
+
+function drawGraticule(cx, cy, R) {
+  ctx.strokeStyle = isDark() ? 'rgba(170,196,210,.10)' : 'rgba(84,116,132,.15)';
+  ctx.lineWidth = 0.7;
+  for (let lon = -180; lon < 180; lon += 20) {
+    ctx.beginPath(); let pen = false;
+    for (let lat = -88; lat <= 88; lat += 3) {
+      const p = rot3(lon, lat);
+      if (p[2] < 0) { pen = false; continue; }
+      const x = cx + R * p[0], y = cy - R * p[1];
+      if (pen) ctx.lineTo(x, y); else { ctx.moveTo(x, y); pen = true; }
+    }
+    ctx.stroke();
+  }
+  for (let lat = -80; lat <= 80; lat += 20) {
+    ctx.beginPath(); let pen = false;
+    for (let lon = -180; lon <= 180; lon += 3) {
+      const p = rot3(lon, lat);
+      if (p[2] < 0) { pen = false; continue; }
+      const x = cx + R * p[0], y = cy - R * p[1];
+      if (pen) ctx.lineTo(x, y); else { ctx.moveTo(x, y); pen = true; }
+    }
+    ctx.stroke();
+  }
+}
+
+function buildCountryShapes(cx, cy, R) {
+  G.hits.length = 0;
+  for (const c of WORLD) {
+    const p0 = rot3(c.c[0], c.c[1]);
+    const cull = -Math.sin(Math.min(c.rad, 88) * D2R) - 0.03;
+    if (p0[2] < cull) continue;
+    const polys = [];
+    let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
+    for (const ring of c.rings) {
+      const n = ring.length / 2;
+      const pts = new Array(n);
+      let anyFront = false;
+      for (let i = 0; i < n; i++) {
+        const p = rot3(ring[i * 2], ring[i * 2 + 1]);
+        const q = [p[0], p[1], p[2]];
+        if (p[2] >= 0) anyFront = true;
+        pts[i] = q;
+      }
+      if (!anyFront) continue;
+      const cl = anyFront && pts.some(q => q[2] < 0) ? clipFront(pts) : pts;
+      if (cl.length < 3) continue;
+      const sp = new Array(cl.length);
+      for (let i = 0; i < cl.length; i++) {
+        const x = cx + R * cl[i][0], y = cy - R * cl[i][1];
+        sp[i] = [x, y];
+        if (x < minx) minx = x; if (x > maxx) maxx = x;
+        if (y < miny) miny = y; if (y > maxy) maxy = y;
+      }
+      polys.push(sp);
+    }
+    if (!polys.length) continue;
+    G.hits.push({ iso: c.i, name: c.n, bbox: [minx, miny, maxx, maxy], polys });
+  }
+}
+
+function drawGlobe() {
+  if (!W) sizeCanvas();
+  const cx = W / 2, cy = H * 0.5, R = Math.min(W, H) * 0.415 * G.zoom;
+  G.cx = cx; G.cy = cy; G.R = R;
+  ctx.clearRect(0, 0, W, H);
+
+  // soft ground shadow
+  const sh = ctx.createRadialGradient(cx, cy + R * 0.12, R * 0.4, cx, cy + R * 0.12, R * 1.12);
+  sh.addColorStop(0, isDark() ? 'rgba(0,0,0,.5)' : 'rgba(96,78,48,.16)');
+  sh.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sh;
+  ctx.beginPath(); ctx.arc(cx, cy + R * 0.12, R * 1.12, 0, Math.PI * 2); ctx.fill();
+
+  // ocean
+  const grd = ctx.createRadialGradient(cx - R * 0.34, cy - R * 0.36, R * 0.08, cx, cy, R * 1.02);
+  grd.addColorStop(0, isDark() ? '#22323b' : '#E7EFF1');
+  grd.addColorStop(0.55, PAL.sea);
+  grd.addColorStop(1, PAL.sea2);
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = grd; ctx.fill();
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+  drawGraticule(cx, cy, R);
+
+  buildCountryShapes(cx, cy, R);
+
+  let sel = null;
+  for (const h of G.hits) {
+    const st = statusOf(h.iso);
+    if (h.iso === G.selected) { sel = h; continue; }
+    paintPolys(h.polys, fillFor(st), strokeFor(st), st === 'planned' ? 1.1 : 0.6, st === 'planned' ? [4, 3] : null);
+  }
+
+  if (G.depth > 0.4 && sel) drawBlock(sel);
+  else if (sel) paintPolys(sel.polys, fillFor(statusOf(sel.iso)), PAL.gold, 1.6);
+
+  // markers
+  for (const h of G.hits) {
+    if (h.iso === 'AUS' && G.depth < 3) {
+      const c = WORLD.find(w => w.i === 'AUS');
+      const p = rot3(c.c[0], c.c[1]);
+      if (p[2] > 0.2) labelPill(cx + R * p[0], cy - R * p[1] - 8, '🇦🇺 호주 · ' + ddayText(), true);
+        } else if (h.iso !== 'AUS' && statusOf(h.iso) === 'unlocked') {
+      const c = WORLD.find(w => w.i === h.iso);
+      const p = rot3(c.c[0], c.c[1]);
+      if (p[2] > 0.35) {
+        stampMark(cx + R * p[0], cy - R * p[1]);
+      }
+    }
+  }
+
+  // rim light
+  ctx.beginPath(); ctx.arc(cx, cy, R - 0.5, 0, Math.PI * 2);
+  ctx.strokeStyle = isDark() ? 'rgba(255,220,150,.12)' : 'rgba(255,255,255,.5)';
+  ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.restore();
+}
+
+function mixHex(a, b, t) {
+  const pa = a.match(/\w\w/g) || ['00', '00', '00'], pb = b.match(/\w\w/g) || ['00', '00', '00'];
+  const v = i => Math.round(parseInt(pa[i], 16) * (1 - t) + parseInt(pb[i], 16) * t);
+  return 'rgb(' + v(0) + ',' + v(1) + ',' + v(2) + ')';
+}
+
+function drawBlock(h) {
+  const st = statusOf(h.iso);
+  const d = G.depth;
+  const planned = st !== 'unlocked';
+  const sideA = planned ? (isDark() ? '6B4A16' : 'D9A03A') : (isDark() ? '33502F' : '8FA98B');
+  const sideB = planned ? (isDark() ? '3E2A0B' : 'A2691A') : (isDark() ? '1E3320' : '55704F');
+  const topA = planned ? (isDark() ? '#5E4C22' : '#FBEBBF') : (isDark() ? '#3F5A3E' : '#C9DCC2');
+  const topB = planned ? (isDark() ? '#4A3A16' : '#F2D794') : (isDark() ? '#32492F' : '#A7C29F');
+
+  // shadow
+  ctx.save();
+  ctx.translate(0, d * 0.85);
+  ctx.shadowColor = isDark() ? 'rgba(0,0,0,.65)' : 'rgba(72,50,14,.4)';
+  ctx.shadowBlur = 14 + d;
+  paintPolys(h.polys, 'rgba(60,45,20,.55)', null);
+  ctx.restore();
+
+  // extruded sides
+  const steps = Math.max(2, Math.round(d / 1.5));
+  for (let s = steps; s >= 1; s--) {
+    ctx.save();
+    ctx.translate(0, d * s / steps);
+    paintPolys(h.polys, mixHex(sideA, sideB, s / steps), null);
+    ctx.restore();
+  }
+
+  // top face
+  paintPolys(h.polys, topA, null);
+  const bb = h.bbox;
+  if (bb) {
+    const g = ctx.createLinearGradient(bb[0], bb[1], bb[2], bb[3]);
+    g.addColorStop(0, topA); g.addColorStop(1, topB);
+    paintPolys(h.polys, g, null);
+  }
+  // glow rim
+  ctx.save();
+  ctx.shadowColor = PAL.gold2; ctx.shadowBlur = 20;
+  paintPolys(h.polys, null, PAL.gold2, 3);
+  ctx.restore();
+  paintPolys(h.polys, null, PAL.gold, 1.3);
+}
+
+function stampMark(x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.22);
+  ctx.beginPath();
+  ctx.arc(0, 0, 8, 0, Math.PI * 2);
+  ctx.setLineDash([2, 2]);
+  ctx.strokeStyle = PAL.gold; ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,252,245,.75)';
+  ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = PAL.gold2;
+  ctx.font = '700 8.5px Pretendard, system-ui, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('✓', 0, 0.5);
+  ctx.restore();
+}
+
+function labelPill(x, y, text, strong) {
+  ctx.save();
+  ctx.font = '600 11.5px Pretendard, system-ui, sans-serif';
+  const w = ctx.measureText(text).width + 18, h = 23;
+  const rx = x - w / 2, ry = y - h;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(rx, ry, w, h, 11);
+  else ctx.rect(rx, ry, w, h);
+  ctx.fillStyle = strong ? (isDark() ? 'rgba(28,24,18,.92)' : 'rgba(255,252,245,.95)') : 'rgba(255,255,255,.8)';
+  ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 8; ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = PAL.gold; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = isDark() ? '#F6E7C4' : '#3A3128';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, ry + h / 2 + 0.5);
+  // pointer
+  ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 6); ctx.closePath();
+  ctx.fillStyle = PAL.gold; ctx.fill();
+  ctx.restore();
+}
+
+function pickCountry(x, y) {
+  for (let i = G.hits.length - 1; i >= 0; i--) {
+    const h = G.hits[i];
+    const b = h.bbox;
+    if (x < b[0] - 2 || x > b[2] + 2 || y < b[1] - 2 || y > b[3] + 2) continue;
+    for (const poly of h.polys) {
+      let inside = false;
+      for (let a = 0, j = poly.length - 1; a < poly.length; j = a++) {
+        const xi = poly[a][0], yi = poly[a][1], xj = poly[j][0], yj = poly[j][1];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+      }
+      if (inside) return h;
+    }
+  }
+  return null;
+}
+
+function selectCountry(iso) {
+  if (G.selected === iso) return;
+  G.selected = iso;
+  G.tdepth = iso ? 13 : 0;
+  G.idle = 0;
+  const sheet = $('#previewSheet');
+  if (!iso) { sheet.classList.remove('show'); return; }
+  const hit = WORLD.find(w => w.i === iso);
+  if (!hit) return;
+  const st = statusOf(iso);
+  const n = photoCount(iso);
+  $('#pvFlag').textContent = FLAGS[iso] || '🌐';
+  $('#pvName').textContent = hit.n;
+  const badge = $('#pvBadge');
+  if (st === 'planned') { badge.textContent = '예정'; badge.className = 'pv-badge'; }
+  else if (st === 'unlocked') { badge.textContent = '해금'; badge.className = 'pv-badge open'; }
+  else { badge.textContent = '잠김'; badge.className = 'pv-badge locked'; }
+  let meta = '';
+  if (iso === 'AUS') meta = '2027.03.26 ~ 04.10 · ' + ddayText() + ' · 사진 ' + n + '장';
+  else if (st === 'unlocked') meta = '사진 ' + n + '장 · 여권 스탬프 획득';
+  else meta = '아직 잠긴 나라 · 사진을 올리면 열려요';
+  $('#pvMeta').textContent = meta;
+  const btn = $('#pvOpen');
+  btn.textContent = iso === 'AUS' ? '호주 보드 열기 →' : '사진 올리기';
+  btn.dataset.iso = iso;
+  sheet.classList.add('show');
+  $('#globeHint').classList.add('hide');
+}
+
+function globeLoop(t) {
+  if (!G.alive) return;
+  const dt = Math.min(50, t - (lastT || t));
+  lastT = t;
+  G.zoom += (G.tzoom - G.zoom) * 0.16;
+  G.depth += (G.tdepth - G.depth) * 0.18;
+  if (!G.drag && G.pointers.size === 0) {
+    if (Math.abs(G.vlon) > 0.02 || Math.abs(G.vlat) > 0.02) {
+      G.lon = wrapLon(G.lon + G.vlon * dt * 0.016);
+      G.lat = clamp(G.lat + G.vlat * dt * 0.016, -85, 85);
+      G.vlon *= 0.93; G.vlat *= 0.93;
+    } else {
+      G.vlon = G.vlat = 0;
+      G.idle += dt;
+      if (!G.selected && G.idle > 3500) G.lon = wrapLon(G.lon + 0.004 * dt * 0.06);
+    }
+  } else G.idle = 0;
+  drawGlobe();
+  rafId = requestAnimationFrame(globeLoop);
+}
+
+function startGlobe() {
+  if (G.alive) return;
+  G.alive = true;
+  sizeCanvas();
+  lastT = 0;
+  rafId = requestAnimationFrame(globeLoop);
+}
+function stopGlobe() {
+  G.alive = false;
+  cancelAnimationFrame(rafId);
+}
+
+function pinchDist() {
+  const pts = Array.from(G.pointers.values());
+  if (pts.length < 2) return 0;
+  return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+}
+
+cvs.addEventListener('pointerdown', e => {
+  cvs.setPointerCapture(e.pointerId);
+  G.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  G.idle = 0;
+  if (G.pointers.size === 1) {
+    G.drag = { x: e.clientX, y: e.clientY, lon: G.lon, lat: G.lat, moved: 0, t: performance.now(), px: e.clientX, py: e.clientY };
+    G.vlon = G.vlat = 0;
+  } else if (G.pointers.size === 2) {
+    G.pinch = { d: pinchDist(), z: G.tzoom };
+    G.drag = null;
+  }
+});
+
+cvs.addEventListener('pointermove', e => {
+  if (!G.pointers.has(e.pointerId)) return;
+  G.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (G.pointers.size >= 2) {
+    if (!G.pinch) G.pinch = { d: pinchDist(), z: G.tzoom };
+    const d = pinchDist();
+    if (G.pinch.d > 10) G.tzoom = clamp(G.pinch.z * (d / G.pinch.d), 0.8, 4.5);
+    return;
+  }
+  if (!G.drag) return;
+  const dx = e.clientX - G.drag.x, dy = e.clientY - G.drag.y;
+  G.drag.moved = Math.max(G.drag.moved, Math.hypot(dx, dy));
+  const k = 0.34 / Math.min(2, G.zoom);
+  G.lon = wrapLon(G.drag.lon - dx * k);
+  G.lat = clamp(G.drag.lat + dy * k, -85, 85);
+  const now = performance.now();
+  const dt = Math.max(8, now - G.drag.t);
+  G.vlon = -(e.clientX - G.drag.px) * k / dt * 16;
+  G.vlat = (e.clientY - G.drag.py) * k / dt * 16;
+  G.drag.px = e.clientX; G.drag.py = e.clientY; G.drag.t = now;
+});
+
+function endPointer(e) {
+  if (!G.pointers.has(e.pointerId)) return;
+  G.pointers.delete(e.pointerId);
+  if (G.pointers.size < 2) G.pinch = null;
+  if (G.pointers.size === 0) {
+    const d = G.drag;
+    if (d && d.moved < 9 && performance.now() - d.t < 700) {
+      const rect = cvs.getBoundingClientRect();
+      const hit = pickCountry(e.clientX - rect.left, e.clientY - rect.top);
+      selectCountry(hit ? hit.iso : null);
+    }
+    G.drag = null;
+  }
+}
+cvs.addEventListener('pointerup', endPointer);
+cvs.addEventListener('pointercancel', endPointer);
+cvs.addEventListener('wheel', e => {
+  e.preventDefault();
+  G.tzoom = clamp(G.tzoom * (e.deltaY > 0 ? 0.92 : 1.08), 0.8, 4.5);
+}, { passive: false });
+
+$('#btnZoomIn').onclick = () => { G.tzoom = clamp(G.tzoom * 1.3, 0.8, 4.5); };
+$('#btnZoomOut').onclick = () => { G.tzoom = clamp(G.tzoom / 1.3, 0.8, 4.5); };
+$('#btnReset').onclick = () => {
+  G.tzoom = 1.55; G.lon = 134; G.lat = -25; G.vlon = G.vlat = 0;
+  selectCountry('AUS');
+};
+$('#pvClose').onclick = () => selectCountry(null);
+$('#pvOpen').onclick = () => {
+  const iso = $('#pvOpen').dataset.iso;
+  if (iso === 'AUS') openBoard();
+  else { openBoard(); setTimeout(openPhotoSheet, 220); }
+};
+
+window.addEventListener('resize', () => { sizeCanvas(); drawGlobe(); });
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  loadPalette(); drawGlobe(); drawRouteMap();
+});
+
+/* ================================================================ board */
+const ADDR = {
+  mel: 'Melbourne VIC, Australia', bee: 'Beechworth VIC 3747, Australia',
+  alb: 'Albury NSW 2640, Australia', can: 'Canberra ACT, Australia',
+  syd: 'Sydney NSW, Australia', por: 'Port Stephens NSW, Australia',
+  cof: 'Coffs Harbour NSW 2450, Australia', byr: 'Byron Bay NSW 2481, Australia',
+  gol: 'Gold Coast QLD, Australia', bri: 'Brisbane QLD, Australia'
+};
+const STATUS_TEXT = { planned: '예정', booked: '예약', done: '완료' };
+
+function openBoard() {
+  stopGlobe();
+  $('#screenGlobe').classList.remove('active');
+  $('#screenBoard').classList.add('active');
+  renderAll(true);
+  setTimeout(drawRouteMap, 60);
+}
+function showGlobe() {
+  $('#screenBoard').classList.remove('active');
+  $('#screenGlobe').classList.add('active');
+  startGlobe();
+}
+
+function renderStats() {
+  if (!S) return;
+  let un = 0, pl = 0;
+  for (const k in S.countries) {
+    if (S.countries[k].status === 'unlocked') un++;
+    else if (S.countries[k].status === 'planned') pl++;
+  }
+  $('#statUnlocked').textContent = un;
+  $('#statPlanned').textContent = pl;
+}
+
+function renderAll(force) {
+  const ae = document.activeElement;
+  const typing = ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT') && $('#panels').contains(ae);
+  if (typing && !force) return;
+  renderStats();
+  const dd = ddayText();
+  const b = $('#boardDday');
+  b.textContent = dd;
+  b.classList.toggle('live', dd === 'D-DAY' || dd.indexOf('여행') === 0);
+  renderRoutePanel();
+  renderDaysPanel();
+  renderPlanPanel();
+  renderPrepPanel();
+  drawRouteMap();
+}
+
+function setTab(name) {
+  activeTab = name;
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'panel-' + name));
+  if (name === 'route') setTimeout(drawRouteMap, 30);
+}
+$$('#tabs button').forEach(b => { b.onclick = () => setTab(b.dataset.tab); });
+$('#btnBack').onclick = showGlobe;
+$('#btnRefresh').onclick = async () => {
+  const btn = $('#btnRefresh');
+  btn.classList.add('spin');
+  try { await refresh(); toast('최신 상태로 맞췄어요'); }
+  catch (e) { toast('불러오기 실패'); }
+  finally { setTimeout(() => btn.classList.remove('spin'), 400); }
+};
+
+async function refresh() {
+  const d = await api('feed');
+  if (d && d.trip) { S = d; renderAll(true); }
+}
+
+/* ------------------------------------------------------------ route tab */
+function renderRoutePanel() {
+  const panel = $('#panel-route');
+  if (!S) { panel.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+  const photos = S.photos || [];
+  const st = STOPS.find(s => s.id === selectedStop) || STOPS[0];
+  const gallery = photos.length
+    ? '<div class="gallery">' + photos.map(p =>
+      '<div class="polaroid" data-photo="' + p.id + '">' +
+      '<img loading="lazy" src="api/photos/' + p.id + '?t=1" alt="">' +
+      '<span class="who">' + esc(p.by) + '</span>' +
+      '<span class="cap">' + esc(p.place || p.caption || fmtDate(p.taken_at || p.created_at || '', false)) + '</span>' +
+      '</div>').join('') + '</div>'
+    : '<div class="empty">아직 사진이 없어요.<br>여행 중 찍은 사진을 올리면 지도에 핀이 꽂히고, 그 나라가 지구본에서 열립니다.</div>';
+
+  panel.innerHTML =
+    '<div class="card tape">' +
+      '<div class="card-head"><h2>🗺️ 멜버른 → 브리즈번</h2><span class="hint">8거점 · 약 1,890km</span></div>' +
+      '<div class="map-wrap"><canvas id="routeMap"></canvas>' +
+        '<div class="map-legend"><span><i class="dot" style="background:var(--gold)"></i>루트</span>' +
+        '<span><i class="dot" style="background:var(--euca-2)"></i>거점</span>' +
+        '<span><i class="dot" style="background:var(--terra)"></i>사진</span></div></div>' +
+      '<div class="stops-scroll" id="stopsScroll">' + STOPS.map(s =>
+        '<button class="chip ' + (s.id === st.id ? 'on' : '') + '" data-stop="' + s.id + '">' +
+        '<b>' + esc(s.name) + '</b><span>' + esc(s.sub) + '</span></button>').join('') + '</div>' +
+    '</div>' +
+    '<div class="card" id="stopCard">' + stopDetailHtml(st) + '</div>' +
+    '<div class="card">' +
+      '<div class="card-head"><h2>📸 포토 로그</h2><span class="hint">' + photos.length + '장</span></div>' +
+      '<button class="btn gold grow" id="photoAddTop" style="margin:0 0 12px;padding:10px 12px">＋ 사진 올리기</button>' + gallery +
+    '</div>' +
+    '<button class="fab" id="fabPhoto">＋ 사진 올리기</button>';
+
+  $('#fabPhoto').onclick = openPhotoSheet;
+  $('#photoAddTop').onclick = openPhotoSheet;
+  $$('#stopsScroll .chip').forEach(c => {
+    c.onclick = () => { selectedStop = c.dataset.stop; renderRoutePanel(); drawRouteMap(); };
+  });
+  $$('.polaroid').forEach(el => { el.onclick = () => openLightbox(el.dataset.photo); });
+}
+
+function stopDetailHtml(s) {
+  const lat = s.lat.toFixed(4), lng = s.lng.toFixed(4);
+  const day = (S && S.days ? S.days : []).find(d => d.day === s.day);
+  const when = day ? 'Day ' + day.day + ' · ' + fmtDate(day.date, false) : '';
+  return '<div class="stop-detail">' +
+    '<div class="row" style="justify-content:space-between"><b>' + esc(s.name) + '</b>' +
+    '<span class="tiny muted">' + esc(when) + '</span></div>' +
+    '<div class="addr">' + esc(ADDR[s.id] || '') + '</div>' +
+    '<iframe src="embed/googlemap/' + lat + ',' + lng + ',12" loading="lazy" title="' + esc(s.name) + ' 지도"></iframe>' +
+    '<a href="https://maps.google.com/?q=' + lat + ',' + lng + '" target="_blank" rel="noreferrer">Google 지도에서 열기 →</a>' +
+    '</div>';
+}
+
+const photoImgCache = new Map();
+const photoImgDead = new Set();
+function photoImg(id) {
+  if (photoImgCache.has(id)) return photoImgCache.get(id);
+  if (photoImgDead.has(id)) return null;
+  const im = new Image();
+  im.onload = () => { photoImgCache.set(id, im); drawRouteMap(); };
+  im.onerror = () => { photoImgDead.add(id); };
+  im.src = 'api/photos/' + id + '?t=1';
+  return null;
+}
+
+function drawRouteMap() {
+  const cv = $('#routeMap');
+  if (!cv) return;
+  const rect = cv.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.width = Math.round(rect.width * dpr);
+  cv.height = Math.round(rect.height * dpr);
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = rect.width, h = rect.height;
+
+  const lonMin = 142.6, lonMax = 155.6, latMin = -39.6, latMax = -25.2;
+  const midLat = (latMin + latMax) / 2;
+  const kx = Math.cos(midLat * D2R);
+  const s = Math.min(w / ((lonMax - lonMin) * kx), h / (latMax - latMin));
+  const ox = (w - (lonMax - lonMin) * kx * s) / 2;
+  const oy = (h - (latMax - latMin) * s) / 2;
+  const px = lon => ox + (lon - lonMin) * kx * s;
+  const py = lat => oy + (latMax - lat) * s;
+
+  // sea
+  const sea = g.createLinearGradient(0, 0, w, h);
+  sea.addColorStop(0, isDark() ? '#16232B' : '#DCE7EA');
+  sea.addColorStop(1, isDark() ? '#0E1A21' : '#C9D9DF');
+  g.fillStyle = sea; g.fillRect(0, 0, w, h);
+
+  // graticule
+  g.strokeStyle = isDark() ? 'rgba(150,180,200,.08)' : 'rgba(80,115,130,.10)';
+  g.lineWidth = 0.6;
+  for (let lon = 144; lon <= 156; lon += 2) { g.beginPath(); g.moveTo(px(lon), 0); g.lineTo(px(lon), h); g.stroke(); }
+  for (let lat = -38; lat <= -26; lat += 2) { g.beginPath(); g.moveTo(0, py(lat)); g.lineTo(w, py(lat)); g.stroke(); }
+
+  // land
+  const aus = WORLD.find(c => c.i === 'AUS');
+  if (aus) {
+    g.beginPath();
+    for (const ring of aus.rings) {
+      const n = ring.length / 2;
+      g.moveTo(px(ring[0]), py(ring[1]));
+      for (let i = 1; i < n; i++) g.lineTo(px(ring[i * 2]), py(ring[i * 2 + 1]));
+      g.closePath();
+    }
+    g.fillStyle = isDark() ? '#2A2A22' : '#EFE6D2';
+    g.fill();
+    g.strokeStyle = isDark() ? 'rgba(210,190,140,.35)' : 'rgba(160,142,110,.55)';
+    g.lineWidth = 1; g.stroke();
+  }
+
+  // route
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  const drawPath = () => {
+    g.beginPath();
+    g.moveTo(px(STOPS[0].lng), py(STOPS[0].lat));
+    for (let i = 1; i < STOPS.length; i++) {
+      const a = STOPS[i - 1], b = STOPS[i];
+      const mx = (px(a.lng) + px(b.lng)) / 2, my = (py(a.lat) + py(b.lat)) / 2;
+      const dx = px(b.lng) - px(a.lng), dy = py(b.lat) - py(a.lat);
+      g.quadraticCurveTo(mx - dy * 0.12, my + dx * 0.12, px(b.lng), py(b.lat));
+    }
+  };
+  drawPath();
+  g.strokeStyle = isDark() ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.85)';
+  g.lineWidth = 6; g.stroke();
+  drawPath();
+  g.setLineDash([2, 6]);
+  g.strokeStyle = PAL.gold; g.lineWidth = 2.4; g.stroke();
+  g.setLineDash([]);
+
+  // photo pins (clustered)
+  const photos = (S && S.photos) ? S.photos.filter(p => p.lat != null && p.lng != null) : [];
+  const clusters = [];
+  for (const p of photos) {
+    const x = px(p.lng), y = py(p.lat);
+    if (x < -20 || x > w + 20 || y < -20 || y > h + 20) continue;
+    let cl = clusters.find(c => Math.hypot(c.x - x, c.y - y) < 26);
+    if (!cl) { cl = { x, y, items: [] }; clusters.push(cl); }
+    cl.items.push(p);
+  }
+  for (const cl of clusters) {
+    if (cl.items.length === 1) {
+      const p = cl.items[0];
+      g.save();
+      g.translate(cl.x, cl.y);
+      g.rotate(-0.06);
+      g.shadowColor = 'rgba(0,0,0,.28)'; g.shadowBlur = 5; g.shadowOffsetY = 2;
+      g.fillStyle = '#FBF7EE';
+      g.fillRect(-10, -12, 20, 24);
+      g.shadowBlur = 0; g.shadowOffsetY = 0;
+      const im = photoImg(p.id);
+      if (im && im.width) g.drawImage(im, -8, -10, 16, 16);
+      else { g.fillStyle = '#D8CCB4'; g.fillRect(-8, -10, 16, 16); }
+      g.strokeStyle = PAL.terra; g.lineWidth = 1; g.strokeRect(-10, -12, 20, 24);
+      g.restore();
+    } else {
+      g.beginPath();
+      g.arc(cl.x, cl.y, 12, 0, Math.PI * 2);
+      g.fillStyle = '#FBF7EE';
+      g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 6; g.fill();
+      g.shadowBlur = 0;
+      g.lineWidth = 2; g.strokeStyle = PAL.terra; g.stroke();
+      g.fillStyle = '#3A342C'; g.font = '700 11px Pretendard, system-ui, sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(String(cl.items.length), cl.x, cl.y + 0.5);
+    }
+  }
+
+  // stop pins
+  for (const s0 of STOPS) {
+    const x = px(s0.lng), y = py(s0.lat);
+    const on = s0.id === selectedStop;
+    g.beginPath();
+    g.arc(x, y, on ? 11 : 8, 0, Math.PI * 2);
+    g.fillStyle = on ? PAL.gold : (isDark() ? '#3E5B41' : '#7E9B7A');
+    g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 6; g.shadowOffsetY = 2;
+    g.fill(); g.shadowBlur = 0; g.shadowOffsetY = 0;
+    g.lineWidth = 2; g.strokeStyle = isDark() ? '#151719' : '#FFFCF5'; g.stroke();
+    g.fillStyle = '#fff';
+    g.font = '700 10px Pretendard, system-ui, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(s0.n), x, y + 0.5);
+    g.font = '600 10.5px Pretendard, system-ui, sans-serif';
+    g.fillStyle = isDark() ? 'rgba(240,232,214,.9)' : 'rgba(44,42,41,.82)';
+    const tw = g.measureText(s0.name).width;
+    g.textAlign = 'left';
+    g.fillText(s0.name, x + (on ? 14 : 11), y + 1);
+  }
+
+  cv.onclick = e => {
+    const r = cv.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = null, bd = 28;
+    for (const s0 of STOPS) {
+      const d = Math.hypot(px(s0.lng) - mx, py(s0.lat) - my);
+      if (d < bd) { bd = d; best = s0; }
+    }
+    if (best) {
+      selectedStop = best.id;
+      const card = $('#stopCard');
+      if (card) card.innerHTML = stopDetailHtml(best);
+      $$('#stopsScroll .chip').forEach(c => c.classList.toggle('on', c.dataset.stop === best.id));
+      drawRouteMap();
+    }
+  };
+}
+
+/* ------------------------------------------------------------- days tab */
+function renderDaysPanel() {
+  const panel = $('#panel-days');
+  if (!S) { panel.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+  const days = S.days || [];
+  const plan = (S.settings && S.settings.free_plan) || 'brisbane';
+  const opts = [
+    { id: 'ocean', t: '그레이트 오션 로드', d: '12사도 바위·런던 브리지. 멜버른 서쪽이라 브리즈번 일정과 동선이 겹칩니다. 멜버른 구간(3/28)에 넣거나 반납일을 당기는 편이 자연스러워요.' },
+    { id: 'jervis', t: '저비스 베이·키아마', d: '하얀 모래·분다눈 해변. 시드니 남쪽이라 4/2~4/3 사이에 넣는 게 자연스럽고, 브리즈번 3일은 브리즈번에 남깁니다.' },
+    { id: 'brisbane', t: '바이런 베이·골드코스트 여유', d: '지금 루트 그대로. 브리즈번·골드코스트에서 사흘을 천천히 — 테마파크·야시장·해변.', rec: true }
+  ];
+
+  panel.innerHTML =
+    '<div class="flight-strip"><span class="ico">✈️</span><div>' +
+      '<b>3/26(금) 16:15 인천 → 3/27(토) 09:45 멜버른</b><br>' +
+      '<span class="tiny muted">중국남방 · 광저우 1시간 45분 경유 · 귀국 4/10(토) 20:00 인천</span>' +
+    '</div></div>' +
+    days.map(d => {
+      const st = d.status || 'planned';
+      const open = openDay === d.date;
+      return '<article class="card day-card status-' + st + (open ? ' open' : '') + '" data-date="' + d.date + '">' +
+        '<div class="day-head" data-toggle="' + d.date + '">' +
+          '<div class="day-no"><b>' + (d.day ? 'D' + d.day : '출국') + '</b><span>' + shortDate(d.date) + '</span></div>' +
+          '<div class="day-main"><h3>' + esc(d.title) + '</h3>' +
+            '<div class="meta"><span>' + esc(d.route) + '</span><span class="km">' + esc(d.drive) + '</span></div></div>' +
+          '<span class="tag ' + st + '">' + STATUS_TEXT[st] + '</span>' +
+        '</div>' +
+        '<div class="day-body">' +
+          '<textarea class="note-area" data-note="' + d.date + '" placeholder="메모 · 예약번호 · 들를 곳">' + esc(d.note) + '</textarea>' +
+          '<div class="seg" data-seg="' + d.date + '">' +
+            ['planned', 'booked', 'done'].map(v => '<button data-v="' + v + '" class="' + (st === v ? 'on' : '') + '">' + STATUS_TEXT[v] + '</button>').join('') +
+          '</div>' +
+          '<p class="tiny muted" style="margin:9px 0 0">' + fmtDate(d.date, true) + ' · 남편/아내 함께 수정돼요</p>' +
+        '</div></article>';
+    }).join('') +
+    '<div class="card tape" style="margin-top:16px">' +
+      '<div class="card-head"><h2>🌤️ 4/6~4/8 여유 3일</h2><span class="hint">하나만 고르기</span></div>' +
+      opts.map(o => '<div class="opt ' + (plan === o.id ? 'on' : '') + '" data-plan="' + o.id + '">' +
+        '<h4><span>' + esc(o.t) + '</span>' + (o.rec ? '<span class="rec">추천</span>' : '') + '</h4>' +
+        '<p>' + esc(o.d) + '</p></div>').join('') +
+    '</div>';
+
+  $$('#panel-days [data-toggle]').forEach(el => {
+    el.onclick = () => {
+      const date = el.dataset.toggle;
+      openDay = (openDay === date) ? null : date;
+      const card = el.closest('.day-card');
+      $$('#panel-days .day-card').forEach(c => c.classList.toggle('open', openDay && c.dataset.date === openDay));
+    };
+  });
+  $$('#panel-days [data-note]').forEach(t => {
+    t.onchange = async () => {
+      const date = t.dataset.note;
+      try {
+        await jsonPatch('days/' + date, { note: t.value });
+        const d = (S.days || []).find(x => x.date === date);
+        if (d) d.note = t.value;
+        toast('메모 저장됨');
+      } catch (e) { toast('저장 실패'); }
+    };
+  });
+  $$('#panel-days [data-seg]').forEach(seg => {
+    seg.querySelectorAll('button').forEach(b => {
+      b.onclick = async () => {
+        const date = seg.dataset.seg, v = b.dataset.v;
+        try {
+          await jsonPatch('days/' + date, { status: v });
+          const d = (S.days || []).find(x => x.date === date);
+          if (d) d.status = v;
+          seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+          const card = seg.closest('.day-card');
+          if (card) {
+            card.className = card.className.replace(/status-\w+/, 'status-' + v);
+            const tag = card.querySelector('.tag');
+            tag.className = 'tag ' + v; tag.textContent = STATUS_TEXT[v];
+          }
+          toast('일정 상태: ' + STATUS_TEXT[v]);
+        } catch (e) { toast('저장 실패'); }
+      };
+    });
+  });
+  $$('#panel-days [data-plan]').forEach(el => {
+    el.onclick = async () => {
+      const id = el.dataset.plan;
+      try {
+        await jsonPatch('settings', { free_plan: id });
+        if (!S.settings) S.settings = {};
+        S.settings.free_plan = id;
+        $$('#panel-days [data-plan]').forEach(x => x.classList.toggle('on', x === el));
+        toast('여유 일정을 골랐어요');
+      } catch (e) { toast('저장 실패'); }
+    };
+  });
+}
+
+/* ------------------------------------------------------------- plan tab */
+function renderPlanPanel() {
+  const panel = $('#panel-plan');
+  if (!S) { panel.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+  const items = (S.budget && S.budget.items) || [];
+  const total = items.reduce((a, b) => a + (b.amount || 0), 0);
+  const veh = (S.settings && S.settings.campervan_class) || 'hitop';
+  const rate = parseFloat((S.settings && S.settings.aud_rate) || '870') || 870;
+  const vehicles = [
+    { id: 'van', ic: '🚐', t: '소형밴', pr: '약 150만 원', d: 'JUCY·Spaceships. 가성비 최고, 서서 생활은 어려움', r: '150~180만' },
+    { id: 'hitop', ic: '🚌', t: '하이탑', pr: '약 240~290만 원', d: 'Britz HiTop·Apollo Hitop. 실내에서 서서 생활 · 추천', r: '240~290만' },
+    { id: 'motor', ic: '🚍', t: '모터홈', pr: '약 310~370만 원', d: 'Maui Ultima·Britz Trailblazer. 화장실·샤워 포함', r: '310~370만' }
+  ];
+
+  panel.innerHTML =
+    '<div class="card tape">' +
+      '<div class="card-head"><h2>✈️ 항공권</h2><span class="hint">2026-12-10 조회</span></div>' +
+      '<div class="opt on"><h4><span>추천 조합 · 중국남방 + 젯스타</span><span class="rec">최저</span></h4>' +
+        '<p>3/26 16:15 인천 → 광저우 경유 → 3/27 09:45 멜버른 (수하물 포함) + 4/10 11:10 브리즈번 → 20:00 인천 직항<br>' +
+        '2인 기본 <b>₩1,671,427</b> · 젯스타 20kg 2인 16~20만 원 추가 → <b>약 185만 원</b></p></div>' +
+      '<div class="opt"><h4><span>중국남방 단일 발권</span><span class="tiny muted">2인 ₩1,853,000</span></h4>' +
+        '<p>23kg 수하물 포함이지만 귀국이 4/11(일) 13:35 도착</p></div>' +
+      '<div class="opt"><h4><span>세부퍼시픽</span><span class="tiny muted">2인 ₩1,667,227</span></h4>' +
+        '<p>수하물 별도. 20kg 더하면 추천 조합과 비슷해짐</p></div>' +
+      '<p class="tiny muted" style="margin:10px 0 0">요금은 2026-12-10 조회 시점 값이라 예약 전에 다시 확인해야 해요.</p>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="card-head"><h2>🚐 캠핑카 등급</h2><span class="hint">3/28 픽업 → 4/9 반납</span></div>' +
+      vehicles.map(v => '<div class="veh ' + (veh === v.id ? 'on' : '') + '" data-veh="' + v.id + '">' +
+        '<div class="ic">' + v.ic + '</div><div class="tx"><h4>' + v.t + (v.id === 'hitop' ? ' <span class="rec">추천</span>' : '') + '</h4>' +
+        '<p>' + v.d + '</p></div><span class="pr">' + v.pr + '</span></div>').join('') +
+    '</div>' +
+    '<div class="card tape">' +
+      '<div class="card-head"><h2>💰 2인 예산</h2><span class="hint">금액을 눌러 수정</span></div>' +
+      items.map(it => '<div class="budget-row">' +
+        '<div class="lbl"><b>' + esc(it.label) + '</b><span>' + esc(it.note) + '</span></div>' +
+        '<input class="amt mono" inputmode="numeric" data-budget="' + it.id + '" value="' + (it.amount || 0) + '">' +
+        '</div>').join('') +
+      '<div class="total-box"><div><span>2인 합계</span><br><b id="budgetTotal">' + KRW(total) + '</b></div>' +
+        '<div style="text-align:right"><span>1인 약</span><br><b id="budgetPer" style="font-size:15px">' + KRW(total / 2) + '</b></div></div>' +
+      '<div class="rate-row">AU$ <input id="audInput" class="mono" inputmode="numeric" placeholder="100"> → ' +
+        '<b id="audOut">0원</b><span class="tiny">(1 AUD ≈ ' + rate + '원)</span></div>' +
+      '<p class="tiny muted" style="margin:10px 0 0">기준 750~855만 원 · 캠핑카 등급과 항공권에 따라 달라져요.</p>' +
+    '</div>';
+
+  $$('#panel-plan [data-veh]').forEach(el => {
+    el.onclick = async () => {
+      try {
+        await jsonPatch('settings', { campervan_class: el.dataset.veh });
+        if (!S.settings) S.settings = {};
+        S.settings.campervan_class = el.dataset.veh;
+        $$('#panel-plan [data-veh]').forEach(x => x.classList.toggle('on', x === el));
+        toast('차량 등급 저장됨');
+      } catch (e) { toast('저장 실패'); }
+    };
+  });
+
+  const recalc = () => {
+    let sum = 0;
+    $$('#panel-plan [data-budget]').forEach(inp => { sum += Math.max(0, parseInt(inp.value.replace(/[^0-9]/g, ''), 10) || 0); });
+    const t = $('#budgetTotal'), p = $('#budgetPer');
+    if (t) t.textContent = KRW(sum);
+    if (p) p.textContent = KRW(sum / 2);
+  };
+  $$('#panel-plan [data-budget]').forEach(inp => {
+    inp.oninput = recalc;
+    inp.onchange = async () => {
+      const id = inp.dataset.budget;
+      const amount = Math.max(0, parseInt(inp.value.replace(/[^0-9]/g, ''), 10) || 0);
+      inp.value = amount;
+      try {
+        await jsonPatch('budget', { id, amount });
+        const it = (S.budget.items || []).find(x => x.id === id);
+        if (it) it.amount = amount;
+        recalc();
+        toast('예산 저장됨');
+      } catch (e) { toast('저장 실패'); }
+    };
+  });
+  const aud = $('#audInput');
+  if (aud) aud.oninput = () => {
+    const v = parseFloat(aud.value.replace(/[^0-9.]/g, '')) || 0;
+    $('#audOut').textContent = KRW(v * rate);
+  };
+}
+
+/* ------------------------------------------------------------- prep tab */
+function renderPrepPanel() {
+  const panel = $('#panel-prep');
+  if (!S) { panel.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+  const items = S.checklist || [];
+  const done = items.filter(i => i.checked).length;
+  const pct = items.length ? Math.round(done / items.length * 100) : 0;
+  const cats = [];
+  for (const it of items) { if (cats.indexOf(it.cat) < 0) cats.push(it.cat); }
+
+  panel.innerHTML =
+    '<div class="card tape">' +
+      '<div class="card-head"><h2>🧳 준비물 체크리스트</h2><span class="hint">' + done + ' / ' + items.length + '</span></div>' +
+      '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
+      cats.map(cat => '<div class="section-title">' + esc(cat) + '</div>' +
+        items.filter(i => i.cat === cat).map(it =>
+          '<div class="check ' + (it.checked ? 'on' : '') + '" data-check="' + it.id + '">' +
+          '<div class="box">✓</div><div class="tx"><b>' + esc(it.label) + '</b><span>' + esc(it.hint || '') + '</span></div></div>').join('')
+      ).join('') +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="card-head"><h2>👫 아내와 함께 쓰기</h2></div>' +
+      '<p class="tiny muted" style="margin:0 0 10px;line-height:1.65">' +
+        '이 보드는 둘이 같이 고칠 수 있어요. 화면 위 <b>⋯ 메뉴 → 공유</b>에서 <b>함께 사용 초대</b>를 고르면,' +
+        '아내분이 받은 초대를 수락한 뒤 같은 사진과 일정을 보고 함께 올릴 수 있습니다.</p>' +
+      '<ol class="tiny muted" style="margin:0;padding-left:18px;line-height:1.9">' +
+        '<li>오른쪽 위 <b>⋯</b> → <b>공유</b></li>' +
+        '<li><b>함께 사용 초대</b> 선택 → 아내분께 초대 보내기</li>' +
+        '<li>수락하면 두 사람이 같은 보드를 봅니다</li>' +
+      '</ol>' +
+      '<p class="tiny muted" style="margin:10px 0 0;line-height:1.6">보기만 보여주고 싶으면 <b>보기 전용 링크</b>를 켜면 됩니다(그 링크에서는 저장은 안 됩니다).</p>' +
+    '</div>' +
+    '<div class="card tight">' +
+      '<p class="tiny muted" style="margin:0;line-height:1.7">' +
+        '🌏 나라 해금은 사진으로 합니다. 사진의 GPS로 그 나라가 지구본에서 열리고, 여권 스탬프가 찍혀요.<br>' +
+        '일정·예산·준비물은 둘이 같은 값을 보고, 사진은 올린 사람이 표시됩니다.' +
+      '</p>' +
+    '</div>';
+
+  $$('#panel-prep [data-check]').forEach(el => {
+    el.onclick = async () => {
+      const id = el.dataset.check;
+      const it = (S.checklist || []).find(x => x.id === id);
+      if (!it) return;
+      const next = it.checked ? 0 : 1;
+      el.classList.toggle('on', !!next);
+      it.checked = next;
+      const dNow = S.checklist.filter(x => x.checked).length;
+      const head = $('#panel-prep .hint');
+      if (head) head.textContent = dNow + ' / ' + S.checklist.length;
+      const bar = $('#panel-prep .progress i');
+      if (bar) bar.style.width = Math.round(dNow / S.checklist.length * 100) + '%';
+      try { await jsonPatch('checklist', { id, checked: next }); }
+      catch (e) { toast('저장 실패'); }
+    };
+  });
+}
+
+/* ================================================================ photos */
+let pending = [];
+let pendingSeq = 0;
+
+function openPhotoSheet() {
+  $('#photoModal').classList.add('show');
+  $('#uploadStatus').textContent = '';
+  const sel = $('#countryPick');
+  if (sel.options.length <= 1) {
+    const list = WORLD.slice().sort((a, b) => a.n.localeCompare(b.n, 'ko'));
+    for (const c of list) {
+      const o = document.createElement('option');
+      o.value = c.i; o.textContent = (FLAGS[c.i] ? FLAGS[c.i] + ' ' : '') + c.n;
+      sel.appendChild(o);
+    }
+  }
+  const row = $('#locStopRow');
+  if (!row.dataset.built) {
+    row.innerHTML = STOPS.map(s => '<button data-locstop="' + s.id + '">' + esc(s.name) + '</button>').join('');
+    row.dataset.built = '1';
+    $$('#locStopRow button').forEach(b => {
+      b.onclick = () => {
+        const s = STOPS.find(x => x.id === b.dataset.locstop);
+        $$('#locStopRow button').forEach(x => x.classList.toggle('on', x === b));
+        for (const p of pending) {
+          if (p.lat == null || p.forceStop) { p.lat = s.lat; p.lng = s.lng; p.place = s.name; p.forceStop = true; }
+        }
+        renderPending();
+      };
+    });
+  }
+  renderPending();
+}
+
+function closePhotoSheet() {
+  $('#photoModal').classList.remove('show');
+  for (const p of pending) { if (p.url) URL.revokeObjectURL(p.url); }
+  pending = [];
+  $('#fileInput').value = '';
+  $('#captionInput').value = '';
+  renderPending();
+}
+$('#photoClose').onclick = closePhotoSheet;
+$('#uploadCancel').onclick = closePhotoSheet;
+$('#photoModal').addEventListener('click', e => { if (e.target.id === 'photoModal') closePhotoSheet(); });
+
+function renderPending() {
+  const box = $('#pendingList');
+  if (!pending.length) {
+    box.innerHTML = '<p class="tiny muted" style="margin:0">아직 고른 사진이 없어요.</p>';
+    $('#uploadBtn').disabled = true;
+    return;
+  }
+  box.innerHTML = pending.map(p => {
+    const hasGps = p.lat != null;
+    const near = hasGps ? nearestStop(p.lat, p.lng) : null;
+    const where = hasGps
+      ? (p.place || (near && near.km < 70 ? near.stop.name : '') || '위치 ' + p.lat.toFixed(2) + ', ' + p.lng.toFixed(2))
+      : '위치 없음 — GPS·현재 위치·거점 선택';
+    return '<div class="pitem">' +
+      '<img src="' + (p.url || '') + '" alt="">' +
+      '<div class="inf"><b>' + esc(p.name) + '</b><span>' + esc(where) + '</span></div>' +
+      '<button class="x" data-del="' + p.uid + '">×</button></div>';
+  }).join('');
+  $$('#pendingList [data-del]').forEach(b => {
+    b.onclick = () => {
+      const i = pending.findIndex(p => String(p.uid) === b.dataset.del);
+      if (i >= 0) { if (pending[i].url) URL.revokeObjectURL(pending[i].url); pending.splice(i, 1); renderPending(); }
+    };
+  });
+  $('#uploadBtn').disabled = false;
+}
+
+$('#dropZone').onclick = () => $('#fileInput').click();
+
+$('#fileInput').addEventListener('change', async e => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  $('#uploadStatus').textContent = '사진 준비 중…';
+  for (const f of files) {
+    try {
+      const buf = await f.arrayBuffer();
+      let ex = null;
+      try { ex = parseExif(buf); } catch (err) { ex = null; }
+      const c = await compressImage(f);
+      pending.push({
+        uid: ++pendingSeq, name: f.name || ('사진 ' + pendingSeq),
+        url: c.url, b64: c.b64, tb64: c.tb64,
+        lat: ex && ex.lat != null ? ex.lat : null,
+        lng: ex && ex.lng != null ? ex.lng : null,
+        taken: ex && ex.taken_at ? ex.taken_at : '',
+        place: ''
+      });
+    } catch (err) { /* skip unreadable file */ }
+  }
+  $('#uploadStatus').textContent = '';
+  renderPending();
+});
+
+$('#locExif').onclick = () => {
+  $('#locStopRow').style.display = 'none';
+  toast('사진의 GPS 정보를 그대로 씁니다');
+};
+$('#locNow').onclick = () => {
+  if (!navigator.geolocation) { toast('이 기기에서는 위치를 쓸 수 없어요'); return; }
+  $('#uploadStatus').textContent = '현재 위치 확인 중…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude, lng = pos.coords.longitude;
+    for (const p of pending) { if (p.lat == null) { p.lat = lat; p.lng = lng; p.place = placeName(lat, lng, ''); } }
+    $('#uploadStatus').textContent = '현재 위치를 붙였어요';
+    renderPending();
+  }, () => { $('#uploadStatus').textContent = '위치를 못 가져왔어요 · 거점을 골라 주세요'; }, { timeout: 8000 });
+};
+$('#locStop').onclick = () => {
+  const row = $('#locStopRow');
+  row.style.display = row.style.display === 'none' ? 'flex' : 'none';
+};
+
+$('#uploadBtn').onclick = async () => {
+  if (!pending.length) return;
+  const btn = $('#uploadBtn');
+  btn.disabled = true;
+  const cap = $('#captionInput').value.trim();
+  const cc = $('#countryPick').value;
+  let ok = 0, fail = 0;
+  const unlocked = [];
+  for (let i = 0; i < pending.length; i++) {
+    const p = pending[i];
+    $('#uploadStatus').textContent = '올리는 중… ' + (i + 1) + ' / ' + pending.length;
+    const body = {
+      image_base64: p.b64, thumb_base64: p.tb64,
+      lat: p.lat, lng: p.lng, caption: cap,
+      taken_at: p.taken || '', country_code: cc || '',
+      location_name: p.place || (p.lat != null ? placeName(p.lat, p.lng, '') : '')
+    };
+    try {
+      const r = await api('photos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (r.state) S = r.state;
+      if (r.unlocked) unlocked.push(r.unlocked);
+      ok++;
+    } catch (err) { fail++; }
+  }
+  $('#uploadStatus').textContent = '';
+  btn.disabled = false;
+  closePhotoSheet();
+  renderAll(true);
+  const names = Array.from(new Set(unlocked)).map(i => { const w = WORLD.find(c => c.i === i); return w ? w.n : i; });
+  toast(ok + '장 올렸어요' + (names.length ? ' · ' + names.join(', ') + ' 해금!' : '') + (fail ? ' (실패 ' + fail + ')' : ''));
+};
+
+function loadImageEl(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => res({ im, url });
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
+    im.src = url;
+  });
+}
+
+async function compressImage(file) {
+  const { im, url } = await loadImageEl(file);
+  const iw = im.naturalWidth || im.width || 1080;
+  const ih = im.naturalHeight || im.height || 1080;
+  const maxDim = 1080;
+  let scale = Math.min(1, maxDim / Math.max(iw, ih));
+  let w = Math.max(1, Math.round(iw * scale));
+  let h = Math.max(1, Math.round(ih * scale));
+  const cv = document.createElement('canvas');
+  const c2 = cv.getContext('2d');
+  const draw = (ww, hh) => {
+    cv.width = ww; cv.height = hh;
+    c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, ww, hh);
+    c2.drawImage(im, 0, 0, ww, hh);
+  };
+  draw(w, h);
+  let b64 = '';
+  for (let q = 0.82; q >= 0.38; q -= 0.08) {
+    b64 = cv.toDataURL('image/jpeg', q).split(',')[1];
+    if (b64.length <= 116 * 1024) break;
+  }
+  if (b64.length > 150 * 1024) {
+    w = Math.round(w * 0.7); h = Math.round(h * 0.7);
+    draw(w, h);
+    b64 = cv.toDataURL('image/jpeg', 0.55).split(',')[1];
+  }
+  const tw = 300, th = Math.max(1, Math.round(tw * h / w));
+  const tc = document.createElement('canvas');
+  tc.width = tw; tc.height = th;
+  tc.getContext('2d').drawImage(cv, 0, 0, tw, th);
+  const tb64 = tc.toDataURL('image/jpeg', 0.68).split(',')[1];
+  return { b64, tb64, url };
+}
+
+/* ------- EXIF (pure JS) ------- */
+function parseExif(buffer) {
+  const dv = new DataView(buffer);
+  if (dv.byteLength < 4 || dv.getUint16(0) !== 0xFFD8) return null;
+  let off = 2;
+  while (off + 4 <= dv.byteLength) {
+    if (dv.getUint8(off) !== 0xFF) { off++; continue; }
+    const marker = dv.getUint8(off + 1);
+    if (marker === 0xD8 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) { off += 2; continue; }
+    if (marker === 0xDA || marker === 0xD9) break;
+    const len = dv.getUint16(off + 2);
+    if (marker === 0xE1 && off + 10 <= dv.byteLength) {
+      const tag = String.fromCharCode(dv.getUint8(off + 4), dv.getUint8(off + 5), dv.getUint8(off + 6), dv.getUint8(off + 7));
+      if (tag === 'Exif') return readTiff(dv, off + 10);
+    }
+    off += 2 + len;
+  }
+  return null;
+}
+
+function readIfd(dv, tiff, ifdOff, le) {
+  const u16 = o => dv.getUint16(o, le), u32 = o => dv.getUint32(o, le);
+  const out = {};
+  if (ifdOff + 2 > dv.byteLength) return out;
+  const n = u16(ifdOff);
+  const unit = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8 };
+  for (let i = 0; i < n; i++) {
+    const e = ifdOff + 2 + i * 12;
+    if (e + 12 > dv.byteLength) break;
+    const tag = u16(e), type = u16(e + 2), count = u32(e + 4);
+    const total = (unit[type] || 1) * count;
+    const voff = total <= 4 ? e + 8 : tiff + u32(e + 8);
+    if (voff < 0 || voff > dv.byteLength) continue;
+    out[tag] = { type, count, off: voff, total };
+  }
+  return out;
+}
+
+function readAscii(dv, ent) {
+  let s = '';
+  for (let i = 0; i < ent.count; i++) {
+    const c = dv.getUint8(ent.off + i);
+    if (!c) break;
+    s += String.fromCharCode(c);
+  }
+  return s;
+}
+
+function readRationals(dv, ent, le) {
+  const out = [];
+  const n = ent.type === 5 ? ent.count : Math.min(ent.count, 4);
+  for (let i = 0; i < n; i++) {
+    const p = ent.off + i * (ent.type === 5 ? 8 : 4);
+    if (p + 8 > dv.byteLength) break;
+    if (ent.type === 5) {
+      const num = dv.getUint32(p, le), den = dv.getUint32(p + 4, le);
+      out.push(den ? num / den : 0);
+    } else out.push(dv.getUint32(p, le));
+  }
+  return out;
+}
+
+function readTiff(dv, tiff) {
+  if (tiff + 8 > dv.byteLength) return null;
+  const bom = dv.getUint16(tiff);
+  const le = bom === 0x4949;
+  if (!le && bom !== 0x4D4D) return null;
+  const u32 = o => dv.getUint32(o, le);
+  if (dv.getUint16(tiff + 2, le) !== 42) return null;
+  const ifd0 = tiff + u32(tiff + 4);
+  const t0 = readIfd(dv, tiff, ifd0, le);
+  const out = {};
+  if (t0[0x0132]) out.taken_at = readAscii(dv, t0[0x0132]);
+  if (t0[0x8769]) {
+    const te = readIfd(dv, tiff, tiff + u32(t0[0x8769].off), le);
+    if (te[0x9003]) out.taken_at = readAscii(dv, te[0x9003]);
+  }
+  if (t0[0x8825]) {
+    const tg = readIfd(dv, tiff, tiff + u32(t0[0x8825].off), le);
+    if (tg[2] && tg[4]) {
+      const la = readRationals(dv, tg[2], le);
+      const lo = readRationals(dv, tg[4], le);
+      if (la.length >= 3 && lo.length >= 3) {
+        let laV = la[0] + la[1] / 60 + la[2] / 3600;
+        let loV = lo[0] + lo[1] / 60 + lo[2] / 3600;
+        const ra = tg[1] ? readAscii(dv, tg[1]) : 'N';
+        const ro = tg[3] ? readAscii(dv, tg[3]) : 'E';
+        if (ra.indexOf('S') >= 0) laV = -laV;
+        if (ro.indexOf('W') >= 0) loV = -loV;
+        if (Math.abs(laV) <= 90 && Math.abs(loV) <= 180) { out.lat = laV; out.lng = loV; }
+      }
+    }
+  }
+  if (out.taken_at) {
+    const m = out.taken_at.match(/^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+    if (m) out.taken_at = m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':' + m[6];
+    else out.taken_at = '';
+  }
+  return out;
+}
+
+/* ------- lightbox ------- */
+let lightboxId = null;
+function openLightbox(id) {
+  const p = (S.photos || []).find(x => x.id === id);
+  if (!p) return;
+  lightboxId = id;
+  $('#lightboxImg').src = 'api/photos/' + id;
+  const bits = [];
+  if (p.caption) bits.push(p.caption);
+  if (p.place) bits.push(p.place);
+  const when = p.taken_at || p.created_at;
+  if (when) bits.push(fmtDate(when.slice(0, 10), true));
+  bits.push(p.by + ' 업로드');
+  $('#lightboxCap').textContent = bits.join(' · ');
+  $('#lightbox').classList.add('show');
+}
+$('#lightboxClose').onclick = () => { $('#lightbox').classList.remove('show'); $('#lightboxImg').src = ''; };
+$('#lightboxDelete').onclick = async () => {
+  if (!lightboxId) return;
+  try {
+    const r = await api('photos/' + lightboxId, { method: 'DELETE' });
+    if (r && r.state) S = r.state;
+    $('#lightbox').classList.remove('show');
+    $('#lightboxImg').src = '';
+    renderAll(true);
+    toast('사진을 삭제했어요');
+  } catch (e) { toast('삭제 실패'); }
+};
+
+/* ================================================================ boot */
+function boot() {
+  loadPalette();
+  sizeCanvas();
+  const init = window.initialData;
+  if (init && init.trip) {
+    S = init;
+  } else {
+    try {
+      const cached = localStorage.getItem('tg_static_state');
+      if (cached) S = JSON.parse(cached);
+    } catch (_) {}
+    if (!S && window.SEED_DATA) S = JSON.parse(JSON.stringify(window.SEED_DATA));
+  }
+  setTab('route');
+  renderStats();
+  renderAll(true);
+  startGlobe();
+  if (!init) refresh().catch(() => {});
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if ($('#screenBoard').classList.contains('active')) refresh().catch(() => {});
+  else if (G.alive) drawGlobe();
+});
+
+window.addEventListener('resize', () => { sizeCanvas(); if (G.alive) drawGlobe(); drawRouteMap(); });
+
+boot();
+</script>
+</body>
+</html>
