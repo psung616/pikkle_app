@@ -461,6 +461,8 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
   /* 가운데 페이지는 남는 폭을 100% 다 쓴다 */
   .sidebar + #stage .screen{max-width:100%;box-shadow:none}
   .sidebar + #stage .panels{padding:18px 24px 44px}
+  /* 지구본 하단 프리뷰 시트는 배경만 꽉 채우고 내용은 가운데 1080px 안에 둔다 */
+  .sidebar + #stage .sheet{padding-left:max(18px,calc(50% - 540px));padding-right:max(18px,calc(50% - 540px))}
 }
 @media (min-width:1500px){
   .sidebar + #stage .panels{padding:20px 32px 48px}
@@ -2343,8 +2345,10 @@ function focusCountry(iso) {
 /* 여행 예정의 일정 항목을 누르면 보드를 열고 해당 날짜 카드로 이동·하이라이트 */
 function gotoDay(date) {
   if (!date) return;
-  if (!$('#screenBoard').classList.contains('active')) openBoard();
   openDay = date;
+  const onBoard = $('#screenBoard').classList.contains('active');
+  if (!onBoard) activeTab = 'days'; /* 보드를 열 때부터 일정 탭이면 숨긴 루트 지도를 만들지 않는다 */
+  if (!onBoard) openBoard();
   setTab('days');
   renderDaysPanel();
   syncSidebarActive();
@@ -2361,7 +2365,9 @@ function gotoDay(date) {
 }
 
 function openDaysTab() {
-  if (!$('#screenBoard').classList.contains('active')) openBoard();
+  const onBoard = $('#screenBoard').classList.contains('active');
+  if (!onBoard) activeTab = 'days';
+  if (!onBoard) openBoard();
   openDay = null;
   setTab('days');
   renderDaysPanel();
@@ -2415,8 +2421,10 @@ function setTab(name) {
   if (name === 'route') setTimeout(() => {
     drawRouteMap();
     if (mapMode === 'detail') {
-      if (detailLMap) detailLMap.invalidateSize();
-      else ensureDetailReady();
+      if (detailLMap) {
+        detailLMap.invalidateSize();
+        if (!detailView) fitDetailRoute(false);
+      } else ensureDetailReady();
     }
   }, 30);
 }
@@ -3404,6 +3412,8 @@ function bindDetailMapDelegates(el) {
 
 function fitDetailRoute(animate) {
   if (!detailLMap || !window.L) return;
+  const box = detailLMap.getContainer();
+  if (!box || !box.clientWidth || !box.clientHeight) return; /* 숨긴 탭에서는 영역을 재지 않는다 */
   const b = L.latLngBounds(STOPS.map(s => [s.lat, s.lng]));
   b.extend([b.getSouth() - 0.55, b.getWest() - 0.8]);
   b.extend([b.getNorth() + 0.55, b.getEast() + 0.8]);
@@ -3468,11 +3478,15 @@ function initDetailMap() {
     if (wrap) wrap.classList.toggle('dlabels', detailLMap.getZoom() >= 6.2);
   });
 
+  if (!detailLMap || !el.isConnected) return;
+  /* 탭이 숨겨진 채(크기 0) 초기화하면 fitBounds가 최대 줌으로 튀므로 보이는 탭일 때만 맞춘다 */
+  const vis = !!(el.clientWidth && el.clientHeight);
   if (detailView) detailLMap.setView([detailView.lat, detailView.lng], detailView.zoom, { animate: false });
-  else fitDetailRoute(false);
+  else if (vis) fitDetailRoute(false);
   bindDetailMapDelegates(el);
   window.setTimeout(() => {
     if (!detailLMap || !el.isConnected) return;
+    if (!el.clientWidth || !el.clientHeight) return;
     detailLMap.invalidateSize();
     const wrap = $('#mapWrap');
     if (wrap) wrap.classList.toggle('dlabels', detailLMap.getZoom() >= 6.2);
@@ -3491,6 +3505,7 @@ async function ensureDetailReady() {
     window.setTimeout(() => { if (detailLMap) detailLMap.invalidateSize(); }, 30);
     return;
   }
+  if (!$('#panel-route').classList.contains('on')) return; /* 보이는 루트 탭에서만 지도를 만든다 */
   const token = ++detailInitToken;
   el.innerHTML = '<div class="dmap-load"><span>🗺️</span><b>상세 지도 불러오는 중…</b></div>';
   try {
@@ -3505,6 +3520,7 @@ async function ensureDetailReady() {
     return;
   }
   if (token !== detailInitToken || !el.isConnected) return;
+  if (!el.clientWidth || !el.clientHeight) return; /* 탭이 가려진 사이에 로딩이 끝나면 보일 때 초기화 */
   el.innerHTML = '';
   initDetailMap();
 }
@@ -3855,7 +3871,7 @@ function renderRoutePanel() {
   $$('#stopsScroll .chip').forEach(c => { c.onclick = () => selectStop(c.dataset.stop); });
   $$('.polaroid').forEach(el => { el.onclick = () => openLightbox(el.dataset.photo); });
   updateMapLeg(st.id);
-  if (detail) ensureDetailReady();
+  if (detail) { if (activeTab === 'route') ensureDetailReady(); }
   else mapKick();
 }
 
