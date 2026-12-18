@@ -8,7 +8,7 @@
    · POST   /api/photos                 → 사진 추가 + 나라 해금 계산
    · PATCH  /api/photos/:id             → 사진 핀 위치(위도·경도·장소) 수정
    · DELETE /api/photos/:id             → 사진 삭제 + 나라 잠금 계산
-   · PATCH  /api/trip, /api/settings, /api/budget[/:id],
+   · PATCH  /api/trip, /api/settings, /api/route, /api/budget[/:id],
             /api/days/:date, /api/checklist[/:id]
    · POST   /api/checklist, /api/countries/unlock
    · GET    /api/health
@@ -56,7 +56,51 @@ function normalize(st) {
   if (!s.countries || typeof s.countries !== 'object') s.countries = {};
   if (!Array.isArray(s.photos)) s.photos = [];
   if (typeof s.photo_count !== 'number' || !isFinite(s.photo_count)) s.photo_count = 0;
+  if (Array.isArray(s.routeStops)) {
+    const rs = sanitizeRoute(s.routeStops);
+    if (rs && rs.length >= 2) s.routeStops = rs;
+    else delete s.routeStops;
+  } else if (s.routeStops !== undefined) {
+    delete s.routeStops;
+  }
   return s;
+}
+
+/* 사용자가 직접 편집한 루트(도시·경유지 목록). null/undefined는 기본 루트(초기화) */
+function sanitizeRoute(raw) {
+  if (raw == null) return [];
+  if (!Array.isArray(raw)) return null;
+  const out = [], seen = {};
+  for (let i = 0; i < raw.length && out.length < 60; i++) {
+    const r = raw[i];
+    if (!r || typeof r !== 'object') continue;
+    const name = String(r.name == null ? '' : r.name).trim().slice(0, 40);
+    if (!name || r.lat === '' || r.lat == null || r.lng === '' || r.lng == null) continue;
+    const lat = Number(r.lat), lng = Number(r.lng);
+    if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) continue;
+    const nightsN = parseInt(r.nights, 10);
+    const nights = isFinite(nightsN) ? Math.max(0, Math.min(60, nightsN)) : 0;
+    let id = String(r.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
+    if (!id || seen[id]) id = 'st' + (out.length + 1) + Math.random().toString(36).slice(2, 6);
+    while (seen[id]) id += 'x';
+    seen[id] = 1;
+    let day = null;
+    if (r.day != null && r.day !== '' && isFinite(Number(r.day))) {
+      day = Math.max(0, Math.min(60, parseInt(r.day, 10)));
+    }
+    out.push({
+      id: id,
+      name: name,
+      sub: String(r.sub == null ? '' : r.sub).slice(0, 80),
+      nights: nights,
+      memo: String(r.memo == null ? '' : r.memo).slice(0, 80),
+      lat: Math.round(lat * 1e6) / 1e6,
+      lng: Math.round(lng * 1e6) / 1e6,
+      day: day,
+      preset: String(r.preset == null ? '' : r.preset).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24)
+    });
+  }
+  return out;
 }
 
 /* -------------------------------------------------------------- postgres */
@@ -388,7 +432,7 @@ function queryParams(qs) {
   return out;
 }
 
-const KNOWN_ROUTES = ['', 'feed', 'load', 'trip', 'settings', 'budget', 'checklist', 'photos', 'health', 'countries', 'countries/unlock'];
+const KNOWN_ROUTES = ['', 'feed', 'load', 'trip', 'settings', 'route', 'budget', 'checklist', 'photos', 'health', 'countries', 'countries/unlock'];
 
 function knownRoute(r) {
   if (KNOWN_ROUTES.indexOf(r) >= 0) return true;
@@ -592,6 +636,22 @@ async function handle(req, res) {
       return { trip: st.trip };
     });
     sendJson(res, 200, feedBody(result.state, { trip: result.extra.trip }));
+    return;
+  }
+
+  if (method === 'PATCH' && route === 'route') {
+    const body = await readJson(req);
+    const raw = body.routeStops;
+    if (raw != null && !Array.isArray(raw)) throw httpError(400, 'bad_route', '루트 형식이 올바르지 않아요');
+    const list = sanitizeRoute(raw);
+    if (list === null) throw httpError(400, 'bad_route', '루트 형식이 올바르지 않아요');
+    if (raw != null && list.length < 2) throw httpError(400, 'bad_route', '루트에는 최소 2개의 도시가 필요해요');
+    const result = await mutate(function (st) {
+      if (list.length) st.routeStops = list;
+      else delete st.routeStops;
+      return { routeStops: list.length ? st.routeStops : null };
+    });
+    sendJson(res, 200, feedBody(result.state, { routeStops: result.extra.routeStops }));
     return;
   }
 

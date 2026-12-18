@@ -602,6 +602,64 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 .tile-dark{filter:invert(1) hue-rotate(180deg) brightness(.86) contrast(.92) saturate(.65)}
 .pick-map .leaflet-control-zoom a{background:var(--card);color:var(--ink);border-bottom-color:var(--line)}
 .pick-map .leaflet-control-attribution{background:color-mix(in srgb,var(--card) 82%,transparent);color:var(--ink-3);font-size:9px}
+
+/* ---------- route editor (루트 편집) ---------- */
+.rt-head{gap:8px;align-items:flex-start}
+.rt-head h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-head-right{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.rt-open{padding:6px 10px!important;font-size:11.5px;border-radius:10px;white-space:nowrap}
+.rt-inner{max-width:620px}
+.rt-sum{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--card-2);margin-bottom:10px}
+.rt-sum #rtSummary{font-size:12.5px;font-weight:800;color:var(--gold)}
+.rt-list{display:flex;flex-direction:column;gap:2px}
+.rt-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card-2)}
+.rt-no{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:#231703;font-size:11.5px;font-weight:800}
+.rt-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.rt-main b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-main span{font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-acts{display:flex;gap:3px;flex:0 0 auto}
+.rt-acts button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.rt-acts button:disabled{opacity:.3}
+.rt-acts button.rt-del{color:var(--terra)}
+.rt-insert{display:flex;justify-content:center;padding:2px 0}
+.rt-insert button{font-size:10px;font-weight:700;color:var(--gold);background:transparent;border:1px dashed color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:999px;padding:2px 10px;line-height:1.5}
+.rt-insert button:active{background:var(--gold-3)}
+.rt-addrow{display:flex;gap:7px;margin-top:10px}
+.rt-addbtn{padding:9px 10px!important;font-size:12.5px}
+.rt-resetbtn{padding:9px 10px!important;font-size:11.5px;white-space:nowrap}
+.rt-confirm{margin-top:9px;padding:10px 11px;border:1px solid var(--terra);border-radius:12px;background:color-mix(in srgb,var(--terra) 9%,var(--card));font-size:12px}
+.rt-confirm[hidden]{display:none}
+.rt-confirm p{margin:0 0 8px;line-height:1.5}
+.rt-confirm-acts{display:flex;gap:6px}
+.rt-confirm-acts .btn{padding:7px 12px!important;font-size:12px}
+.rt-form{margin-top:11px;padding:11px 12px 12px;border:1px solid var(--gold);border-radius:14px;background:var(--card-2)}
+.rt-form[hidden]{display:none}
+.rt-form h3{font-size:13px;margin:0 0 8px}
+.rt-lbl{display:block;font-size:10.5px;font-weight:800;letter-spacing:.03em;color:var(--ink-3);margin:7px 0 4px}
+.rt-input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:13px;box-sizing:border-box}
+.rt-input:focus{outline:none;border-color:var(--gold)}
+.rt-presets{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.rt-presets::-webkit-scrollbar{display:none}
+.rt-presets button{flex:0 0 auto;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);font-size:11px;font-weight:600;white-space:nowrap}
+.rt-presets button.on{border-color:var(--gold);background:var(--gold-3);color:var(--ink)}
+.rt-presets button em{font-style:normal;font-size:9.5px;color:var(--ink-3);margin-left:3px}
+.rt-grid{display:flex;gap:8px}
+.rt-name-f{flex:1;min-width:0}
+.rt-nights-f{flex:0 0 92px}
+.rt-nights-f .tiny{display:block;margin-top:2px;font-size:9.5px}
+.rt-coord{display:flex;align-items:center;gap:6px;margin-top:6px}
+.rt-coord label{font-size:10.5px;font-weight:700;color:var(--ink-3);flex:0 0 auto}
+.rt-coord .rt-input{flex:1;min-width:0;padding:6px 8px;font-size:12px}
+.rt-pickmap{height:220px;width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--sea)}
+.rt-pickmap.leaflet-container{font-family:inherit;font-size:11.5px;background:var(--sea);cursor:crosshair;color:var(--ink)}
+.rt-pickmap .leaflet-control-attribution{background:color-mix(in srgb,var(--card) 82%,transparent);color:var(--ink-3);font-size:9px}
+.rt-pickmap .leaflet-control-zoom a{background:var(--card);color:var(--ink);border-bottom-color:var(--line)}
+.rt-form-acts{display:flex;gap:7px;margin-top:12px}
+.rt-form-acts .btn{padding:9px 12px!important;font-size:12.5px}
+.rt-foot{position:sticky;bottom:-22px;display:flex;gap:7px;margin:14px -18px -22px;padding:10px 18px calc(env(safe-area-inset-bottom) + 12px);background:color-mix(in srgb,var(--card) 96%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(6px);border-radius:0 0 20px 20px}
+@media (min-width:820px){ .rt-foot{bottom:-22px;margin-bottom:-22px} }
+.rt-foot .btn{padding:11px 14px!important}
+@media (max-width:400px){ .rt-head .hint{display:none} }
 </style>
 </head>
 <body>
@@ -754,6 +812,67 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
   </div>
 </div>
 
+<!-- route editor modal (도시·경유지 추가/삭제/중간 삽입/순서 변경) -->
+<div class="modal" id="routeModal">
+  <div class="modal-inner rt-inner">
+    <div class="modal-head">
+      <h2>✏️ 루트 편집</h2>
+      <button class="close-x" id="rtClose" aria-label="닫기">×</button>
+    </div>
+    <div class="rt-sum">
+      <span id="rtSummary">10개 도시 · 약 1,895km</span>
+      <span class="tiny muted">도시·경유지를 직접 넣고 순서를 바꿔 보세요</span>
+    </div>
+    <div class="rt-list" id="rtList"></div>
+    <div class="rt-addrow">
+      <button type="button" class="btn soft grow rt-addbtn" id="rtAddBtn">＋ 도시·경유지 추가</button>
+      <button type="button" class="btn ghost rt-resetbtn" id="rtReset">↺ 기본 루트로 초기화</button>
+    </div>
+    <div class="rt-confirm" id="rtResetConfirm" hidden>
+      <p>기본 호주 10개 도시 루트로 되돌릴까요?<br><span class="tiny muted">지금 편집한 순서와 추가한 경유지는 사라져요.</span></p>
+      <div class="rt-confirm-acts">
+        <button type="button" class="btn gold" id="rtResetYes">초기화</button>
+        <button type="button" class="btn ghost" id="rtResetNo">취소</button>
+      </div>
+    </div>
+
+    <div class="rt-form" id="rtFormWrap" hidden>
+      <h3 id="rtFormTitle">＋ 경유지 추가</h3>
+      <label class="rt-lbl">프리셋에서 고르기</label>
+      <div class="rt-presets" id="rtPresets"></div>
+      <div class="rt-grid">
+        <div class="rt-field rt-name-f">
+          <label class="rt-lbl" for="rtName">이름</label>
+          <input type="text" id="rtName" class="rt-input" maxlength="40" placeholder="예: 블루 마운틴" autocomplete="off">
+        </div>
+        <div class="rt-field rt-nights-f">
+          <label class="rt-lbl" for="rtNights">숙박</label>
+          <input type="number" id="rtNights" class="rt-input" min="0" max="30" step="1" value="0" inputmode="numeric">
+          <span class="tiny muted">0박 = 경유</span>
+        </div>
+      </div>
+      <label class="rt-lbl" for="rtMemo">메모 (선택)</label>
+      <input type="text" id="rtMemo" class="rt-input" maxlength="80" placeholder="예: 최장 이동 · 해변 산책" autocomplete="off">
+      <label class="rt-lbl">위치 — 지도를 눌러 좌표 찍기</label>
+      <div id="rtPickMap" class="rt-pickmap"></div>
+      <div class="rt-coord">
+        <label for="rtLat">위도</label><input type="number" id="rtLat" class="rt-input" step="0.0001" inputmode="decimal" placeholder="-33.71">
+        <label for="rtLng">경도</label><input type="number" id="rtLng" class="rt-input" step="0.0001" inputmode="decimal" placeholder="151.21">
+      </div>
+      <p class="tiny muted" id="rtPickInfo" style="margin:5px 0 0">지도를 누르면 핀이 꽂혀요.</p>
+      <div class="rt-form-acts">
+        <button type="button" class="btn gold grow" id="rtFormSave">추가</button>
+        <button type="button" class="btn ghost" id="rtFormCancel">취소</button>
+      </div>
+    </div>
+
+    <div class="rt-foot">
+      <button type="button" class="btn gold grow" id="rtSaveAll">저장</button>
+      <button type="button" class="btn ghost" id="rtCancel">닫기</button>
+    </div>
+  </div>
+</div>
+
 <div class="lightbox" id="lightbox">
   <img id="lightboxImg" alt="">
   <div class="cap" id="lightboxCap"></div>
@@ -805,18 +924,98 @@ function toggleTheme() {
 }
 
 const TRIP = { from: '2027-03-26', to: '2027-04-10', code: 'AUS' };
-const STOPS = [
-  { id: 'mel', n: 1, name: '멜버른', sub: '시내 1박 · 캠핑카 픽업', lat: -37.8136, lng: 144.9631, day: 1 },
-  { id: 'bee', n: 2, name: '비치워스', sub: '옛 금광 마을 · 경유', lat: -36.3533, lng: 146.6924, day: 2 },
-  { id: 'alb', n: 3, name: '올버리', sub: '1박', lat: -36.0751, lng: 146.9095, day: 2 },
-  { id: 'can', n: 4, name: '캔버라', sub: '1박', lat: -35.2802, lng: 149.1310, day: 3 },
-  { id: 'syd', n: 5, name: '시드니', sub: '2박', lat: -33.8623, lng: 151.2077, day: 4 },
-  { id: 'por', n: 6, name: '포트 스티븐스', sub: '1박', lat: -32.7685, lng: 151.8409, day: 7 },
-  { id: 'cof', n: 7, name: '코프스 하버', sub: '1박 · 최장 이동', lat: -30.2962, lng: 153.1139, day: 8 },
-  { id: 'byr', n: 8, name: '바이런 베이', sub: '1박', lat: -28.6422, lng: 153.6108, day: 9 },
-  { id: 'gol', n: 9, name: '골드코스트', sub: '경유', lat: -27.9769, lng: 153.3809, day: 10 },
-  { id: 'bri', n: 10, name: '브리즈번', sub: '4/5~4/10 · 캠핑카 반납', lat: -27.4705, lng: 153.0260, day: 10 }
+/* 기본 루트(호주 10개 거점). 사용자가 루트를 편집하면 S.routeStops 가 대신 쓰이고,
+   STOPS 는 지금 화면에 반영된 실제 루트 배열이 된다. */
+const DEFAULT_STOPS = [
+  { id: 'mel', n: 1, name: '멜버른', sub: '시내 1박 · 캠핑카 픽업', lat: -37.8136, lng: 144.9631, day: 1, nights: 1, memo: '', preset: 'mel' },
+  { id: 'bee', n: 2, name: '비치워스', sub: '옛 금광 마을 · 경유', lat: -36.3533, lng: 146.6924, day: 2, nights: 0, memo: '', preset: 'bee' },
+  { id: 'alb', n: 3, name: '올버리', sub: '1박', lat: -36.0751, lng: 146.9095, day: 2, nights: 1, memo: '', preset: 'alb' },
+  { id: 'can', n: 4, name: '캔버라', sub: '1박', lat: -35.2802, lng: 149.1310, day: 3, nights: 1, memo: '', preset: 'can' },
+  { id: 'syd', n: 5, name: '시드니', sub: '2박', lat: -33.8623, lng: 151.2077, day: 4, nights: 2, memo: '', preset: 'syd' },
+  { id: 'por', n: 6, name: '포트 스티븐스', sub: '1박', lat: -32.7685, lng: 151.8409, day: 7, nights: 1, memo: '', preset: 'por' },
+  { id: 'cof', n: 7, name: '코프스 하버', sub: '1박 · 최장 이동', lat: -30.2962, lng: 153.1139, day: 8, nights: 1, memo: '', preset: 'cof' },
+  { id: 'byr', n: 8, name: '바이런 베이', sub: '1박', lat: -28.6422, lng: 153.6108, day: 9, nights: 1, memo: '', preset: 'byr' },
+  { id: 'gol', n: 9, name: '골드코스트', sub: '경유', lat: -27.9769, lng: 153.3809, day: 10, nights: 0, memo: '', preset: 'gol' },
+  { id: 'bri', n: 10, name: '브리즈번', sub: '4/5~4/10 · 캠핑카 반납', lat: -27.4705, lng: 153.0260, day: 10, nights: 5, memo: '', preset: 'bri' }
 ];
+let STOPS = DEFAULT_STOPS.map(s => Object.assign({}, s));
+
+/* 사용자가 고를 수 있는 호주 프리셋(도시·경유지). id 가 기본 루트와 같으면 기존 구간 거리·도시 정보를 재사용한다. */
+const ROUTE_PRESETS = [
+  { id: 'mel', name: '멜버른', area: '빅토리아', lat: -37.8136, lng: 144.9631, nights: 1 },
+  { id: 'gor', name: '그레이트 오션 로드', area: '빅토리아', lat: -38.6655, lng: 143.1048, nights: 1 },
+  { id: 'pen', name: '필립 아일랜드', area: '빅토리아', lat: -38.4900, lng: 145.2400, nights: 0 },
+  { id: 'bee', name: '비치워스', area: '빅토리아', lat: -36.3533, lng: 146.6924, nights: 0 },
+  { id: 'alb', name: '올버리', area: 'NSW', lat: -36.0751, lng: 146.9095, nights: 1 },
+  { id: 'can', name: '캔버라', area: 'ACT', lat: -35.2802, lng: 149.1310, nights: 1 },
+  { id: 'jer', name: '저비스 베이', area: 'NSW', lat: -35.1170, lng: 150.6920, nights: 1 },
+  { id: 'wol', name: '울릉공', area: 'NSW', lat: -34.4278, lng: 150.8931, nights: 0 },
+  { id: 'blu', name: '블루 마운틴', area: 'NSW', lat: -33.7124, lng: 150.3119, nights: 1 },
+  { id: 'syd', name: '시드니', area: 'NSW', lat: -33.8623, lng: 151.2077, nights: 2 },
+  { id: 'hun', name: '헌터 밸리', area: 'NSW', lat: -32.7522, lng: 151.2875, nights: 0 },
+  { id: 'por', name: '포트 스티븐스', area: 'NSW', lat: -32.7685, lng: 151.8409, nights: 1 },
+  { id: 'pma', name: '포트 맥쿼리', area: 'NSW', lat: -31.4333, lng: 152.9083, nights: 0 },
+  { id: 'cof', name: '코프스 하버', area: 'NSW', lat: -30.2962, lng: 153.1139, nights: 1 },
+  { id: 'byr', name: '바이런 베이', area: 'NSW', lat: -28.6422, lng: 153.6108, nights: 1 },
+  { id: 'gol', name: '골드코스트', area: 'QLD', lat: -27.9769, lng: 153.3809, nights: 0 },
+  { id: 'bri', name: '브리즈번', area: 'QLD', lat: -27.4705, lng: 153.0260, nights: 2 },
+  { id: 'sun', name: '선샤인 코스트', area: 'QLD', lat: -26.6500, lng: 153.0667, nights: 1 },
+  { id: 'ade', name: '애들레이드', area: 'SA', lat: -34.9285, lng: 138.6007, nights: 1 },
+  { id: 'mbi', name: '맥라렌 베일', area: 'SA', lat: -35.2190, lng: 138.5450, nights: 0 }
+];
+
+function buildStopSub(nights, memo) {
+  const base = nights > 0 ? nights + '박' : '경유';
+  const m = String(memo || '').trim();
+  return m ? base + ' · ' + m : base;
+}
+
+/* 저장된 루트(또는 요청 본문)를 안전한 정류장 배열로 정리한다. 2개 미만이면 null */
+function normRouteStops(raw) {
+  if (raw == null || !Array.isArray(raw)) return null;
+  const out = [], seen = {};
+  for (const r of raw) {
+    if (out.length >= 60) break;
+    if (!r || typeof r !== 'object') continue;
+    const name = String(r.name == null ? '' : r.name).trim().slice(0, 40);
+    if (!name || r.lat === '' || r.lat == null || r.lng === '' || r.lng == null) continue;
+    const lat = Number(r.lat), lng = Number(r.lng);
+    if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) continue;
+    let id = String(r.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
+    if (!id || seen[id]) id = 'st' + (out.length + 1) + Math.random().toString(36).slice(2, 6);
+    while (seen[id]) id += 'x';
+    seen[id] = 1;
+    const nights = Math.max(0, Math.min(60, parseInt(r.nights, 10) || 0));
+    const memo = String(r.memo == null ? '' : r.memo).trim().slice(0, 80);
+    const sub = String(r.sub == null ? '' : r.sub).trim().slice(0, 80) || buildStopSub(nights, memo);
+    let day = null;
+    if (r.day != null && r.day !== '' && isFinite(Number(r.day))) day = Math.max(0, Math.min(60, parseInt(r.day, 10)));
+    out.push({
+      id: id, name: name, sub: sub, nights: nights, memo: memo,
+      lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6,
+      day: day, preset: String(r.preset || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24)
+    });
+  }
+  return out.length >= 2 ? out : null;
+}
+
+/* S.routeStops(사용자 편집 루트) 또는 기본 루트를 화면용 STOPS 로 되돌린다 */
+function applyRouteToStops() {
+  const saved = S ? normRouteStops(S.routeStops) : null;
+  const list = saved || DEFAULT_STOPS.map(s => Object.assign({}, s));
+  const prevKey = (STOPS || []).map(s => s.id + ':' + s.lat + ':' + s.lng).join('|');
+  STOPS = list.map((s, i) => Object.assign({}, s, { n: i + 1 }));
+  const nextKey = STOPS.map(s => s.id + ':' + s.lat + ':' + s.lng).join('|');
+  if (prevKey !== nextKey) refreshMapBounds();
+  if (!STOPS.some(s => s.id === selectedStop)) selectedStop = STOPS[0].id;
+}
+
+function stopsToRouteDraft() {
+  return STOPS.map(s => ({
+    id: s.id, name: s.name, sub: s.sub || '', nights: Number(s.nights) || 0, memo: s.memo || '',
+    lat: Number(s.lat), lng: Number(s.lng), day: (s.day == null ? null : s.day), preset: s.preset || ''
+  }));
+}
 const FLAGS = { AUS: '🇦🇺', KOR: '🇰🇷', JPN: '🇯🇵', CHN: '🇨🇳', USA: '🇺🇸', GBR: '🇬🇧', NZL: '🇳🇿', FRA: '🇫🇷', DEU: '🇩🇪', ITA: '🇮🇹', ESP: '🇪🇸', CAN: '🇨🇦', THA: '🇹🇭', VNM: '🇻🇳', PHL: '🇵🇭', IDN: '🇮🇩', SGP: '🇸🇬', MYS: '🇲🇾', TWN: '🇹🇼', PRK: '🇰🇵', MNG: '🇲🇳', GUM: '🇬🇺', FJI: '🇫🇯' };
 
 let S = null;
@@ -1113,6 +1312,16 @@ function localApi(path, opts) {
       S.trip = Object.assign({}, S.trip, body);
       persistState();
       return { state: S, trip: S.trip };
+    }
+    if (p === 'route') {
+      const raw = body.routeStops;
+      if (raw != null && !Array.isArray(raw)) throw new Error('루트 형식이 올바르지 않아요');
+      const list = normRouteStops(raw);
+      if (raw != null && !list) throw new Error('루트에는 최소 2개의 도시가 필요해요');
+      if (list && list.length) S.routeStops = list;
+      else delete S.routeStops;
+      persistState();
+      return { state: S, routeStops: S.routeStops || null };
     }
     if (p.indexOf('days/') === 0) {
       const date = idFrom('days/');
@@ -1520,7 +1729,8 @@ function drawGlobe() {
 
   /* trip cities on the Australia block */
   if (G.selected === 'AUS' || G.zoom > 1.2) {
-    const main = STOPS.filter(s => s.id === 'mel' || s.id === 'can' || s.id === 'syd' || s.id === 'bri');
+    let main = STOPS.filter(s => s.id === 'mel' || s.id === 'can' || s.id === 'syd' || s.id === 'bri');
+    if (!main.length) main = STOPS.slice().sort((a, b) => a.n - b.n).filter((s, i, arr) => i === 0 || i === arr.length - 1 || i === Math.floor(arr.length / 2));
     const showName = G.zoom > 1.5;
     for (const s of main) {
       const p = rot3(s.lng, s.lat);
@@ -2013,6 +2223,7 @@ function focusCountry(iso) {
 })();
 
 function renderAll(force) {
+  applyRouteToStops();
   const ae = document.activeElement;
   const typing = ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT') && $('#panels').contains(ae);
   if (typing && !force) return;
@@ -2121,14 +2332,33 @@ const LEGS = {
   'gol>bri': { km: 80, min: 60 }
 };
 
+function atPresetCoords(s) {
+  const p = ROUTE_PRESETS.find(x => x.id === s.id);
+  return !!p && Math.abs(p.lat - s.lat) < 0.01 && Math.abs(p.lng - s.lng) < 0.01;
+}
 function legInfo(a, b) {
   if (!a || !b) return null;
   const key = a.id + '>' + b.id;
-  if (LEGS[key]) return LEGS[key];
-  const km = Math.max(5, Math.round(haversine(a.lat, a.lng, b.lat, b.lng) * 1.2 / 5) * 5);
+  /* 확정 구간 거리표는 좌표를 바꾸지 않았을 때만 쓴다 */
+  if (LEGS[key] && atPresetCoords(a) && atPresetCoords(b)) return LEGS[key];
+  /* 확정 구간이 아니면 직선거리 × 도로 계수 1.25 로 어림한다 */
+  const km = Math.max(5, Math.round(haversine(a.lat, a.lng, b.lat, b.lng) * 1.25 / 5) * 5);
   return { km: km, min: Math.round(km / 80 * 12) * 5 };
 }
 function kmText(km) { return '약 ' + Math.round(km).toLocaleString('ko-KR') + 'km'; }
+function routeStats(stops) {
+  const list = stops || STOPS || [];
+  let km = 0;
+  for (let i = 1; i < list.length; i++) {
+    const l = legInfo(list[i - 1], list[i]);
+    if (l) km += l.km;
+  }
+  return { count: list.length, km: Math.round(km) };
+}
+function routeSummaryText(stops) {
+  const r = routeStats(stops);
+  return r.count + '개 도시 · 약 ' + r.km.toLocaleString('ko-KR') + 'km';
+}
 function minText(min) {
   const hh = Math.floor(min / 60), mm = Math.round(min % 60);
   return hh ? (hh + '시간' + (mm ? ' ' + mm + '분' : '')) : (mm + '분');
@@ -2189,10 +2419,36 @@ function polaroidHtml(p) {
 }
 
 /* ------------------------------------------------ 2.5D route map engine */
-const MAPB = { lonMin: 142.6, lonMax: 155.6, latMin: -39.6, latMax: -25.2 };
-const MAP_MIDLAT = (MAPB.latMin + MAPB.latMax) / 2;
-const MAP_KX = Math.cos(MAP_MIDLAT * D2R);
-const MAP_CENTER = { lon: (MAPB.lonMin + MAPB.lonMax) / 2, lat: MAP_MIDLAT };
+const MAPB_DEFAULT = { lonMin: 142.6, lonMax: 155.6, latMin: -39.6, latMax: -25.2 };
+let MAPB = Object.assign({}, MAPB_DEFAULT);
+let MAP_MIDLAT = (MAPB.latMin + MAPB.latMax) / 2;
+let MAP_KX = Math.cos(MAP_MIDLAT * D2R);
+let MAP_CENTER = { lon: (MAPB.lonMin + MAPB.lonMax) / 2, lat: MAP_MIDLAT };
+/* 사용자가 먼 곳(예: 애들레이드·그레이트 오션 로드)을 넣으면 일러스트 지도 범위를 넓힌다.
+   기본 루트는 원래 범위 그대로라 화면이 변하지 않는다. */
+function refreshMapBounds() {
+  const padLon = 1.4, padLat = 1.1;
+  let b = {
+    lonMin: MAPB_DEFAULT.lonMin, lonMax: MAPB_DEFAULT.lonMax,
+    latMin: MAPB_DEFAULT.latMin, latMax: MAPB_DEFAULT.latMax
+  };
+  for (const s of STOPS) {
+    if (s.lng - padLon < b.lonMin) b.lonMin = s.lng - padLon;
+    if (s.lng + padLon > b.lonMax) b.lonMax = s.lng + padLon;
+    if (s.lat - padLat < b.latMin) b.latMin = s.lat - padLat;
+    if (s.lat + padLat > b.latMax) b.latMax = s.lat + padLat;
+  }
+  const changed = b.lonMin !== MAPB.lonMin || b.lonMax !== MAPB.lonMax || b.latMin !== MAPB.latMin || b.latMax !== MAPB.latMax;
+  MAPB = b;
+  MAP_MIDLAT = (MAPB.latMin + MAPB.latMax) / 2;
+  MAP_KX = Math.cos(MAP_MIDLAT * D2R);
+  MAP_CENTER = { lon: (MAPB.lonMin + MAPB.lonMax) / 2, lat: MAP_MIDLAT };
+  if (changed && !mapCam.focus && mapCam.z <= 1.001) {
+    mapCam.lon = mapCam.flon = mapCam.tlon = MAP_CENTER.lon;
+    mapCam.lat = mapCam.flat = mapCam.tlat = MAP_CENTER.lat;
+  }
+  return changed;
+}
 const mapCam = {
   lon: MAP_CENTER.lon, lat: MAP_CENTER.lat, z: 1,
   flon: MAP_CENTER.lon, flat: MAP_CENTER.lat, fz: 1,
@@ -3365,7 +3621,9 @@ function renderRoutePanel() {
 
   panel.innerHTML =
     '<div class="card tape">' +
-      '<div class="card-head"><h2>🗺️ 멜버른 → 브리즈번</h2><span class="hint">10개 도시 · 약 1,890km</span></div>' +
+      '<div class="card-head rt-head"><h2>🗺️ ' + esc(STOPS[0].name) + ' → ' + esc(STOPS[STOPS.length - 1].name) + '</h2>' +
+        '<div class="rt-head-right"><span class="hint" id="routeSummary">' + esc(routeSummaryText(STOPS)) + '</span>' +
+        '<button type="button" class="btn soft rt-open" id="routeEditBtn">✏️ 루트 편집</button></div></div>' +
       '<div class="map-mode" role="group" aria-label="지도 모드">' +
         '<button type="button" class="map-mode-btn' + (detail ? '' : ' on') + '" data-mapmode="art" aria-pressed="' + (detail ? 'false' : 'true') + '">🎨 일러스트</button>' +
         '<button type="button" class="map-mode-btn' + (detail ? ' on' : '') + '" data-mapmode="detail" aria-pressed="' + (detail ? 'true' : 'false') + '">🗺️ 상세 지도</button>' +
@@ -3407,6 +3665,8 @@ function renderRoutePanel() {
 
   $('#fabPhoto').onclick = () => openPhotoSheet();
   $('#photoAddTop').onclick = () => openPhotoSheet();
+  const editBtn = $('#routeEditBtn');
+  if (editBtn) editBtn.onclick = openRouteEditor;
   const rst = $('#mapReset');
   if (rst) rst.onclick = () => {
     if (mapMode === 'detail' && detailLMap) {
@@ -3443,6 +3703,270 @@ function photoImg(p) {
   im.src = photoSrc(typeof p === 'object' ? p : (S && (S.photos || []).find(x => x.id === id)), true);
   return null;
 }
+
+/* ============================================================ 루트 편집기
+   S.routeStops 로 저장되는 자유 루트 편집 모달: 추가·중간 삽입·순서 변경·수정·삭제·초기화 */
+let routeDraft = [];
+let rtInsertAt = -1, rtEditIndex = -1, rtPresetSel = '';
+let rtPickMapObj = null, rtPickMarker = null, rtPickLatLng = null;
+
+function rtSummaryUpdate() {
+  const el = $('#rtSummary');
+  if (el) el.textContent = routeSummaryText(routeDraft);
+}
+function uniqueStopId(base) {
+  const b = String(base || 'c').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 16) || 'c';
+  const has = id => routeDraft.some(s => s.id === id);
+  if (!has(b)) return b;
+  for (let k = 2; k < 100; k++) if (!has(b + k)) return b + k;
+  return 'c' + Date.now().toString(36);
+}
+function renderRtList() {
+  const box = $('#rtList');
+  if (!box) return;
+  rtSummaryUpdate();
+  let html = '';
+  routeDraft.forEach((s, i) => {
+    const sub = s.sub || buildStopSub(s.nights, s.memo);
+    html +=
+      '<div class="rt-item" data-rt-i="' + i + '">' +
+        '<div class="rt-no">' + (i + 1) + '</div>' +
+        '<div class="rt-main"><b>' + esc(s.name) + '</b><span>' + esc(sub) + ' · ' + Number(s.lat).toFixed(3) + ', ' + Number(s.lng).toFixed(3) + '</span></div>' +
+        '<div class="rt-acts">' +
+          '<button type="button" data-rt-act="up" data-i="' + i + '" aria-label="순서 위로"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" data-rt-act="down" data-i="' + i + '" aria-label="순서 아래로"' + (i === routeDraft.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          '<button type="button" data-rt-act="edit" data-i="' + i + '" aria-label="수정">✏️</button>' +
+          '<button type="button" class="rt-del" data-rt-act="del" data-i="' + i + '" aria-label="삭제">🗑</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rt-insert"><button type="button" data-rt-act="insert" data-i="' + (i + 1) + '">' +
+        (i < routeDraft.length - 1 ? '＋ ' + esc(routeDraft[i + 1].name) + ' 앞에 경유지 추가' : '＋ 맨 끝에 경유지 추가') +
+      '</button></div>';
+  });
+  box.innerHTML = html;
+  $$('[data-rt-act]', box).forEach(b => { b.onclick = () => rtListAction(b.dataset.rtAct, Number(b.dataset.i)); });
+}
+function rtListAction(act, i) {
+  if (act === 'up' && i > 0) {
+    const t = routeDraft[i - 1]; routeDraft[i - 1] = routeDraft[i]; routeDraft[i] = t;
+    closeRtForm(); renderRtList();
+  } else if (act === 'down' && i < routeDraft.length - 1) {
+    const t = routeDraft[i + 1]; routeDraft[i + 1] = routeDraft[i]; routeDraft[i] = t;
+    closeRtForm(); renderRtList();
+  } else if (act === 'del') {
+    if (routeDraft.length <= 2) { toast('루트에는 최소 2개의 도시가 필요해요'); return; }
+    routeDraft.splice(i, 1);
+    closeRtForm(); renderRtList();
+  } else if (act === 'edit') {
+    openRtForm(i, -1, 0);
+  } else if (act === 'insert') {
+    openRtForm(-1, i, 0);
+  }
+}
+function renderRtPresets(selected) {
+  const box = $('#rtPresets');
+  if (!box) return;
+  box.innerHTML = ROUTE_PRESETS.map(p =>
+    '<button type="button" data-rt-preset="' + p.id + '" class="' + (p.id === selected ? 'on' : '') + '">' +
+      esc(p.name) + '<em>' + esc(p.area) + '</em></button>').join('');
+  $$('[data-rt-preset]', box).forEach(b => {
+    b.onclick = () => {
+      const p = ROUTE_PRESETS.find(x => x.id === b.dataset.rtPreset);
+      if (!p) return;
+      rtPresetSel = p.id;
+      $$('[data-rt-preset]', box).forEach(x => x.classList.toggle('on', x === b));
+      $('#rtName').value = p.name;
+      $('#rtNights').value = p.nights;
+      $('#rtMemo').value = '';
+      setRtCoords(p.lat, p.lng);
+      if (rtPickMapObj) { rtPickMapObj.setView([p.lat, p.lng], 9); }
+    };
+  });
+}
+function syncRtMarker() {
+  if (!rtPickMapObj || !window.L || !rtPickLatLng) return;
+  if (!rtPickMarker) {
+    rtPickMarker = L.marker([rtPickLatLng.lat, rtPickLatLng.lng], { draggable: true, icon: detailPinIcon() }).addTo(rtPickMapObj);
+    rtPickMarker.on('dragend', () => { const ll = rtPickMarker.getLatLng(); setRtCoords(ll.lat, ll.lng); });
+  } else {
+    rtPickMarker.setLatLng([rtPickLatLng.lat, rtPickLatLng.lng]);
+  }
+}
+function setRtCoords(lat, lng) {
+  const la = Number(lat), ln = Number(lng);
+  if (!isFinite(la) || !isFinite(ln) || Math.abs(la) > 90 || Math.abs(ln) > 180) return;
+  rtPickLatLng = { lat: la, lng: ln };
+  const laEl = $('#rtLat'), lnEl = $('#rtLng');
+  if (laEl) laEl.value = la.toFixed(4);
+  if (lnEl) lnEl.value = ln.toFixed(4);
+  syncRtMarker();
+  rtPickInfoText();
+}
+function rtPickInfoText() {
+  const info = $('#rtPickInfo');
+  if (!info) return;
+  info.textContent = rtPickLatLng
+    ? '📍 ' + rtPickLatLng.lat.toFixed(4) + ', ' + rtPickLatLng.lng.toFixed(4)
+    : '프리셋을 고르거나 지도를 눌러 위치를 찍어 주세요.';
+}
+async function initRtPickMap() {
+  const el = $('#rtPickMap');
+  if (!el) return;
+  if (!window.L || !window.L.map) {
+    try { await ensureLeaflet(); } catch (e) {
+      if ($('#rtPickInfo')) $('#rtPickInfo').textContent = '지도를 불러오지 못했어요 · 프리셋을 고르거나 위도·경도를 직접 넣어 주세요';
+      return;
+    }
+  }
+  if (!$('#routeModal').classList.contains('show')) return;
+  if (rtPickMapObj) { rtPickMapObj.invalidateSize(); return; }
+  rtPickMapObj = L.map(el, { zoomControl: true, attributionControl: true, minZoom: 3, maxZoom: 19 });
+  makeDetailTileLayers().forEach(l => rtPickMapObj.addLayer(l));
+  rtPickMapObj.on('click', e => {
+    if ($('#rtFormWrap').hidden) return;
+    setRtCoords(e.latlng.lat, e.latlng.lng);
+  });
+  const pts = routeDraft.map(s => [s.lat, s.lng]);
+  if (pts.length) rtPickMapObj.fitBounds(L.latLngBounds(pts), { padding: [20, 20] });
+  window.setTimeout(() => { if (rtPickMapObj) rtPickMapObj.invalidateSize(); }, 80);
+}
+function focusRtMap(lat, lng) {
+  if (!rtPickMapObj) return;
+  rtPickMapObj.setView([lat, lng], 9);
+  window.setTimeout(() => { if (rtPickMapObj) rtPickMapObj.invalidateSize(); }, 30);
+}
+function closeRtForm() {
+  const wrap = $('#rtFormWrap');
+  if (wrap) wrap.hidden = true;
+  rtInsertAt = -1; rtEditIndex = -1; rtPresetSel = '';
+  rtPickLatLng = null;
+  if (rtPickMarker && rtPickMapObj) { try { rtPickMapObj.removeLayer(rtPickMarker); } catch (e) {} }
+  rtPickMarker = null;
+}
+function openRtForm(editIdx, insertAt, defaultNights) {
+  rtEditIndex = editIdx;
+  rtInsertAt = insertAt;
+  const s = editIdx >= 0 ? routeDraft[editIdx] : null;
+  rtPresetSel = s ? (s.preset || '') : '';
+  const wrap = $('#rtFormWrap');
+  if (!wrap) return;
+  wrap.hidden = false;
+  $('#rtResetConfirm').hidden = true;
+  $('#rtFormTitle').textContent = s
+    ? '✏️ ' + s.name + ' 수정'
+    : (insertAt >= 0 && insertAt < routeDraft.length ? '＋ ' + routeDraft[insertAt].name + ' 앞에 경유지 추가' : '＋ 맨 끝에 도시·경유지 추가');
+  $('#rtName').value = s ? s.name : '';
+  $('#rtNights').value = s ? (Number(s.nights) || 0) : (defaultNights == null ? 0 : defaultNights);
+  $('#rtMemo').value = s ? (s.memo || '') : '';
+  $('#rtLat').value = ''; $('#rtLng').value = '';
+  rtPickLatLng = null;
+  if (rtPickMarker && rtPickMapObj) { try { rtPickMapObj.removeLayer(rtPickMarker); } catch (e) {} }
+  rtPickMarker = null;
+  renderRtPresets(rtPresetSel);
+  $('#rtFormSave').textContent = s ? '수정 저장' : '추가';
+  if (s) { setRtCoords(s.lat, s.lng); focusRtMap(s.lat, s.lng); }
+  else rtPickInfoText();
+  window.setTimeout(() => { try { wrap.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 40);
+}
+function rtFormSave() {
+  const name = String($('#rtName').value || '').trim().slice(0, 40);
+  const nights = Math.max(0, Math.min(30, parseInt($('#rtNights').value, 10) || 0));
+  const memo = String($('#rtMemo').value || '').trim().slice(0, 80);
+  const la = parseFloat($('#rtLat').value), ln = parseFloat($('#rtLng').value);
+  if (!name) { toast('도시·경유지 이름을 적어 주세요'); try { $('#rtName').focus(); } catch (e) {} return; }
+  if (!isFinite(la) || !isFinite(ln) || Math.abs(la) > 90 || Math.abs(ln) > 180) {
+    toast('지도를 눌러 위치를 찍거나 프리셋을 골라 주세요');
+    return;
+  }
+  const sub = buildStopSub(nights, memo);
+  if (rtEditIndex >= 0 && routeDraft[rtEditIndex]) {
+    const cur = routeDraft[rtEditIndex];
+    routeDraft[rtEditIndex] = Object.assign({}, cur, {
+      name: name, nights: nights, memo: memo, sub: sub, lat: la, lng: ln, preset: rtPresetSel || cur.preset || ''
+    });
+    toast('"' + name + '" 수정 반영 · 저장을 누르면 지도에 적용돼요');
+  } else {
+    const id = uniqueStopId(rtPresetSel || 'c');
+    const item = { id: id, name: name, nights: nights, memo: memo, sub: sub, lat: la, lng: ln, day: null, preset: rtPresetSel || '' };
+    const at = Math.max(0, Math.min(routeDraft.length, rtInsertAt < 0 ? routeDraft.length : rtInsertAt));
+    const nextName = routeDraft[at] ? routeDraft[at].name : '';
+    routeDraft.splice(at, 0, item);
+    toast(nextName ? '"' + name + '"을(를) ' + nextName + ' 앞에 넣었어요' : '"' + name + '"을(를) 맨 끝에 넣었어요');
+  }
+  closeRtForm();
+  renderRtList();
+}
+function openRouteEditor() {
+  routeDraft = stopsToRouteDraft();
+  rtEditIndex = -1; rtInsertAt = -1;
+  $('#rtResetConfirm').hidden = true;
+  closeRtForm();
+  renderRtList();
+  $('#routeModal').classList.add('show');
+  initRtPickMap();
+}
+function closeRouteEditor() {
+  $('#routeModal').classList.remove('show');
+  $('#rtResetConfirm').hidden = true;
+  closeRtForm();
+  if (rtPickMapObj) { try { rtPickMapObj.remove(); } catch (e) {} }
+  rtPickMapObj = null; rtPickMarker = null;
+}
+async function persistRouteDraft(list) {
+  const reset = list == null;
+  const payload = reset ? null : normRouteStops(list);
+  if (!reset && !payload) throw new Error('루트에는 최소 2개의 도시가 필요해요');
+  await jsonPatch('route', { routeStops: reset ? null : payload });
+  if (!S) S = {};
+  if (reset) delete S.routeStops; else S.routeStops = payload;
+  detailView = null;
+  applyRouteToStops();
+  renderAll(true);
+  if (mapMode !== 'detail') resetMapView();
+}
+async function saveRouteEditor() {
+  const btn = $('#rtSaveAll');
+  if (btn) btn.disabled = true;
+  try {
+    await persistRouteDraft(routeDraft);
+    closeRouteEditor();
+    toast('루트를 저장했어요 · ' + routeSummaryText(STOPS));
+  } catch (e) {
+    toast('루트 저장 실패: ' + ((e && e.message) || '다시 시도해 주세요'));
+  } finally { if (btn) btn.disabled = false; }
+}
+async function resetRouteEditorConfirm() {
+  const btn = $('#rtResetYes');
+  if (btn) btn.disabled = true;
+  try {
+    await persistRouteDraft(null);
+    closeRouteEditor();
+    toast('기본 호주 10개 도시 루트로 되돌렸어요');
+  } catch (e) {
+    toast('초기화 실패: ' + ((e && e.message) || '다시 시도해 주세요'));
+  } finally { if (btn) btn.disabled = false; }
+}
+$('#rtClose').onclick = closeRouteEditor;
+$('#rtCancel').onclick = closeRouteEditor;
+$('#routeModal').addEventListener('click', e => { if (e.target.id === 'routeModal') closeRouteEditor(); });
+$('#rtAddBtn').onclick = () => openRtForm(-1, routeDraft.length, 1);
+$('#rtReset').onclick = () => { $('#rtResetConfirm').hidden = false; };
+$('#rtResetNo').onclick = () => { $('#rtResetConfirm').hidden = true; };
+$('#rtResetYes').onclick = resetRouteEditorConfirm;
+$('#rtFormSave').onclick = rtFormSave;
+$('#rtFormCancel').onclick = closeRtForm;
+$('#rtSaveAll').onclick = saveRouteEditor;
+['rtLat', 'rtLng'].forEach(id => {
+  const el = $('#' + id);
+  if (!el) return;
+  el.addEventListener('change', () => {
+    const la = parseFloat($('#rtLat').value), ln = parseFloat($('#rtLng').value);
+    if (!isFinite(la) || !isFinite(ln)) return;
+    if (Math.abs(la) > 90 || Math.abs(ln) > 180) return;
+    setRtCoords(la, ln);
+    if (rtPickMapObj) rtPickMapObj.setView([la, ln], Math.max(rtPickMapObj.getZoom(), 8));
+  });
+});
 
 /* ------------------------------------------------------------- days tab */
 function renderDaysPanel() {
