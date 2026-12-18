@@ -70,7 +70,8 @@
 - `POST /api/photos` — 사진 업로드, GPS 기반 국가 판별 및 `countries` 해금·커버 갱신
 - `PATCH /api/photos/:id` — 사진 핀 위치 수정 (`lat`, `lng`, 선택 `place`·`country_code`) · 상세 지도에서 핀 꽂기/드래그 저장 시 사용
 - `DELETE /api/photos/:id` — 사진 삭제 및 국가 잠금/해금 상태 재계산
-- `PATCH /api/trip`, `PATCH /api/settings`, `PATCH /api/budget`, `PATCH /api/days/:date`, `PATCH /api/checklist/:id`
+- `PATCH /api/trip`, `PATCH /api/settings`, `PATCH /api/route`, `PATCH /api/budget`, `PATCH /api/days/:date`, `PATCH /api/checklist/:id`
+- `PATCH /api/route` — 루트 편집 저장. 본문 `{ routeStops: [{ id, name, sub, nights, memo, lat, lng, day, preset }] }` (2~60개, 서버에서 검증·정리). `{ routeStops: null }`이면 저장된 커스텀 루트를 지우고 기본 호주 10개 도시 루트로 초기화합니다. 상태는 `tg_state.data.routeStops`에 들어가며 없으면 기본 `DEFAULT_STOPS`를 씁니다.
 - `POST /api/checklist`, `POST /api/countries/unlock`
 
 ---
@@ -83,7 +84,8 @@
    - `503 (no_database_url)` 등 DB 미연결 시 자동으로 `localStorage('tg_static_state')` 폴백(`이 기기에만`)으로 전환됩니다.
    - DB 연결 전 브라우저에만 올렸던 사진이 있으면 첫 연결 시 1회 자동 업로드합니다(체크리스트·메모·예산은 자동 병합하지 않고 서버 상태를 기준으로 삼음).
 2. **호주 10개 거점 도시 전용 2.5D 지도 (`#routeMap`)**
-   - 방문하는 10개 도시(멜버른·비치워스·올버리·캔버라·시드니·포트 스티븐스·코프스 하버·바이런 베이·골드코스트·브리즈번)만 표시합니다.
+   - 기본 방문 도시 10곳(멜버른·비치워스·올버리·캔버라·시드니·포트 스티븐스·코프스 하버·바이런 베이·골드코스트·브리즈번)은 `DEFAULT_STOPS`로 두고, 화면에 그려지는 실제 루트 배열은 `STOPS`입니다. `renderAll()`이 `S.routeStops`(커스텀 루트) 또는 `DEFAULT_STOPS`로 `STOPS`를 다시 채웁니다(`applyRouteToStops`).
+   - 루트·포토맵 카드의 `✏️ 루트 편집`(`#routeModal`)에서 도시·경유지를 추가(프리셋 20곳/직접 입력+지도 클릭 좌표)·중간 삽입·↑↓ 순서 변경·수정(박수·메모)·삭제·기본 루트 초기화를 할 수 있고, 저장하면 지도(일러스트·Leaflet)·칩 바·도시 상세 카드·총 거리(확정 구간 표 `LEGS`, 그 외 직선거리×1.25)가 즉시 갱신됩니다. 일러스트 지도 범위(`MAPB`)는 먼 곳을 넣으면 자동으로 넓어집니다.
    - 포인터 드래그 팬(`pointerdown/move/up`, `6px` 기준 탭/드래그 분리) 및 두 손가락 핀치 / `⌘/Ctrl + 휠` 확대를 지원합니다.
    - 도시 선택 시 세로 스크롤이 튀지 않도록 `scrollIntoView` 대신 칩 컨테이너 가로 스크롤(`centerChip`)만 사용합니다.
 3. **피클 런타임 전용 코드 가드**
