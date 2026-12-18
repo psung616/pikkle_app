@@ -12,6 +12,7 @@
             /api/days/:id, /api/checklist[/:id]
             (PUT /api/days 도 같은 처리 — 일정 배열 전체를 통째로 저장)
    · POST   /api/checklist, /api/countries/unlock
+   · POST   /api/reset                  → 루트·일정·예산·준비물·여행기간을 seed 기본 세트로 초기화(사진 유지)
    · GET    /api/health
 
    DATABASE_URL(또는 POSTGRES_URL)이 없으면 모든 요청에 503
@@ -472,7 +473,7 @@ function queryParams(qs) {
   return out;
 }
 
-const KNOWN_ROUTES = ['', 'feed', 'load', 'trip', 'settings', 'route', 'days', 'budget', 'checklist', 'photos', 'health', 'countries', 'countries/unlock'];
+const KNOWN_ROUTES = ['', 'feed', 'load', 'reset', 'trip', 'settings', 'route', 'days', 'budget', 'checklist', 'photos', 'health', 'countries', 'countries/unlock'];
 
 function knownRoute(r) {
   if (KNOWN_ROUTES.indexOf(r) >= 0) return true;
@@ -643,6 +644,24 @@ async function handle(req, res) {
   if (method === 'GET' && (route === '' || route === 'feed' || route === 'load')) {
     const state = await loadPayload();
     sendJson(res, 200, feedBody(state));
+    return;
+  }
+
+  /* 기본 세트 전체 초기화 — 루트·일정·예산·준비물·여행기간·설정을 seed 기본값(멜버른 시작 → 브리즈번 아웃)으로 되돌린다.
+     tg_photos(사진)와 나라 해금 상태(countries)는 건드리지 않는다. */
+  if (method === 'POST' && route === 'reset') {
+    await mutate(function (st) {
+      const fresh = seedState();
+      st.trip = fresh.trip;
+      st.days = fresh.days;
+      st.budget = fresh.budget;
+      st.checklist = fresh.checklist;
+      st.settings = fresh.settings;
+      delete st.routeStops;
+      return { reset: true };
+    });
+    const payload = await loadPayload();
+    sendJson(res, 200, feedBody(payload, { reset: true }));
     return;
   }
 

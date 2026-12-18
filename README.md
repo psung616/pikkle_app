@@ -33,4 +33,5 @@
 | DELETE | `/api/photos/:id` | 사진 삭제 · 나라 잠금 계산 |
 | PATCH | `/api/trip`, `/api/settings`, `/api/budget[/:id]`, `/api/days/:date`, `/api/checklist[/:id]` | 상태 갱신(낙관적 잠금) |
 | POST | `/api/checklist`, `/api/countries/unlock` | 준비물 추가 · 나라 수동 해금 |
+| POST | `/api/reset` | 기본 세트 전체 초기화(루트·일정·예산·준비물·여행기간 → seed 멜버른 시작 세트, 사진 유지) |
 | GET | `/api/health` | 연결 확인 |
