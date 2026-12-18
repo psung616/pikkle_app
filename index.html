@@ -598,6 +598,8 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 .pick-map-wrap[hidden]{display:none}
 .pick-map{height:230px;width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--sea)}
 .pick-map.leaflet-container{font-family:inherit;font-size:11.5px;background:var(--sea);cursor:crosshair;color:var(--ink)}
+/* 다크 모드 타일: OSM 타일에 필터를 씌워 도로·건물을 그대로 어둡게 */
+.tile-dark{filter:invert(1) hue-rotate(180deg) brightness(.86) contrast(.92) saturate(.65)}
 .pick-map .leaflet-control-zoom a{background:var(--card);color:var(--ink);border-bottom-color:var(--line)}
 .pick-map .leaflet-control-attribution{background:color-mix(in srgb,var(--card) 82%,transparent);color:var(--ink-3);font-size:9px}
 </style>
@@ -2769,8 +2771,8 @@ function wireMap() {
 }
 
 /* ============================================================ 상세 지도 (Leaflet)
-   일러스트 2.5D 지도와 같은 카드 안에서 토글한다. 무료 오픈 타일(라이트: OSM,
-   다크: Esri Dark Gray)을 쓰고 도시 마커·루트·사진 핀·핀 꽂기를 담당한다. */
+   일러스트 2.5D 지도와 같은 카드 안에서 토글한다. 무료 OpenStreetMap 타일을
+   쓰고(다크 모드는 CSS 필터) 도시 마커·루트·사진 핀·핀 꽂기를 담당한다. */
 let leafletPromise = null;
 function ensureLeaflet() {
   if (window.L && window.L.map) return Promise.resolve(window.L);
@@ -2801,18 +2803,12 @@ function ensureLeaflet() {
   return leafletPromise;
 }
 
-/* 라이트: OpenStreetMap 표준 타일 · 다크: Esri World Dark Gray(기본+라벨) — 둘 다 API 키 없이 쓰는 무료 타일 */
+/* 무료 오픈 타일: OpenStreetMap 표준 타일(API 키 불필요). 다크 모드는 같은 타일에
+   CSS 필터(invert+hue-rotate)를 씌워 도로·건물 디테일을 그대로 유지한 채 어둡게 보여 준다. */
 function detailTileSpec() {
-  if (isDark()) {
-    return [
-      { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', attr: DETAIL_ATTR_DARK, maxNative: 16 },
-      { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', attr: '', maxNative: 16 }
-    ];
-  }
   return [{ url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: DETAIL_ATTR_OSM, maxNative: 19 }];
 }
 const DETAIL_ATTR_OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
-const DETAIL_ATTR_DARK = 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
 const DETAIL_MAJOR = { mel: 1, can: 1, syd: 1, bri: 1 };
 const DETAIL_ICON_PIN = '<div class="dpin-draft">📍</div>';
 

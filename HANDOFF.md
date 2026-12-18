@@ -90,7 +90,7 @@
    - `embed/googlemap/...` iframe은 `window.initialData && window.initialData.trip`이 있을 때만 렌더링합니다(Vercel에서 404 방지).
 4. **외부 리소스**
    - 기본 화면은 예전처럼 외부 JS/CSS CDN 없이 동작합니다.
-   - **상세 지도(`mapMode='detail'`)만** Leaflet 1.9.4(CDN: unpkg → 실패 시 cdnjs 폴백, `ensureLeaflet()`)와 무료 오픈 타일을 사용합니다. 라이트: OpenStreetMap 표준 타일 / 다크: Esri World Dark Gray(Base+Reference) — 둘 다 API 키가 필요 없습니다(CARTO basemap은 이제 API 키를 요구해 "API KEY REQUIRED" 타일이 나와서 교체함). 테마 전환 시 타일 레이어를 자동 교체합니다. 타일·CDN이 막히면 "다시 시도" 안내가 뜨고 일러스트 지도는 그대로 동작합니다.
+   - **상세 지도(`mapMode='detail'`)만** Leaflet 1.9.4(CDN: unpkg → 실패 시 cdnjs 폴백, `ensureLeaflet()`)와 OpenStreetMap 표준 타일(`tile.openstreetmap.org`, API 키 불필요)을 사용합니다. 다크 모드는 같은 타일에 CSS 필터(`.tile-dark`)를 씌워 도로·건물 디테일을 유지하며, 테마 전환 시 타일 레이어를 자동 교체합니다(CARTO basemap은 API 키를 요구해 "API KEY REQUIRED" 워터마크 타일이 나와서 불가). 타일·CDN이 막히면 "다시 시도" 안내가 뜨고 일러스트 지도는 그대로 동작합니다.
    - 사진 핀은 `S.photos`의 `lat`/`lng`를 그대로 쓰며, 상세 지도에서 "📍 지도에서 핀 위치 지정"(사진 선택→지도 클릭/드래그→저장) 또는 기존 핀 드래그 후 저장하면 `PATCH /api/photos/:id`(정적 모드는 `localApi`)로 좌표가 저장됩니다. 사진 업로드 모달의 "📍 지도에서 핀"으로 미니 Leaflet 지도를 띄워 위치를 고를 수도 있습니다.
 
 ---
