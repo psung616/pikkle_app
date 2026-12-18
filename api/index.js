@@ -8,8 +8,9 @@
    · POST   /api/photos                 → 사진 추가 + 나라 해금 계산
    · PATCH  /api/photos/:id             → 사진 핀 위치(위도·경도·장소) 수정
    · DELETE /api/photos/:id             → 사진 삭제 + 나라 잠금 계산
-   · PATCH  /api/trip, /api/settings, /api/route, /api/budget[/:id],
-            /api/days/:date, /api/checklist[/:id]
+   · PATCH  /api/trip, /api/settings, /api/route, /api/days, /api/budget[/:id],
+            /api/days/:id, /api/checklist[/:id]
+            (PUT /api/days 도 같은 처리 — 일정 배열 전체를 통째로 저장)
    · POST   /api/checklist, /api/countries/unlock
    · GET    /api/health
 
@@ -48,7 +49,7 @@ function seedState() {
 function normalize(st) {
   const s = (st && typeof st === 'object' && !Array.isArray(st)) ? st : {};
   if (!s.trip || typeof s.trip !== 'object') s.trip = {};
-  if (!Array.isArray(s.days)) s.days = [];
+  s.days = sanitizeDays(s.days);
   if (!Array.isArray(s.checklist)) s.checklist = [];
   if (!s.budget || typeof s.budget !== 'object') s.budget = { currency: 'KRW', items: [] };
   if (!Array.isArray(s.budget.items)) s.budget.items = [];
@@ -100,6 +101,45 @@ function sanitizeRoute(raw) {
       preset: String(r.preset == null ? '' : r.preset).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24)
     });
   }
+  return out;
+}
+
+/* 사용자가 직접 편집하는 전체 일정(S.days). 추가·삭제·순서 변경·수정을 통째로 저장한다.
+   id 가 없으면 날짜로 채우고, 일차(day) 번호는 배열 순서를 따라 자동으로 다시 매긴다.
+   맨 앞 항목이 출국(day 0)이면 0,1,2… 그대로, 아니면 1부터 1,2,3… */
+function sanitizeDays(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [], seen = {};
+  for (let i = 0; i < raw.length && out.length < 100; i++) {
+    const r = raw[i];
+    if (!r || typeof r !== 'object') continue;
+    const date = String(r.date == null ? '' : r.date).trim().slice(0, 10);
+    if (!isDateStr(date)) continue;
+    let id = String(r.id == null ? '' : r.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
+    if (!id || seen[id]) id = date;
+    if (seen[id]) {
+      let k = 2;
+      while (seen[id + '-' + k]) k++;
+      id = id + '-' + k;
+    }
+    seen[id] = 1;
+    let status = String(r.status || 'planned');
+    if (['planned', 'booked', 'done'].indexOf(status) < 0) status = 'planned';
+    const dayN = parseInt(r.day, 10);
+    out.push({
+      id: id,
+      date: date,
+      day: isFinite(dayN) ? Math.max(0, Math.min(365, dayN)) : null,
+      title: String(r.title == null ? '' : r.title).trim().slice(0, 120) || '새 일정',
+      route: String(r.route == null ? '' : r.route).trim().slice(0, 120),
+      drive: String(r.drive == null ? '' : r.drive).trim().slice(0, 60),
+      note: String(r.note == null ? '' : r.note).slice(0, 2000),
+      status: status,
+      by: String(r.by == null ? '' : r.by).slice(0, 20)
+    });
+  }
+  const depart = out.length > 0 && out[0].day === 0;
+  for (let j = 0; j < out.length; j++) out[j].day = depart ? j : j + 1;
   return out;
 }
 
@@ -432,7 +472,7 @@ function queryParams(qs) {
   return out;
 }
 
-const KNOWN_ROUTES = ['', 'feed', 'load', 'trip', 'settings', 'route', 'budget', 'checklist', 'photos', 'health', 'countries', 'countries/unlock'];
+const KNOWN_ROUTES = ['', 'feed', 'load', 'trip', 'settings', 'route', 'days', 'budget', 'checklist', 'photos', 'health', 'countries', 'countries/unlock'];
 
 function knownRoute(r) {
   if (KNOWN_ROUTES.indexOf(r) >= 0) return true;
@@ -440,6 +480,7 @@ function knownRoute(r) {
   if (/^budget\/[A-Za-z0-9_-]{1,64}$/.test(r)) return true;
   if (/^checklist\/[A-Za-z0-9_-]{1,64}$/.test(r)) return true;
   if (/^days\/\d{4}-\d{2}-\d{2}$/.test(r)) return true;
+  if (/^days\/[A-Za-z0-9_-]{1,32}$/.test(r)) return true;
   return false;
 }
 
@@ -655,11 +696,37 @@ async function handle(req, res) {
     return;
   }
 
+  /* 일정 배열 전체 저장 — 추가·삭제·순서 변경·수정·기본 초기화 */
+  if ((method === 'PATCH' || method === 'PUT') && route === 'days') {
+    const body = await readJson(req);
+    const raw = body.days;
+    if (raw == null) {
+      /* null 이면 기본 호주 일정으로 초기화 */
+      const result = await mutate(function (st) {
+        st.days = seedState().days;
+        return { days: st.days };
+      });
+      sendJson(res, 200, feedBody(result.state, { days: result.extra.days }));
+      return;
+    }
+    if (!Array.isArray(raw)) throw httpError(400, 'bad_days', '일정 형식이 올바르지 않아요');
+    if (!raw.length) throw httpError(400, 'days_required', '일정은 최소 1개가 필요해요');
+    const list = sanitizeDays(raw);
+    if (!list.length) throw httpError(400, 'days_required', '일정은 최소 1개가 필요해요');
+    if (list.length !== raw.length) throw httpError(400, 'bad_days', '날짜가 올바르지 않은 일정이 있어요');
+    const result = await mutate(function (st) {
+      st.days = list;
+      return { days: st.days };
+    });
+    sendJson(res, 200, feedBody(result.state, { days: result.extra.days }));
+    return;
+  }
+
   if (method === 'PATCH' && route.indexOf('days/') === 0) {
-    const date = route.slice(5);
+    const key = route.slice(5);
     const body = await readJson(req);
     const result = await mutate(function (st) {
-      const d = (st.days || []).filter(function (x) { return x && x.date === date; })[0];
+      const d = (st.days || []).filter(function (x) { return x && (x.id === key || x.date === key); })[0];
       if (!d) throw httpError(404, 'unknown_date', '알 수 없는 날짜예요');
       if ('note' in body) d.note = body.note == null ? '' : String(body.note).slice(0, 2000);
       if ('status' in body) {

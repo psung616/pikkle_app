@@ -704,6 +704,30 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 @media (min-width:820px){ .rt-foot{bottom:-22px;margin-bottom:-22px} }
 .rt-foot .btn{padding:11px 14px!important}
 @media (max-width:400px){ .rt-head .hint{display:none} }
+
+/* ---------- 일정 편집 (추가·삭제·수정·순서 변경) ---------- */
+.day-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.day-tools-bottom{margin:12px 0 16px}
+.day-tools-sum{display:flex;flex-direction:column;gap:1px;min-width:0}
+.day-tools-sum b{font-size:13px;color:var(--ink)}
+.day-tools-act{display:flex;gap:6px;flex:0 0 auto}
+.day-addbtn,.day-resetbtn{padding:7px 10px!important;font-size:11.5px;border-radius:10px;white-space:nowrap}
+.day-confirm{margin:0 0 10px;padding:10px 11px;border:1px solid var(--terra);border-radius:12px;background:color-mix(in srgb,var(--terra) 9%,var(--card));font-size:12px}
+.day-card .day-confirm{margin:0 12px 11px}
+.day-confirm p{margin:0 0 8px;line-height:1.5}
+.day-acts-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 11px 10px 12px}
+.day-ins{font-size:10.5px;font-weight:700;color:var(--gold);background:transparent;border:1px dashed color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:999px;padding:3px 10px;line-height:1.4;white-space:nowrap}
+.day-acts{display:flex;gap:3px;flex:0 0 auto}
+.day-acts button{width:27px;height:27px;border-radius:8px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-2);font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.day-acts button:disabled{opacity:.3}
+.day-acts button.day-del{color:var(--terra)}
+.day-form{margin-top:4px}
+.day-form h3{font-size:13px;margin:0 0 8px}
+.day-form .rt-field{flex:1;min-width:0}
+.day-form select.rt-input{appearance:auto}
+.day-new{padding:13px;border-left:3px solid var(--gold)}
+.day-new .day-form{margin-top:0}
+.day-no b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -792,7 +816,7 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 
     <nav class="tabs" id="tabs">
       <button data-tab="route" class="on">🗺️ 루트·포토맵</button>
-      <button data-tab="days">📅 15일 일정</button>
+      <button data-tab="days">📅 일정</button>
       <button data-tab="plan">🚐 차량·예산</button>
       <button data-tab="prep">🧳 준비물·공유</button>
     </nav>
@@ -1043,6 +1067,47 @@ function normRouteStops(raw) {
   return out.length >= 2 ? out : null;
 }
 
+/* 사용자가 직접 편집하는 전체 일정(S.days)을 안전하게 정리한다.
+   id 가 없으면 날짜로 채우고, 일차(day) 번호는 배열 순서를 따라 자동으로 다시 매긴다.
+   맨 앞 항목이 출국(day 0)이면 0,1,2… 그대로, 아니면 1부터 1,2,3… */
+function normDays(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [], seen = {};
+  for (const r of raw) {
+    if (out.length >= 100) break;
+    if (!r || typeof r !== 'object') continue;
+    const date = String(r.date == null ? '' : r.date).trim().slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    let id = String(r.id == null ? '' : r.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
+    if (!id || seen[id]) id = date;
+    if (seen[id]) { let k = 2; while (seen[id + '-' + k]) k++; id = id + '-' + k; }
+    seen[id] = 1;
+    let status = String(r.status || 'planned');
+    if (['planned', 'booked', 'done'].indexOf(status) < 0) status = 'planned';
+    const dayN = parseInt(r.day, 10);
+    out.push({
+      id: id, date: date, day: isFinite(dayN) ? Math.max(0, Math.min(365, dayN)) : null,
+      title: String(r.title == null ? '' : r.title).trim().slice(0, 120) || '새 일정',
+      route: String(r.route == null ? '' : r.route).trim().slice(0, 120),
+      drive: String(r.drive == null ? '' : r.drive).trim().slice(0, 60),
+      note: String(r.note == null ? '' : r.note).slice(0, 2000),
+      status: status, by: String(r.by == null ? '' : r.by).slice(0, 20)
+    });
+  }
+  const depart = out.length > 0 && out[0].day === 0;
+  out.forEach((d, i) => { d.day = depart ? i : i + 1; });
+  return out;
+}
+function daysList() { return (S && Array.isArray(S.days)) ? S.days : []; }
+function dayBadgeText(d) { return Number(d.day) === 0 ? '출국' : (Number(d.day) || '') + '일'; }
+function nextDateStr(base) {
+  const b = /^\d{4}-\d{2}-\d{2}$/.test(String(base || '')) ? String(base) : '2027-04-10';
+  const dt = new Date(b + 'T00:00:00Z');
+  if (!isFinite(dt.getTime())) return b;
+  dt.setUTCDate(dt.getUTCDate() + 1);
+  return dt.toISOString().slice(0, 10);
+}
+
 /* S.routeStops(사용자 편집 루트) 또는 기본 루트를 화면용 STOPS 로 되돌린다 */
 function applyRouteToStops() {
   const saved = S ? normRouteStops(S.routeStops) : null;
@@ -1068,6 +1133,9 @@ let mapMode = 'art';   /* 'art' 2.5D 일러스트 | 'detail' Leaflet 상세 지�
 try { if (localStorage.getItem('tg_mapmode') === 'detail') mapMode = 'detail'; } catch (e) { /* noop */ }
 let selectedStop = 'mel';
 let openDay = null;
+let dayEditor = null;     /* { mode:'edit'|'add', id, at, draft } — 일정 수정/추가 폼 */
+let dayDeleteId = '';     /* 삭제 확인 중인 일정 id */
+let dayResetConfirm = false;
 let sbFocus = null;   /* 레프트바 '여행 예정'에 상세 일정을 펼쳐 보여 줄 나라(ISO3) */
 let seqTimer = 0;
 
@@ -1368,9 +1436,24 @@ function localApi(path, opts) {
       persistState();
       return { state: S, routeStops: S.routeStops || null };
     }
+    if (p === 'days') {
+      const raw = body.days;
+      if (raw == null) {
+        /* 기본 일정으로 초기화 */
+        const seed = (window.SEED_DATA && Array.isArray(window.SEED_DATA.days)) ? window.SEED_DATA.days : [];
+        S.days = normDays(JSON.parse(JSON.stringify(seed)));
+      } else {
+        if (!Array.isArray(raw)) throw new Error('일정 형식이 올바르지 않아요');
+        const list = normDays(raw);
+        if (!list.length) throw new Error('일정은 최소 1개가 필요해요');
+        S.days = list;
+      }
+      persistState();
+      return { state: S, days: S.days };
+    }
     if (p.indexOf('days/') === 0) {
-      const date = idFrom('days/');
-      const d = (S.days || []).find(x => x.date === date);
+      const key = idFrom('days/');
+      const d = (S.days || []).find(x => x.id === key || x.date === key);
       if (!d) throw new Error('알 수 없는 날짜예요');
       if ('note' in body) d.note = body.note == null ? '' : String(body.note);
       if ('status' in body) {
@@ -2188,7 +2271,8 @@ function itineraryFor(iso) {
   const mainCode = trip.code || TRIP.code;
   const sortDays = arr => arr.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || ((a.day || 0) - (b.day || 0)));
   if (iso === mainCode) {
-    const days = sortDays(S.days || []);
+    /* 사용자가 바꾼 순서를 그대로 따른다 (날짜순으로 다시 정렬하지 않음) */
+    const days = (S.days || []).slice();
     if (days.length) {
       return {
         iso: iso, code: iso, name: trip.name || countryNameOf(iso),
@@ -2235,13 +2319,14 @@ function itineraryHtml(it) {
     '</div>';
   const list = days.map(d => {
     const date = d.date || '';
+    const key = d.id || date;
     const st = d.status || 'planned';
-    const badge = d.day ? (d.day + '일') : '출국';
+    const badge = dayBadgeText(d);
     const dateShort = date ? String(date).slice(5).replace('-', '.') : '';
     const route = d.route || '';
     const note = d.note || '';
-    const tip = [d.day ? (d.day + '일차') : '출국일', date ? fmtDate(date, true) : '', d.title || '', route, note].filter(Boolean).join(' · ');
-    return '<button type="button" class="sb-day' + (openDay === date ? ' on' : '') + '" data-day="' + esc(date) + '" data-status="' + esc(st) + '" title="' + esc(tip) + '">' +
+    const tip = [Number(d.day) === 0 ? '출국일' : (d.day + '일차'), date ? fmtDate(date, true) : '', d.title || '', route, note].filter(Boolean).join(' · ');
+    return '<button type="button" class="sb-day' + (openDay === key ? ' on' : '') + '" data-day="' + esc(key) + '" data-status="' + esc(st) + '" title="' + esc(tip) + '">' +
       '<span class="sb-day-no"><b>' + esc(badge) + '</b><em>' + esc(dateShort) + '</em></span>' +
       '<span class="sb-day-main">' +
         '<span class="sb-day-title">' + esc(d.title || route) + '</span>' +
@@ -2343,9 +2428,12 @@ function focusCountry(iso) {
 }
 
 /* 여행 예정의 일정 항목을 누르면 보드를 열고 해당 날짜 카드로 이동·하이라이트 */
-function gotoDay(date) {
-  if (!date) return;
-  openDay = date;
+function gotoDay(key) {
+  if (!key) return;
+  const days = daysList();
+  const hit = days.find(d => d.id === key) || days.find(d => d.date === key);
+  const id = hit ? hit.id : key;
+  openDay = id;
   const onBoard = $('#screenBoard').classList.contains('active');
   if (!onBoard) activeTab = 'days'; /* 보드를 열 때부터 일정 탭이면 숨긴 루트 지도를 만들지 않는다 */
   if (!onBoard) openBoard();
@@ -2353,7 +2441,7 @@ function gotoDay(date) {
   renderDaysPanel();
   syncSidebarActive();
   window.setTimeout(() => {
-    const card = $$('#panel-days .day-card').find(c => c.dataset.date === date);
+    const card = $$('#panel-days .day-card').find(c => c.dataset.dayId === id);
     if (!card) return;
     card.classList.add('open');
     card.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -2396,12 +2484,21 @@ function openDaysTab() {
   });
 })();
 
+/* 탭 라벨의 'OO일 일정'을 등록된 일정 수(S.days.length)에 맞춰 바로 반영한다 */
+function updateDayTabLabel() {
+  const n = daysList().length;
+  const btn = $('#tabs button[data-tab="days"]');
+  if (btn) btn.textContent = '📅 ' + n + '일 일정';
+}
+
 function renderAll(force) {
   applyRouteToStops();
+  if (S) S.days = normDays(S.days);
   const ae = document.activeElement;
   const typing = ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT') && $('#panels').contains(ae);
   if (typing && !force) return;
   renderStats();
+  updateDayTabLabel();
   renderSidebar();
   const dd = ddayText();
   const b = $('#boardDday');
@@ -4155,62 +4252,144 @@ $('#rtSaveAll').onclick = saveRouteEditor;
 });
 
 /* ------------------------------------------------------------- days tab */
+/* 전체 일정 직접 편집: 추가·수정·순서 변경·삭제·기본 초기화 (PATCH /api/days) */
+function dayFormHtml(mode, draft) {
+  const d = draft || {};
+  const ds = ['planned', 'booked', 'done'];
+  return '<div class="day-form" data-day-form="' + mode + '">' +
+    '<h3>' + (mode === 'edit' ? '✏️ 일정 수정' : '＋ 새 일정 추가') + '</h3>' +
+    '<div class="rt-grid">' +
+      '<div class="rt-field"><label class="rt-lbl">날짜</label><input type="date" class="rt-input" data-df="date" value="' + esc(d.date || '') + '"></div>' +
+      '<div class="rt-field"><label class="rt-lbl">상태</label><select class="rt-input" data-df="status">' +
+        ds.map(v => '<option value="' + v + '"' + ((d.status || 'planned') === v ? ' selected' : '') + '>' + STATUS_TEXT[v] + '</option>').join('') +
+      '</select></div>' +
+    '</div>' +
+    '<label class="rt-lbl">제목</label>' +
+    '<input type="text" class="rt-input" data-df="title" maxlength="120" placeholder="예: 캠핑카 픽업 → 올버리 1박" value="' + esc(d.title || '') + '">' +
+    '<div class="rt-grid">' +
+      '<div class="rt-field" style="flex:1.45"><label class="rt-lbl">구간·이동</label><input type="text" class="rt-input" data-df="route" maxlength="120" placeholder="예: 멜버른 → 올버리" value="' + esc(d.route || '') + '"></div>' +
+      '<div class="rt-field"><label class="rt-lbl">거리·시간</label><input type="text" class="rt-input" data-df="drive" maxlength="60" placeholder="예: 326km · 3시간 30분" value="' + esc(d.drive || '') + '"></div>' +
+    '</div>' +
+    '<label class="rt-lbl">메모</label>' +
+    '<textarea class="rt-input note-area" data-df="note" style="min-height:56px;margin-top:0" placeholder="메모 · 예약번호 · 들를 곳">' + esc(d.note || '') + '</textarea>' +
+    '<div class="rt-form-acts">' +
+      '<button type="button" class="btn gold grow" data-df-save="1">' + (mode === 'edit' ? '수정 저장' : '추가') + '</button>' +
+      '<button type="button" class="btn ghost" data-df-cancel="1">취소</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function dayCardHtml(d, i, total) {
+  const st = d.status || 'planned';
+  const editing = !!(dayEditor && dayEditor.mode === 'edit' && dayEditor.id === d.id);
+  const open = editing || openDay === d.id;
+  const delAsk = dayDeleteId === d.id;
+  return '<article class="card day-card status-' + st + (open ? ' open' : '') + (editing ? ' editing' : '') + '" data-day-id="' + esc(d.id) + '" data-date="' + esc(d.date) + '">' +
+    '<div class="day-head" data-toggle="' + esc(d.id) + '">' +
+      '<div class="day-no"><b>' + esc(dayBadgeText(d)) + '</b><span>' + shortDate(d.date) + '</span></div>' +
+      '<div class="day-main"><h3>' + esc(d.title) + '</h3>' +
+        '<div class="meta">' + (d.route ? '<span>' + esc(d.route) + '</span>' : '') + (d.drive ? '<span class="km">' + esc(d.drive) + '</span>' : '') + '</div></div>' +
+      '<span class="tag ' + st + '">' + STATUS_TEXT[st] + '</span>' +
+    '</div>' +
+    '<div class="day-acts-row">' +
+      '<button type="button" class="day-ins" data-day-act="insert" data-id="' + esc(d.id) + '">＋ 이 아래에 일정 추가</button>' +
+      '<div class="day-acts">' +
+        '<button type="button" data-day-act="up" data-id="' + esc(d.id) + '" aria-label="순서 위로" title="위로"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button type="button" data-day-act="down" data-id="' + esc(d.id) + '" aria-label="순서 아래로" title="아래로"' + (i === total - 1 ? ' disabled' : '') + '>↓</button>' +
+        '<button type="button" data-day-act="edit" data-id="' + esc(d.id) + '" aria-label="일정 수정" title="수정">✏️</button>' +
+        '<button type="button" class="day-del" data-day-act="del" data-id="' + esc(d.id) + '" aria-label="일정 삭제" title="삭제">🗑</button>' +
+      '</div>' +
+    '</div>' +
+    (delAsk ? '<div class="day-confirm"><p><b>' + esc(d.title) + '</b> 일정을 삭제할까요?<br><span class="tiny muted">삭제하면 총 ' + (total - 1) + '일 일정이 되고 레프트바 목록에서도 빠져요.</span></p>' +
+      '<div class="rt-confirm-acts"><button type="button" class="btn gold" data-day-del-yes="' + esc(d.id) + '">삭제</button>' +
+      '<button type="button" class="btn ghost" data-day-del-no="1">취소</button></div></div>' : '') +
+    '<div class="day-body">' +
+      (editing && dayEditor ? dayFormHtml('edit', dayEditor.draft) :
+        '<textarea class="note-area" data-note="' + esc(d.id) + '" placeholder="메모 · 예약번호 · 들를 곳">' + esc(d.note) + '</textarea>' +
+        '<div class="seg" data-seg="' + esc(d.id) + '">' +
+          ['planned', 'booked', 'done'].map(v => '<button type="button" data-v="' + v + '" class="' + (st === v ? 'on' : '') + '">' + STATUS_TEXT[v] + '</button>').join('') +
+        '</div>' +
+        '<p class="tiny muted" style="margin:9px 0 0">' + fmtDate(d.date, true) + ' · 남편/아내 함께 수정돼요</p>') +
+    '</div></article>';
+}
+
 function renderDaysPanel() {
   const panel = $('#panel-days');
   if (!S) { panel.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
-  const days = S.days || [];
+  const days = daysList();
+  const total = days.length;
   const plan = (S.settings && S.settings.free_plan) || 'brisbane';
   const opts = [
     { id: 'ocean', t: '그레이트 오션 로드', d: '12사도 바위·런던 브리지. 멜버른 서쪽이라 브리즈번 일정과 동선이 겹칩니다. 멜버른 구간(3/28)에 넣거나 반납일을 당기는 편이 자연스러워요.' },
     { id: 'jervis', t: '저비스 베이·키아마', d: '하얀 모래·분다눈 해변. 시드니 남쪽이라 4/2~4/3 사이에 넣는 게 자연스럽고, 브리즈번 3일은 브리즈번에 남깁니다.' },
     { id: 'brisbane', t: '바이런 베이·골드코스트 여유', d: '지금 루트 그대로. 브리즈번·골드코스트에서 사흘을 천천히 — 테마파크·야시장·해변.', rec: true }
   ];
+  const counts = { planned: 0, booked: 0, done: 0 };
+  days.forEach(d => { const k = d.status || 'planned'; counts[k] = (counts[k] || 0) + 1; });
+  updateDayTabLabel();
+  const addBtn = '<button type="button" class="btn soft day-addbtn" data-day-add="end">＋ 일정 추가</button>';
+  const resetBtn = '<button type="button" class="btn ghost day-resetbtn" data-day-reset="1">↺ 기본 일정 초기화</button>';
+  const tools = '<div class="day-tools">' +
+    '<div class="day-tools-sum"><b>전체 ' + total + '일 일정</b><span class="tiny muted">예정 ' + (counts.planned || 0) + ' · 예약 ' + (counts.booked || 0) + ' · 완료 ' + (counts.done || 0) + ' · 직접 추가·수정할 수 있어요</span></div>' +
+    '<div class="day-tools-act">' + addBtn + resetBtn + '</div></div>';
+  const resetBox = dayResetConfirm ? '<div class="day-confirm day-reset-confirm"><p>기본 호주 일정으로 되돌릴까요?<br><span class="tiny muted">지금 추가·수정·삭제한 일정은 사라져요.</span></p>' +
+    '<div class="rt-confirm-acts"><button type="button" class="btn gold" data-day-reset-yes="1">초기화</button><button type="button" class="btn ghost" data-day-reset-no="1">취소</button></div></div>' : '';
+
+  let listHtml = '';
+  days.forEach((d, i) => {
+    listHtml += dayCardHtml(d, i, total);
+    if (dayEditor && dayEditor.mode === 'add' && dayEditor.at === i + 1) {
+      listHtml += '<div class="card day-new">' + dayFormHtml('add', dayEditor.draft) + '</div>';
+    }
+  });
+  if (!days.length) listHtml = '<div class="empty">등록된 일정이 없어요. ＋ 일정 추가로 첫 일정을 넣어 보세요.</div>';
 
   panel.innerHTML =
     '<div class="flight-strip"><span class="ico">✈️</span><div>' +
       '<b>3/26(금) 16:15 인천 → 3/27(토) 09:45 멜버른</b><br>' +
       '<span class="tiny muted">중국남방 · 광저우 1시간 45분 경유 · 귀국 4/10(토) 20:00 인천</span>' +
     '</div></div>' +
-    days.map(d => {
-      const st = d.status || 'planned';
-      const open = openDay === d.date;
-      return '<article class="card day-card status-' + st + (open ? ' open' : '') + '" data-date="' + d.date + '">' +
-        '<div class="day-head" data-toggle="' + d.date + '">' +
-          '<div class="day-no"><b>' + (d.day ? 'D' + d.day : '출국') + '</b><span>' + shortDate(d.date) + '</span></div>' +
-          '<div class="day-main"><h3>' + esc(d.title) + '</h3>' +
-            '<div class="meta"><span>' + esc(d.route) + '</span><span class="km">' + esc(d.drive) + '</span></div></div>' +
-          '<span class="tag ' + st + '">' + STATUS_TEXT[st] + '</span>' +
-        '</div>' +
-        '<div class="day-body">' +
-          '<textarea class="note-area" data-note="' + d.date + '" placeholder="메모 · 예약번호 · 들를 곳">' + esc(d.note) + '</textarea>' +
-          '<div class="seg" data-seg="' + d.date + '">' +
-            ['planned', 'booked', 'done'].map(v => '<button data-v="' + v + '" class="' + (st === v ? 'on' : '') + '">' + STATUS_TEXT[v] + '</button>').join('') +
-          '</div>' +
-          '<p class="tiny muted" style="margin:9px 0 0">' + fmtDate(d.date, true) + ' · 남편/아내 함께 수정돼요</p>' +
-        '</div></article>';
-    }).join('') +
-    '<div class="card tape" style="margin-top:16px">' +
+    tools + resetBox +
+    listHtml +
+    '<div class="day-tools day-tools-bottom"><div class="day-tools-sum"><b>총 ' + total + '일 일정</b></div><div class="day-tools-act">' + addBtn + resetBtn + '</div></div>' +
+    '<div class="card tape" style="margin-top:0">' +
       '<div class="card-head"><h2>🌤️ 4/6~4/8 여유 3일</h2><span class="hint">하나만 고르기</span></div>' +
       opts.map(o => '<div class="opt ' + (plan === o.id ? 'on' : '') + '" data-plan="' + o.id + '">' +
         '<h4><span>' + esc(o.t) + '</span>' + (o.rec ? '<span class="rec">추천</span>' : '') + '</h4>' +
         '<p>' + esc(o.d) + '</p></div>').join('') +
     '</div>';
 
+  panel.oninput = e => {
+    const f = e.target && e.target.closest ? e.target.closest('[data-df]') : null;
+    if (f && dayEditor && dayEditor.draft) dayEditor.draft[f.dataset.df] = f.value;
+  };
+
+  $$('#panel-days [data-day-add]').forEach(b => { b.onclick = () => openDayAdd(total); });
+  $$('#panel-days [data-day-reset]').forEach(b => { b.onclick = () => { dayResetConfirm = true; dayEditor = null; dayDeleteId = ''; renderDaysPanel(); }; });
+  $$('#panel-days [data-day-reset-no]').forEach(b => { b.onclick = () => { dayResetConfirm = false; renderDaysPanel(); }; });
+  $$('#panel-days [data-day-reset-yes]').forEach(b => { b.onclick = resetDaysConfirm; });
+  $$('#panel-days [data-day-act]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); dayCardAction(b.dataset.dayAct, b.dataset.id); }; });
+  $$('#panel-days [data-day-del-yes]').forEach(b => { b.onclick = () => deleteDayConfirmed(b.dataset.dayDelYes); });
+  $$('#panel-days [data-day-del-no]').forEach(b => { b.onclick = () => { dayDeleteId = ''; renderDaysPanel(); }; });
+  $$('#panel-days [data-df-save]').forEach(b => { b.onclick = saveDayForm; });
+  $$('#panel-days [data-df-cancel]').forEach(b => { b.onclick = () => { dayEditor = null; renderDaysPanel(); }; });
+
   $$('#panel-days [data-toggle]').forEach(el => {
     el.onclick = () => {
-      const date = el.dataset.toggle;
-      openDay = (openDay === date) ? null : date;
-      const card = el.closest('.day-card');
-      $$('#panel-days .day-card').forEach(c => c.classList.toggle('open', openDay && c.dataset.date === openDay));
+      const id = el.dataset.toggle;
+      if (dayEditor && dayEditor.mode === 'edit' && dayEditor.id === id) return; /* 편집 중인 카드는 접지 않는다 */
+      openDay = (openDay === id) ? null : id;
+      $$('#panel-days .day-card').forEach(c => c.classList.toggle('open', !!openDay && c.dataset.dayId === openDay));
     };
   });
   $$('#panel-days [data-note]').forEach(t => {
     t.onchange = async () => {
-      const date = t.dataset.note;
+      const id = t.dataset.note;
       try {
-        await jsonPatch('days/' + date, { note: t.value });
-        const d = (S.days || []).find(x => x.date === date);
+        await jsonPatch('days/' + encodeURIComponent(id), { note: t.value });
+        const d = daysList().find(x => x.id === id);
         if (d) d.note = t.value;
+        renderPlannedSection();
         toast('메모 저장됨');
       } catch (e) { toast('저장 실패'); }
     };
@@ -4218,18 +4397,13 @@ function renderDaysPanel() {
   $$('#panel-days [data-seg]').forEach(seg => {
     seg.querySelectorAll('button').forEach(b => {
       b.onclick = async () => {
-        const date = seg.dataset.seg, v = b.dataset.v;
+        const id = seg.dataset.seg, v = b.dataset.v;
         try {
-          await jsonPatch('days/' + date, { status: v });
-          const d = (S.days || []).find(x => x.date === date);
+          await jsonPatch('days/' + encodeURIComponent(id), { status: v });
+          const d = daysList().find(x => x.id === id);
           if (d) d.status = v;
-          seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-          const card = seg.closest('.day-card');
-          if (card) {
-            card.className = card.className.replace(/status-\w+/, 'status-' + v);
-            const tag = card.querySelector('.tag');
-            tag.className = 'tag ' + v; tag.textContent = STATUS_TEXT[v];
-          }
+          renderDaysPanel();
+          renderPlannedSection();
           toast('일정 상태: ' + STATUS_TEXT[v]);
         } catch (e) { toast('저장 실패'); }
       };
@@ -4247,6 +4421,176 @@ function renderDaysPanel() {
       } catch (e) { toast('저장 실패'); }
     };
   });
+}
+
+/* ---- 일정 편집 동작 ---- */
+function flushDayNotes(days) {
+  $$('#panel-days [data-note]').forEach(t => {
+    const d = days.find(x => x.id === t.dataset.note);
+    if (d && t.value !== d.note) d.note = t.value;
+  });
+}
+function readDayFormDraft() {
+  const form = $('#panel-days .day-form');
+  if (!form) return null;
+  const draft = Object.assign({}, (dayEditor && dayEditor.draft) || {});
+  $$('[data-df]', form).forEach(f => { draft[f.dataset.df] = f.value; });
+  return draft;
+}
+/* 화면에 열려 있는 메모·수정 폼 값을 반영한 현재 일정 배열 사본 */
+function currentDaysSnapshot() {
+  const days = daysList().map(x => Object.assign({}, x));
+  flushDayNotes(days);
+  if (dayEditor && dayEditor.mode === 'edit') {
+    const draft = readDayFormDraft();
+    const i = days.findIndex(x => x.id === dayEditor.id);
+    if (i >= 0 && draft) {
+      days[i] = Object.assign({}, days[i], {
+        date: /^\d{4}-\d{2}-\d{2}$/.test(String(draft.date || '')) ? draft.date : days[i].date,
+        title: String(draft.title || '').trim() || days[i].title,
+        route: String(draft.route || '').trim(),
+        drive: String(draft.drive || '').trim(),
+        note: String(draft.note || ''),
+        status: ['planned', 'booked', 'done'].indexOf(draft.status) >= 0 ? draft.status : days[i].status
+      });
+    }
+  }
+  return days;
+}
+async function persistDays(list) {
+  const reset = list == null;
+  const payload = reset ? null : normDays(list);
+  if (!reset && !payload.length) throw new Error('일정은 최소 1개가 필요해요');
+  const res = await jsonPatch('days', { days: reset ? null : payload });
+  if (!S) S = {};
+  const out = res && Array.isArray(res.days) ? res.days
+    : (res && res.state && Array.isArray(res.state.days) ? res.state.days : null);
+  S.days = normDays(out || payload || []);
+  return S.days;
+}
+function openDayAdd(at) {
+  const days = daysList();
+  const i = Math.max(0, Math.min(days.length, at));
+  const base = days[i - 1] ? days[i - 1].date : (days[days.length - 1] ? days[days.length - 1].date : ((S.trip && S.trip.to) || ''));
+  dayEditor = {
+    mode: 'add', id: '', at: i,
+    draft: { date: nextDateStr(base), title: '', route: '', drive: '', note: '', status: 'planned', by: '' }
+  };
+  dayDeleteId = ''; dayResetConfirm = false;
+  renderDaysPanel();
+  const form = $('#panel-days .day-new');
+  if (form) {
+    try { form.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+    const ti = form.querySelector('[data-df="title"]');
+    if (ti) setTimeout(() => { try { ti.focus({ preventScroll: true }); } catch (e) { try { ti.focus(); } catch (_) {} } }, 60);
+  }
+}
+function openDayEdit(id) {
+  const d = daysList().find(x => x.id === id);
+  if (!d) return;
+  dayEditor = { mode: 'edit', id: id, at: -1, draft: Object.assign({}, d) };
+  openDay = id; dayDeleteId = ''; dayResetConfirm = false;
+  renderDaysPanel();
+  const card = $$('#panel-days .day-card').find(c => c.dataset.dayId === id);
+  if (card) { try { card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }
+}
+async function saveDayForm() {
+  if (!dayEditor) return;
+  const draft = readDayFormDraft() || dayEditor.draft;
+  const date = String(draft.date || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('날짜를 골라 주세요'); return; }
+  const item = {
+    date: date,
+    title: String(draft.title || '').trim() || '새 일정',
+    route: String(draft.route || '').trim(),
+    drive: String(draft.drive || '').trim(),
+    note: String(draft.note || ''),
+    status: ['planned', 'booked', 'done'].indexOf(draft.status) >= 0 ? draft.status : 'planned',
+    by: (dayEditor.draft && dayEditor.draft.by) || ''
+  };
+  const btn = $('#panel-days [data-df-save]');
+  if (btn) btn.disabled = true;
+  try {
+    const days = currentDaysSnapshot();
+    if (dayEditor.mode === 'edit') {
+      const i = days.findIndex(x => x.id === dayEditor.id);
+      if (i < 0) throw new Error('일정을 찾을 수 없어요');
+      days[i] = Object.assign({}, days[i], item, { id: days[i].id });
+      await persistDays(days);
+      dayEditor = null;
+      renderAll(true);
+      toast('일정을 수정했어요');
+    } else {
+      const at = Math.max(0, Math.min(days.length, dayEditor.at));
+      const nid = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      days.splice(at, 0, Object.assign({ id: nid }, item));
+      await persistDays(days);
+      dayEditor = null;
+      openDay = nid;
+      renderAll(true);
+      toast('일정을 추가했어요 · ' + daysList().length + '일 일정');
+    }
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    toast('저장 실패: ' + ((e && e.message) || '다시 시도해 주세요'));
+  }
+}
+function dayCardAction(act, id) {
+  if (act === 'up') moveDay(id, -1);
+  else if (act === 'down') moveDay(id, 1);
+  else if (act === 'edit') openDayEdit(id);
+  else if (act === 'insert') {
+    const days = daysList();
+    const i = days.findIndex(x => x.id === id);
+    openDayAdd(i < 0 ? days.length : i + 1);
+  } else if (act === 'del') {
+    if (daysList().length <= 1) { toast('일정은 최소 1개는 남겨야 해요'); return; }
+    dayDeleteId = (dayDeleteId === id) ? '' : id;
+    dayResetConfirm = false;
+    renderDaysPanel();
+  }
+}
+async function moveDay(id, dir) {
+  const days = currentDaysSnapshot();
+  const i = days.findIndex(x => x.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= days.length) return;
+  const tmp = days[i]; days[i] = days[j]; days[j] = tmp;
+  try {
+    await persistDays(days);
+    renderAll(true);
+    const moved = daysList().find(x => x.id === id);
+    if (moved) toast('순서를 바꿨어요 · ' + dayBadgeText(moved) + ' ' + moved.title);
+  } catch (e) {
+    toast('순서 변경 실패: ' + ((e && e.message) || '다시 시도해 주세요'));
+  }
+}
+async function deleteDayConfirmed(id) {
+  const days = currentDaysSnapshot();
+  if (days.length <= 1) { toast('일정은 최소 1개는 남겨야 해요'); dayDeleteId = ''; renderDaysPanel(); return; }
+  const i = days.findIndex(x => x.id === id);
+  if (i < 0) { dayDeleteId = ''; renderDaysPanel(); return; }
+  const removed = days.splice(i, 1)[0];
+  try {
+    await persistDays(days);
+    if (openDay === id) openDay = null;
+    if (dayEditor && dayEditor.id === id) dayEditor = null;
+    dayDeleteId = '';
+    renderAll(true);
+    toast('"' + removed.title + '" 삭제 · 총 ' + daysList().length + '일 일정');
+  } catch (e) {
+    toast('삭제 실패: ' + ((e && e.message) || '다시 시도해 주세요'));
+  }
+}
+async function resetDaysConfirm() {
+  try {
+    await persistDays(null);
+    dayEditor = null; dayDeleteId = ''; dayResetConfirm = false; openDay = null;
+    renderAll(true);
+    toast('기본 일정으로 되돌렸어요 · ' + daysList().length + '일 일정');
+  } catch (e) {
+    toast('초기화 실패: ' + ((e && e.message) || '다시 시도해 주세요'));
+  }
 }
 
 /* ------------------------------------------------------------- plan tab */

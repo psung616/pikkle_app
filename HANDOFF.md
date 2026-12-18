@@ -70,7 +70,9 @@
 - `POST /api/photos` — 사진 업로드, GPS 기반 국가 판별 및 `countries` 해금·커버 갱신
 - `PATCH /api/photos/:id` — 사진 핀 위치 수정 (`lat`, `lng`, 선택 `place`·`country_code`) · 상세 지도에서 핀 꽂기/드래그 저장 시 사용
 - `DELETE /api/photos/:id` — 사진 삭제 및 국가 잠금/해금 상태 재계산
-- `PATCH /api/trip`, `PATCH /api/settings`, `PATCH /api/route`, `PATCH /api/budget`, `PATCH /api/days/:date`, `PATCH /api/checklist/:id`
+- `PATCH /api/trip`, `PATCH /api/settings`, `PATCH /api/route`, `PATCH /api/days`, `PATCH /api/budget`, `PATCH /api/days/:id`, `PATCH /api/checklist/:id`
+- `PATCH /api/days` (PUT도 동일) — 전체 일정 배열 저장. 본문 `{ days: [{ id, date:'YYYY-MM-DD', title, route, drive, note, status, by }] }` (최소 1개~100개, 서버에서 검증·정리). `id`가 없으면 날짜로 채우고, `day`(일차) 번호는 배열 순서대로 자동 재번호(맨 앞이 `day:0` 출국이면 0,1,2… 아니면 1부터). `{ days: null }`이면 기본 시드 일정 16개로 초기화. 응답의 `days`가 저장된 최종 배열이다.
+- `PATCH /api/days/:id` — 일정 한 건의 `note`·`status`만 패치(기존 `PATCH /api/days/:date` 호환 유지 — id로 먼저 찾고 없으면 날짜로 찾음).
 - `PATCH /api/route` — 루트 편집 저장. 본문 `{ routeStops: [{ id, name, sub, nights, memo, lat, lng, day, preset }] }` (2~60개, 서버에서 검증·정리). `{ routeStops: null }`이면 저장된 커스텀 루트를 지우고 기본 호주 10개 도시 루트로 초기화합니다. 상태는 `tg_state.data.routeStops`에 들어가며 없으면 기본 `DEFAULT_STOPS`를 씁니다.
 - `POST /api/checklist`, `POST /api/countries/unlock`
 
@@ -88,9 +90,13 @@
    - 루트·포토맵 카드의 `✏️ 루트 편집`(`#routeModal`)에서 도시·경유지를 추가(프리셋 20곳/직접 입력+지도 클릭 좌표)·중간 삽입·↑↓ 순서 변경·수정(박수·메모)·삭제·기본 루트 초기화를 할 수 있고, 저장하면 지도(일러스트·Leaflet)·칩 바·도시 상세 카드·총 거리(확정 구간 표 `LEGS`, 그 외 직선거리×1.25)가 즉시 갱신됩니다. 일러스트 지도 범위(`MAPB`)는 먼 곳을 넣으면 자동으로 넓어집니다.
    - 포인터 드래그 팬(`pointerdown/move/up`, `6px` 기준 탭/드래그 분리) 및 두 손가락 핀치 / `⌘/Ctrl + 휠` 확대를 지원합니다.
    - 도시 선택 시 세로 스크롤이 튀지 않도록 `scrollIntoView` 대신 칩 컨테이너 가로 스크롤(`centerChip`)만 사용합니다.
-3. **피클 런타임 전용 코드 가드**
+3. **호주 보드 일정 탭 편집 (`S.days`)**
+   - 탭 라벨·상단 요약·레프트바 `AU 호주 일정 (N일)`은 모두 `S.days.length`와 배열 순서를 그대로 따른다(하드코딩 아님). 각 일정 카드의 배지는 순서대로 `출국`(맨 앞이 `day:0`일 때) → `1일`, `2일`….
+   - 카드마다 `＋ 이 아래에 일정 추가`(중간 삽입), `↑`/`↓`(순서 변경), `✏️`(날짜·상태·제목·구간·거리·메모 인라인 수정), `🗑`(확인 후 삭제, 최소 1개 유지)를 제공하고, 탭 상·하단의 `＋ 일정 추가`·`↺ 기본 일정 초기화`(확인 후 시드 복원)와 함께 `PATCH /api/days`로 통째로 저장한다. 변경 즉시 `renderAll(true)`로 레프트바·탭 라벨까지 갱신되며, 레프트바 일정 목록은 날짜순 재정렬 없이 사용자가 정한 배열 순서를 따른다.
+   - 일정은 `id`(없으면 날짜)로 식별한다(`data-day-id`, 카드 열림 상태 `openDay`도 id 기준). 메모·상태의 빠른 수정은 `PATCH /api/days/:id`를 쓴다.
+4. **피클 런타임 전용 코드 가드**
    - `embed/googlemap/...` iframe은 `window.initialData && window.initialData.trip`이 있을 때만 렌더링합니다(Vercel에서 404 방지).
-4. **외부 리소스**
+5. **외부 리소스**
    - 기본 화면은 예전처럼 외부 JS/CSS CDN 없이 동작합니다.
    - **상세 지도(`mapMode='detail'`)만** Leaflet 1.9.4(CDN: unpkg → 실패 시 cdnjs 폴백, `ensureLeaflet()`)와 OpenStreetMap 표준 타일(`tile.openstreetmap.org`, API 키 불필요)을 사용합니다. 다크 모드는 같은 타일에 CSS 필터(`.tile-dark`)를 씌워 도로·건물 디테일을 유지하며, 테마 전환 시 타일 레이어를 자동 교체합니다(CARTO basemap은 API 키를 요구해 "API KEY REQUIRED" 워터마크 타일이 나와서 불가). 타일·CDN이 막히면 "다시 시도" 안내가 뜨고 일러스트 지도는 그대로 동작합니다.
    - 사진 핀은 `S.photos`의 `lat`/`lng`를 그대로 쓰며, 상세 지도에서 "📍 지도에서 핀 위치 지정"(사진 선택→지도 클릭/드래그→저장) 또는 기존 핀 드래그 후 저장하면 `PATCH /api/photos/:id`(정적 모드는 `localApi`)로 좌표가 저장됩니다. 사진 업로드 모달의 "📍 지도에서 핀"으로 미니 Leaflet 지도를 띄워 위치를 고를 수도 있습니다.
