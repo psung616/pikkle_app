@@ -2418,6 +2418,8 @@ function setTab(name) {
   activeTab = name;
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'panel-' + name));
+  const panels = $('#panels');
+  if (panels) panels.scrollTop = 0; /* 탭을 바꾸면 새 내용을 맨 위부터 본다 */
   if (name === 'route') setTimeout(() => {
     drawRouteMap();
     if (mapMode === 'detail') {
