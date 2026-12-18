@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#F5F0E6">
 <title>트래블 글로브</title>
+<script>
+/* 테마: 저장된 선택(tg_theme)이 있으면 그대로, 없으면 기기 설정을 따른다. 첫 페인트 전에 적용해 깜빡임을 막는다. */
+(function(){
+  var t = null;
+  try { t = localStorage.getItem('tg_theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') {
+    t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', t);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', t === 'dark' ? '#131619' : '#F5F0E6');
+})();
+</script>
 <style>
 :root{
   --paper:#F5F0E6; --paper-2:#EFE7D6; --sea:#DCE5E8; --sea-2:#C7D6DD;
@@ -16,16 +29,14 @@
   --land:#E4DDD0; --land-line:#CFC5B2;
   --radius:16px;
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --paper:#131619; --paper-2:#191D21; --sea:#1A252C; --sea-2:#0F181E;
-    --ink:#EDE6D6; --ink-2:#ADA597; --ink-3:#7A7367;
-    --gold:#F0A93B; --gold-2:#FFC65C; --gold-3:#4A3A1E;
-    --line:#2B3136; --card:#1B1F24; --card-2:#20252A;
-    --euca:#5F7F66; --euca-2:#7FA284; --terra:#B06A48;
-    --shadow:rgba(0,0,0,.5); --shadow-2:rgba(0,0,0,.3);
-    --land:#242C31; --land-line:#333D43;
-  }
+:root[data-theme="dark"]{
+  --paper:#131619; --paper-2:#191D21; --sea:#1A252C; --sea-2:#0F181E;
+  --ink:#EDE6D6; --ink-2:#ADA597; --ink-3:#7A7367;
+  --gold:#F0A93B; --gold-2:#FFC65C; --gold-3:#4A3A1E;
+  --line:#2B3136; --card:#1B1F24; --card-2:#20252A;
+  --euca:#5F7F66; --euca-2:#7FA284; --terra:#B06A48;
+  --shadow:rgba(0,0,0,.5); --shadow-2:rgba(0,0,0,.3);
+  --land:#242C31; --land-line:#333D43;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%}
@@ -54,7 +65,7 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
   background-image:radial-gradient(var(--land-line) .6px,transparent .7px);
   background-size:7px 7px;mix-blend-mode:multiply;
 }
-@media (prefers-color-scheme: dark){ .globe-weave{mix-blend-mode:screen;opacity:.15} }
+:root[data-theme="dark"] .globe-weave{mix-blend-mode:screen;opacity:.15}
 .globe-top{
   position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:0;right:0;
   display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
@@ -71,6 +82,23 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
   box-shadow:0 2px 8px var(--shadow-2);backdrop-filter:blur(6px);
 }
 .globe-stats b{color:var(--gold);font-weight:700}
+.globe-top-right{display:flex;align-items:center;gap:6px;pointer-events:auto;flex:0 0 auto}
+.theme-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  height:34px;padding:0 11px;border-radius:999px;flex:0 0 auto;
+  border:1px solid var(--line);background:color-mix(in srgb,var(--card) 90%,transparent);
+  color:var(--ink-2);font-size:12px;font-weight:700;white-space:nowrap;
+  box-shadow:0 2px 8px var(--shadow-2);backdrop-filter:blur(6px);pointer-events:auto;
+  transition:transform .12s ease,border-color .15s ease,background .15s ease;
+}
+.theme-btn:active{transform:scale(.94)}
+.theme-btn .theme-ico{font-size:14px;line-height:1}
+.theme-btn.compact{width:36px;padding:0;border-radius:10px;box-shadow:none;backdrop-filter:none;background:var(--card)}
+.theme-btn.compact .theme-lbl{display:none}
+@media (min-width:520px){
+  .theme-btn.compact{width:auto;padding:0 11px;border-radius:999px}
+  .theme-btn.compact .theme-lbl{display:inline}
+}
 .globe-tools{
   position:absolute;right:14px;top:50%;transform:translateY(-50%);
   display:flex;flex-direction:column;gap:8px;z-index:4;
@@ -424,7 +452,9 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
     padding:calc(env(safe-area-inset-top) + 20px) 14px 14px;overflow:hidden;z-index:12;
     box-shadow:2px 0 16px var(--shadow-2);
   }
-  .sidebar + #stage .globe-top{display:none}
+  .sidebar + #stage .globe-top{justify-content:flex-end}
+  .sidebar + #stage .globe-top .brand,
+  .sidebar + #stage .globe-top .globe-stats{display:none}
   .sidebar + #stage .screen{max-width:1120px}
 }
 .sb-head{padding:2px 6px 13px;border-bottom:1px solid var(--line)}
@@ -505,10 +535,13 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
         <h1>트래블 글로브</h1>
         <div class="sub">사진 한 장으로 세상이 열립니다</div>
       </div>
-      <div class="globe-stats">
-        <span>해금 <b id="statUnlocked">0</b></span>
-        <span class="muted">·</span>
-        <span>예정 <b id="statPlanned">1</b></span>
+      <div class="globe-top-right">
+        <div class="globe-stats">
+          <span>해금 <b id="statUnlocked">0</b></span>
+          <span class="muted">·</span>
+          <span>예정 <b id="statPlanned">1</b></span>
+        </div>
+        <button class="theme-btn js-theme-btn" type="button" aria-label="다크 모드로 전환"><span class="theme-ico">☀️</span><span class="theme-lbl">라이트</span></button>
       </div>
     </div>
     <div class="globe-tools">
@@ -543,6 +576,7 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
         <span class="dday" id="boardDday">D-104</span>
         <span class="sync-badge" id="syncBadge" title="저장 방식">이 기기에만</span>
       </div>
+      <button class="theme-btn compact js-theme-btn" type="button" aria-label="다크 모드로 전환"><span class="theme-ico">☀️</span><span class="theme-lbl">라이트</span></button>
       <button class="icon-btn" id="btnRefresh" aria-label="새로고침">↻</button>
     </header>
 
@@ -629,7 +663,32 @@ const KRW = n => '₩' + Math.round(n || 0).toLocaleString('ko-KR');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wrapLon = l => ((l + 540) % 360) - 180;
-const isDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+const THEME_KEY = 'tg_theme';
+const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+/* 테마 적용: 화면 변수(--paper 등)와 캔버스 팔레트를 함께 바꾼다 */
+function applyTheme(theme, persist) {
+  const t = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'dark' ? '#131619' : '#F5F0E6');
+  if (persist) { try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* 저장 공간 없음 */ } }
+  $$('.js-theme-btn').forEach(btn => {
+    const ico = btn.querySelector('.theme-ico');
+    const lbl = btn.querySelector('.theme-lbl');
+    if (ico) ico.textContent = t === 'dark' ? '🌙' : '☀️';
+    if (lbl) lbl.textContent = t === 'dark' ? '다크' : '라이트';
+    const next = t === 'dark' ? '라이트' : '다크';
+    btn.setAttribute('aria-label', next + ' 모드로 전환');
+    btn.setAttribute('title', next + ' 모드로 전환');
+    btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+  });
+}
+function toggleTheme() {
+  applyTheme(isDark() ? 'light' : 'dark', true);
+  loadPalette();
+  drawGlobe();
+  drawRouteMap();
+}
 
 const TRIP = { from: '2027-03-26', to: '2027-04-10', code: 'AUS' };
 const STOPS = [
@@ -1602,7 +1661,11 @@ $('#pvOpen').onclick = () => {
 };
 
 window.addEventListener('resize', () => { sizeCanvas(); drawGlobe(); });
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (err) {}
+  if (saved === 'light' || saved === 'dark') return; /* 사용자가 직접 고른 테마가 우선 */
+  applyTheme(e.matches ? 'dark' : 'light', false);
   loadPalette(); drawGlobe(); drawRouteMap();
 });
 
@@ -3338,7 +3401,10 @@ $('#lightboxDelete').onclick = async () => {
 };
 
 /* ================================================================ boot */
+$$('.js-theme-btn').forEach(btn => btn.addEventListener('click', toggleTheme));
+
 async function boot() {
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
   loadPalette();
   sizeCanvas();
   const init = window.initialData;
