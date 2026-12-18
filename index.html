@@ -1753,7 +1753,7 @@ function renderSidebar() {
   $('#sbPlannedCount').textContent = trips.length;
   const uEl = $('#sbUnlockedList');
   if (!un.length) {
-    uEl.innerHTML = '<div class="sb-empty"><span class="ico" aria-hidden="true">🗺️</span><b>아직 해금된 나라가 없어요</b><span>사진을 올리면 그 나라가 열리고 여기에 쌓여요.</span></div>';
+    uEl.innerHTML = '<div class="sb-empty"><span class="ico" aria-hidden="true">🗺️</span><b>아직 해금된 나라가 없어요</b><span>사진을 올리면 그 나라가 열려요.</span></div>';
   } else {
     uEl.innerHTML = un.map(x => {
       const nm = countryNameOf(x.iso);
