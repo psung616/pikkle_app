@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#F5F0E6">
 <title>트래블 글로브</title>
+<link rel="stylesheet" data-leaflet-css="1" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'">
 <script>
 /* 테마: 저장된 선택(tg_theme)이 있으면 그대로, 없으면 기기 설정을 따른다. 첫 페인트 전에 적용해 깜빡임을 막는다. */
 (function(){
@@ -494,6 +495,111 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 .sb-dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3);flex:0 0 auto}
 .sb-foot.live{color:var(--euca-2)}
 .sb-foot.live .sb-dot{background:var(--euca-2)}
+
+/* ===================== 상세 지도 (Leaflet) & 핀 꽂기 ===================== */
+.map-mode{display:inline-flex;align-items:center;gap:4px;padding:3px;margin:0 0 9px;border:1px solid var(--line);border-radius:999px;background:var(--card-2)}
+.map-mode-btn{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--ink-2);white-space:nowrap;transition:background .15s ease,color .15s ease}
+.map-mode-btn.on{background:var(--gold);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--gold) 35%,transparent)}
+:root[data-theme="dark"] .map-mode-btn.on{color:#1D1506}
+.map-wrap.detail{background:var(--sea)}
+.detail-map{width:100%;height:360px;background:var(--sea)}
+.detail-map[hidden]{display:none}
+@media (min-width:820px){ .detail-map{height:520px} }
+.detail-map.leaflet-container{font-family:inherit;font-size:12px;background:var(--sea);outline:none;color:var(--ink)}
+.detail-map .leaflet-control-zoom a{background:var(--card);color:var(--ink);border-bottom-color:var(--line)}
+.detail-map .leaflet-control-zoom a:hover{background:var(--card-2);color:var(--gold)}
+.detail-map .leaflet-control-attribution{background:color-mix(in srgb,var(--card) 82%,transparent);color:var(--ink-3);font-size:9.5px}
+.detail-map .leaflet-control-attribution a{color:var(--ink-2)}
+.detail-map .leaflet-popup-content-wrapper{background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 8px 26px rgba(0,0,0,.32);border:1px solid var(--line)}
+.detail-map .leaflet-popup-tip{background:var(--card)}
+.detail-map .leaflet-popup-content{margin:10px 11px;line-height:1.4;width:auto!important}
+.detail-map .leaflet-container a.leaflet-popup-close-button{color:var(--ink-2);top:4px;right:4px;font-size:20px;padding:4px 6px 0 0}
+.dmap-load{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--ink-2);font-size:12.5px}
+.dmap-load span{font-size:26px}
+.dmap-load.err b{color:var(--terra)}
+.dmap-load .btn{padding:7px 14px;font-size:12px}
+
+/* overlays sitting above Leaflet panes */
+.map-wrap.art .map-tools{z-index:2}
+.map-wrap.detail .map-leg,.map-wrap.detail .map-legend,.map-wrap.detail .map-tools{z-index:820}
+.map-wrap.detail .map-leg{max-width:calc(100% - 150px)}
+.map-tools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.map-tools .map-reset{position:static}
+.map-pinbtn{display:inline-flex;align-items:center;gap:3px;padding:6px 10px;border-radius:999px;border:1px solid var(--terra);background:color-mix(in srgb,var(--card) 94%,transparent);color:var(--terra);font-size:10.5px;font-weight:800;box-shadow:0 3px 10px var(--shadow-2);backdrop-filter:blur(6px);transition:transform .12s ease}
+.map-pinbtn:active{transform:scale(.94)}
+.map-wrap:not(.detail) .map-pinbtn{display:none}
+
+/* city markers */
+.dcity-wrap{background:none!important;border:0!important}
+.dcity{position:relative;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--euca-2);color:#fff;border:2.5px solid var(--card);box-shadow:0 3px 8px rgba(0,0,0,.4);font-family:Pretendard,system-ui,sans-serif}
+:root[data-theme="dark"] .dcity{color:#0E1412}
+.dcity b{font-size:11.5px;font-weight:800;line-height:1}
+.dcity.on{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#241703;border-color:#FFF4DA;box-shadow:0 0 0 2px var(--gold-2),0 4px 12px rgba(217,119,6,.55)}
+.dcity-lbl{display:none;position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);white-space:nowrap;background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:700;box-shadow:0 2px 6px var(--shadow-2);pointer-events:none}
+.dcity.major .dcity-lbl,.dcity.on .dcity-lbl,.map-wrap.dlabels .dcity-lbl{display:block}
+.dcity.on .dcity-lbl{border-color:var(--gold);color:var(--gold);z-index:2}
+
+/* photo markers */
+.dphoto-wrap{background:none!important;border:0!important}
+.dphoto{position:relative;width:38px;height:46px}
+.dphoto::after{content:"";position:absolute;left:14px;top:32px;width:10px;height:10px;background:var(--terra);transform:rotate(45deg);border-radius:2px;z-index:0;box-shadow:2px 2px 4px rgba(0,0,0,.25)}
+.dph-frame{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:10px;overflow:hidden;background:var(--card);border:2.5px solid var(--terra);box-shadow:0 3px 9px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:1}
+.dph-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.dph-ic{font-size:15px;line-height:1}
+/* draft pin */
+.dpin-wrap{background:none!important;border:0!important}
+.dpin-draft{font-size:30px;line-height:38px;text-align:center;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));animation:dpin-bob 1.1s ease-in-out infinite}
+@keyframes dpin-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* photo preview popup */
+.dpp{width:228px}
+.dpp-img{display:block;width:100%;max-height:170px;object-fit:cover;border-radius:9px;background:var(--sea);margin-bottom:8px}
+.dpp-b{display:flex;flex-direction:column;gap:3px}
+.dpp-cap{font-size:13px;font-weight:800;line-height:1.3}
+.dpp-meta{font-size:10.5px;color:var(--ink-2);line-height:1.45}
+.dpp-coord{font-size:10px;color:var(--ink-3)}
+.dpp-acts{display:flex;gap:6px;margin-top:7px}
+.dpp-acts button{flex:1;padding:6px 8px;border-radius:9px;font-size:11px;font-weight:800;border:1px solid var(--line);background:var(--card-2);color:var(--ink)}
+.dpp-acts button:first-child{border-color:var(--terra);color:var(--terra)}
+
+/* photo chooser for pin placement */
+.pin-photos{position:absolute;left:8px;right:8px;bottom:8px;z-index:1100;background:color-mix(in srgb,var(--card) 96%,transparent);border:1px solid var(--line);border-radius:13px;box-shadow:0 8px 24px var(--shadow);padding:9px 10px;backdrop-filter:blur(8px)}
+.pin-photos[hidden]{display:none}
+.pp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.pp-head b{font-size:12px}
+.pp-head button{width:24px;height:24px;border-radius:50%;font-size:16px;line-height:1;color:var(--ink-2);background:var(--card-2);border:1px solid var(--line)}
+.pp-list{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.pp-list::-webkit-scrollbar{display:none}
+.pp-item{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:5px 9px 5px 5px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-align:left;max-width:200px}
+.pp-item.no-loc{border-style:dashed}
+.pp-th{position:relative;width:38px;height:38px;border-radius:8px;overflow:hidden;background:var(--card-2);flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.pp-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pp-th i{font-style:normal;font-size:14px;z-index:0}
+.pp-tx{display:flex;flex-direction:column;min-width:0}
+.pp-tx b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.pp-tx em{font-style:normal;font-size:9.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.map-wrap.choosing .map-legend,.map-wrap.picking .map-legend{display:none}
+
+/* pin placement confirm bar */
+.pin-bar{position:absolute;left:8px;right:8px;bottom:8px;z-index:1200;display:flex;align-items:center;gap:8px;justify-content:space-between;background:color-mix(in srgb,var(--card) 97%,transparent);border:1px solid var(--gold);border-radius:13px;box-shadow:0 8px 24px var(--shadow);padding:8px 10px;backdrop-filter:blur(8px)}
+.pin-bar[hidden]{display:none}
+.pb-info{display:flex;flex-direction:column;min-width:0}
+.pb-info b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-info span{font-size:10px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-acts{display:flex;gap:5px;flex:0 0 auto}
+.pb-acts button{padding:7px 10px;border-radius:9px;font-size:11px;font-weight:800;border:1px solid var(--line);background:var(--card-2);color:var(--ink-2);white-space:nowrap}
+.pb-acts .pb-save{background:var(--gold);border-color:var(--gold);color:#fff}
+:root[data-theme="dark"] .pb-acts .pb-save{color:#1D1506}
+.pb-acts .pb-save:disabled{opacity:.45}
+.map-wrap.picking #detailMap,.map-wrap.picking #detailMap .leaflet-container{cursor:crosshair}
+
+/* mini pick map inside photo upload modal */
+.pick-map-wrap{margin-top:8px}
+.pick-map-wrap[hidden]{display:none}
+.pick-map{height:230px;width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--sea)}
+.pick-map.leaflet-container{font-family:inherit;font-size:11.5px;background:var(--sea);cursor:crosshair;color:var(--ink)}
+.pick-map .leaflet-control-zoom a{background:var(--card);color:var(--ink);border-bottom-color:var(--line)}
+.pick-map .leaflet-control-attribution{background:color-mix(in srgb,var(--card) 82%,transparent);color:var(--ink-3);font-size:9px}
 </style>
 </head>
 <body>
@@ -618,8 +724,13 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
         <button id="locExif" class="on">사진 GPS</button>
         <button id="locNow">현재 위치</button>
         <button id="locStop">거점 선택</button>
+        <button id="locMap">📍 지도에서 핀</button>
       </div>
       <div id="locStopRow" class="loc-row" style="display:none"></div>
+      <div id="pickMapWrap" class="pick-map-wrap" hidden>
+        <div id="pickMap" class="pick-map"></div>
+        <p class="tiny muted" id="pickMapInfo" style="margin:6px 0 0">지도를 눌러 사진이 찍힌 위치를 골라 주세요.</p>
+      </div>
       <div class="country-pick">
         <select id="countryPick">
           <option value="">국가 자동 판별 (GPS 기준)</option>
@@ -688,6 +799,7 @@ function toggleTheme() {
   loadPalette();
   drawGlobe();
   drawRouteMap();
+  refreshDetailTheme();
 }
 
 const TRIP = { from: '2027-03-26', to: '2027-04-10', code: 'AUS' };
@@ -707,6 +819,8 @@ const FLAGS = { AUS: '🇦🇺', KOR: '🇰🇷', JPN: '🇯🇵', CHN: '🇨�
 
 let S = null;
 let activeTab = 'route';
+let mapMode = 'art';   /* 'art' 2.5D 일러스트 | 'detail' Leaflet 상세 지도 */
+try { if (localStorage.getItem('tg_mapmode') === 'detail') mapMode = 'detail'; } catch (e) { /* noop */ }
 let selectedStop = 'mel';
 let openDay = null;
 let seqTimer = 0;
@@ -1020,6 +1134,22 @@ function localApi(path, opts) {
       }
       persistState();
       return { state: S, settings: S.settings };
+    }
+    if (p.indexOf('photos/') === 0) {
+      const id = idFrom('photos/');
+      const ph = (S.photos || []).find(x => x.id === id);
+      if (!ph) throw new Error('사진을 찾을 수 없어요');
+      const lat = (body.lat === '' || body.lat == null) ? null : Number(body.lat);
+      const lng = (body.lng === '' || body.lng == null) ? null : Number(body.lng);
+      if (lat == null || lng == null || !isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) throw new Error('핀을 꽂을 위치 좌표가 필요해요');
+      ph.lat = lat; ph.lng = lng;
+      if ('place' in body) ph.place = String(body.place == null ? '' : body.place);
+      if (!ph.country) {
+        const ccode = String(body.country_code || countryAt(lat, lng) || '').toUpperCase().slice(0, 3);
+        if (ccode) { ph.country = ccode; ph.country_name = (WORLD.find(w => w.i === ccode) || {}).n || ccode; syncCountry(ccode, nowIso()); }
+      }
+      persistState();
+      return { state: S, photo: ph };
     }
     if (p === 'budget' || p.indexOf('budget/') === 0) {
       const id = p === 'budget' ? String(body.id || '') : idFrom('budget/');
@@ -1901,7 +2031,13 @@ function setTab(name) {
   activeTab = name;
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'panel-' + name));
-  if (name === 'route') setTimeout(drawRouteMap, 30);
+  if (name === 'route') setTimeout(() => {
+    drawRouteMap();
+    if (mapMode === 'detail') {
+      if (detailLMap) detailLMap.invalidateSize();
+      else ensureDetailReady();
+    }
+  }, 30);
 }
 $$('#tabs button').forEach(b => { b.onclick = () => setTab(b.dataset.tab); });
 $('#btnBack').onclick = showGlobe;
@@ -2632,6 +2768,482 @@ function wireMap() {
   });
 }
 
+/* ============================================================ 상세 지도 (Leaflet)
+   일러스트 2.5D 지도와 같은 카드 안에서 토글한다. 무료 오픈 타일(CARTO Positron /
+   Dark Matter)을 쓰고 도시 마커·루트·사진 핀·핀 꽂기를 담당한다. */
+let leafletPromise = null;
+function ensureLeaflet() {
+  if (window.L && window.L.map) return Promise.resolve(window.L);
+  if (leafletPromise) return leafletPromise;
+  leafletPromise = new Promise(function (resolve, reject) {
+    if (!document.querySelector('link[data-leaflet-css]')) {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.dataset.leafletCss = '1';
+      l.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      l.onerror = function () { l.onerror = null; l.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; };
+      document.head.appendChild(l);
+    }
+    const urls = [
+      'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+      'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'
+    ];
+    let i = 0;
+    const tryNext = function () {
+      if (i >= urls.length) { leafletPromise = null; reject(new Error('leaflet_load_failed')); return; }
+      const s = document.createElement('script');
+      s.src = urls[i++]; s.async = true;
+      s.onload = function () { if (window.L && window.L.map) resolve(window.L); else { s.remove(); tryNext(); } };
+      s.onerror = function () { s.remove(); tryNext(); };
+      document.head.appendChild(s);
+    };
+    tryNext();
+  });
+  return leafletPromise;
+}
+
+function detailTileUrl() {
+  return isDark()
+    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+}
+const DETAIL_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>';
+const DETAIL_MAJOR = { mel: 1, can: 1, syd: 1, bri: 1 };
+const DETAIL_ICON_PIN = '<div class="dpin-draft">📍</div>';
+
+let detailLMap = null, detailTileLayer = null, detailCityLayer = null, detailPhotoLayer = null, detailRouteLayer = null;
+let detailCityMarkers = {}, detailPhotoMarkers = {};
+let detailView = null;
+let detailInitToken = 0;
+let pinPick = null;
+let pinChooserOpen = false;
+
+function detailPhotoById(id) {
+  return ((S && S.photos) ? S.photos : []).find(x => x.id === id) || null;
+}
+/* 호주 동부 지도 범위 안에 있는 좌표인지 (범위 밖 GPS는 핀 편집을 현재 화면에서 시작) */
+function inDetailRegion(lat, lng) {
+  return lat >= -46 && lat <= -10 && lng >= 110 && lng <= 160;
+}
+function detailPinIcon() {
+  return L.divIcon({ className: 'dpin-wrap', html: DETAIL_ICON_PIN, iconSize: [34, 42], iconAnchor: [17, 38] });
+}
+function makeDetailTileLayer() {
+  return L.tileLayer(detailTileUrl(), {
+    subdomains: 'abcd', maxZoom: 20, minZoom: 3,
+    attribution: DETAIL_ATTR
+  });
+}
+function detailCityIcon(s) {
+  const on = s.id === selectedStop;
+  return L.divIcon({
+    className: 'dcity-wrap',
+    html: '<div class="dcity' + (on ? ' on' : '') + (DETAIL_MAJOR[s.id] ? ' major' : '') + '">' +
+          '<b>' + s.n + '</b><span class="dcity-lbl">' + esc(s.name) + '</span></div>',
+    iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -16]
+  });
+}
+function detailPhotoIcon(p) {
+  return L.divIcon({
+    className: 'dphoto-wrap',
+    html: '<div class="dphoto" data-pid="' + esc(p.id) + '">' +
+          '<span class="dph-frame"><span class="dph-ic">📷</span>' +
+          '<img src="' + esc(photoSrc(p, true)) + '" alt="" onerror="this.remove()"></span></div>',
+    iconSize: [38, 46], iconAnchor: [19, 44], popupAnchor: [0, -40]
+  });
+}
+function detailPhotoPopupHtml(p) {
+  const when = String(p.taken_at || p.created_at || '').slice(0, 10);
+  const meta = [];
+  if (p.place) meta.push(p.place);
+  if (when) meta.push(fmtDate(when, true));
+  if (p.by) meta.push(p.by + ' 업로드');
+  const coord = (p.lat != null && p.lng != null)
+    ? Number(p.lat).toFixed(5) + ', ' + Number(p.lng).toFixed(5) : '';
+  return '<div class="dpp">' +
+    '<img class="dpp-img" src="' + esc(photoSrc(p, false)) + '" alt="">' +
+    '<div class="dpp-b">' +
+      (p.caption ? '<b class="dpp-cap">' + esc(p.caption) + '</b>' : '') +
+      '<span class="dpp-meta">' + esc(meta.join(' · ')) + '</span>' +
+      (coord ? '<span class="dpp-coord mono">📍 ' + esc(coord) + '</span>' : '') +
+      '<div class="dpp-acts">' +
+        '<button type="button" data-pp-move="' + esc(p.id) + '">📍 위치 수정</button>' +
+        '<button type="button" data-pp-open="' + esc(p.id) + '">🔍 크게 보기</button>' +
+      '</div>' +
+    '</div></div>';
+}
+
+function detailRouteLayers() {
+  const pts = STOPS.map(s => [s.lat, s.lng]);
+  const casing = L.polyline(pts, {
+    color: isDark() ? '#0F181E' : '#FFFFFF', weight: 7, opacity: isDark() ? 0.6 : 0.9,
+    lineCap: 'round', lineJoin: 'round', interactive: false
+  });
+  const line = L.polyline(pts, {
+    color: isDark() ? '#F0A93B' : '#D97706', weight: 3.2, opacity: 0.92,
+    dashArray: '7 8', lineCap: 'round', lineJoin: 'round', interactive: false
+  });
+  return L.layerGroup([casing, line]);
+}
+
+function rebuildDetailCityMarkers() {
+  if (!detailLMap || !window.L) return;
+  if (detailCityLayer) detailLMap.removeLayer(detailCityLayer);
+  detailCityLayer = L.layerGroup().addTo(detailLMap);
+  detailCityMarkers = {};
+  for (const s of STOPS) {
+    const on = s.id === selectedStop;
+    const mk = L.marker([s.lat, s.lng], {
+      icon: detailCityIcon(s), zIndexOffset: on ? 800 : 300, title: s.name
+    });
+    mk.on('click', () => { if (!pinPick) selectStop(s.id, true); });
+    mk.addTo(detailCityLayer);
+    detailCityMarkers[s.id] = mk;
+  }
+}
+
+function syncDetailCitySelection() {
+  for (const id in detailCityMarkers) {
+    const s = STOPS.find(x => x.id === id);
+    const mk = detailCityMarkers[id];
+    if (!s || !mk) continue;
+    mk.setIcon(detailCityIcon(s));
+    mk.setZIndexOffset(id === selectedStop ? 800 : 300);
+  }
+}
+
+function setOtherPhotoMarkersDraggable(exceptId, flag) {
+  for (const id in detailPhotoMarkers) {
+    if (id === exceptId) continue;
+    const m = detailPhotoMarkers[id];
+    if (m && m.dragging) { try { flag ? m.dragging.enable() : m.dragging.disable(); } catch (e) {} }
+  }
+}
+
+function rebuildDetailPhotoMarkers() {
+  if (!detailLMap || !window.L) return;
+  if (detailPhotoLayer) detailLMap.removeLayer(detailPhotoLayer);
+  detailPhotoLayer = L.layerGroup().addTo(detailLMap);
+  detailPhotoMarkers = {};
+  const photos = (S && S.photos) ? S.photos : [];
+  for (const p of photos) {
+    if (p.lat == null || p.lng == null) continue;
+    const lat = Number(p.lat), lng = Number(p.lng);
+    if (!isFinite(lat) || !isFinite(lng)) continue;
+    if (pinPick && pinPick.isDraft && pinPick.photoId === p.id) continue;
+    const mk = L.marker([lat, lng], {
+      icon: detailPhotoIcon(p), draggable: true, zIndexOffset: 500,
+      title: p.caption || p.place || '사진'
+    });
+    mk.on('click', () => {
+      if (pinPick) return;
+      openDetailPhotoPopup(p.id, mk);
+    });
+    mk.on('dragstart', () => { mk._dragFrom = mk.getLatLng(); });
+    mk.on('dragend', () => {
+      const ll = mk.getLatLng();
+      if (pinPick && pinPick.marker === mk) { setPinPickLatLng(ll); return; }
+      if (pinPick) { mk.setLatLng(mk._dragFrom || ll); return; }
+      const photo = detailPhotoById(p.id);
+      if (!photo) return;
+      startPinConfirm(photo, mk, ll, mk._dragFrom || ll);
+    });
+    mk.addTo(detailPhotoLayer);
+    detailPhotoMarkers[p.id] = mk;
+  }
+  if (pinPick && pinPick.isDraft && pinPick.marker) {
+    if (detailPhotoLayer && !detailPhotoLayer.hasLayer(pinPick.marker)) pinPick.marker.addTo(detailPhotoLayer);
+    pinPick.marker.setZIndexOffset(1500);
+  }
+}
+
+function openDetailPhotoPopup(id, mk) {
+  const p = detailPhotoById(id);
+  if (!p || !detailLMap || !mk || !window.L) return;
+  L.popup({ className: 'tg-pop', maxWidth: 268, minWidth: 230, autoPanPadding: [18, 18] })
+    .setLatLng(mk.getLatLng())
+    .setContent(detailPhotoPopupHtml(p))
+    .openOn(detailLMap);
+}
+
+function bindDetailMapDelegates(el) {
+  if (!el || el.dataset.delegated) return;
+  el.dataset.delegated = '1';
+  el.addEventListener('click', e => {
+    const mv = e.target.closest('[data-pp-move]');
+    if (mv) { const p = detailPhotoById(mv.dataset.ppMove); if (detailLMap) detailLMap.closePopup(); if (p) startPinPickForPhoto(p); return; }
+    const op = e.target.closest('[data-pp-open]');
+    if (op) { openLightbox(op.dataset.ppOpen); }
+  });
+}
+
+function fitDetailRoute(animate) {
+  if (!detailLMap || !window.L) return;
+  const b = L.latLngBounds(STOPS.map(s => [s.lat, s.lng]));
+  b.extend([b.getSouth() - 0.55, b.getWest() - 0.8]);
+  b.extend([b.getNorth() + 0.55, b.getEast() + 0.8]);
+  detailLMap.fitBounds(b, { padding: [24, 24], animate: !!animate, duration: 0.6 });
+}
+
+function focusDetailStop(id) {
+  if (!detailLMap) return;
+  const s = STOPS.find(x => x.id === id);
+  if (!s) return;
+  detailLMap.closePopup();
+  syncDetailCitySelection();
+  detailLMap.flyTo([s.lat - 0.35, s.lng], Math.max(detailLMap.getZoom(), 8), { duration: 0.85 });
+}
+
+function refreshDetailTheme() {
+  if (!detailLMap || !detailTileLayer) return;
+  const old = detailTileLayer;
+  detailTileLayer = makeDetailTileLayer().addTo(detailLMap);
+  detailLMap.removeLayer(old);
+  if (detailRouteLayer) {
+    detailLMap.removeLayer(detailRouteLayer);
+    detailRouteLayer = detailRouteLayers().addTo(detailLMap);
+  }
+}
+
+function destroyDetailMap() {
+  detailInitToken++;
+  cancelPinPickState(true);
+  if (detailLMap) { try { detailLMap.remove(); } catch (e) {} }
+  detailLMap = null; detailTileLayer = null; detailCityLayer = null; detailPhotoLayer = null; detailRouteLayer = null;
+  detailCityMarkers = {}; detailPhotoMarkers = {};
+  pinChooserOpen = false;
+}
+
+function initDetailMap() {
+  const el = $('#detailMap');
+  if (!el || !window.L) return false;
+  if (detailLMap) { try { detailLMap.remove(); } catch (e) {} detailLMap = null; }
+  detailLMap = L.map(el, {
+    zoomControl: false, attributionControl: true,
+    minZoom: 3, maxZoom: 20, worldCopyJump: true,
+    scrollWheelZoom: true, doubleClickZoom: true, tap: true
+  });
+  L.control.zoom({ position: 'bottomright' }).addTo(detailLMap);
+  detailTileLayer = makeDetailTileLayer().addTo(detailLMap);
+  detailRouteLayer = detailRouteLayers().addTo(detailLMap);
+  rebuildDetailCityMarkers();
+  rebuildDetailPhotoMarkers();
+
+  detailLMap.on('click', e => {
+    if (pinChooserOpen) { closePinChooser(); return; }
+    if (pinPick) setPinPickLatLng(e.latlng);
+  });
+  detailLMap.on('moveend zoomend', () => {
+    if (!detailLMap) return;
+    const c = detailLMap.getCenter();
+    detailView = { lat: c.lat, lng: c.lng, zoom: detailLMap.getZoom() };
+    const wrap = $('#mapWrap');
+    if (wrap) wrap.classList.toggle('dlabels', detailLMap.getZoom() >= 6.2);
+  });
+
+  if (detailView) detailLMap.setView([detailView.lat, detailView.lng], detailView.zoom, { animate: false });
+  else fitDetailRoute(false);
+  bindDetailMapDelegates(el);
+  window.setTimeout(() => {
+    if (!detailLMap || !el.isConnected) return;
+    detailLMap.invalidateSize();
+    const wrap = $('#mapWrap');
+    if (wrap) wrap.classList.toggle('dlabels', detailLMap.getZoom() >= 6.2);
+    if (!detailView) fitDetailRoute(false);
+  }, 80);
+  const wrap0 = $('#mapWrap');
+  if (wrap0) wrap0.classList.toggle('dlabels', detailLMap.getZoom() >= 6.2);
+  return true;
+}
+
+async function ensureDetailReady() {
+  const el = $('#detailMap');
+  if (!el || !el.isConnected || mapMode !== 'detail') return;
+  if (!$('#screenBoard').classList.contains('active')) return;
+  if (detailLMap) {
+    window.setTimeout(() => { if (detailLMap) detailLMap.invalidateSize(); }, 30);
+    return;
+  }
+  const token = ++detailInitToken;
+  el.innerHTML = '<div class="dmap-load"><span>🗺️</span><b>상세 지도 불러오는 중…</b></div>';
+  try {
+    await ensureLeaflet();
+  } catch (e) {
+    if (token === detailInitToken && el.isConnected) {
+      el.innerHTML = '<div class="dmap-load err"><span>⚠️</span><b>상세 지도를 불러오지 못했어요</b>' +
+        '<button type="button" class="btn soft" id="detailRetry">다시 시도</button></div>';
+      const rt = $('#detailRetry', el);
+      if (rt) rt.onclick = () => { el.innerHTML = ''; ensureDetailReady(); };
+    }
+    return;
+  }
+  if (token !== detailInitToken || !el.isConnected) return;
+  el.innerHTML = '';
+  initDetailMap();
+}
+
+function setMapMode(mode) {
+  const m = mode === 'detail' ? 'detail' : 'art';
+  if (m === mapMode) return;
+  if (m === 'art') { closePinChooser(); cancelPinPickState(false); }
+  mapMode = m;
+  try { localStorage.setItem('tg_mapmode', m); } catch (e) { /* noop */ }
+  const wrap = $('#mapWrap'), art = $('#routeMap'), det = $('#detailMap');
+  if (!wrap || !art || !det) return;
+  wrap.classList.toggle('detail', m === 'detail');
+  wrap.classList.toggle('art', m === 'art');
+  art.style.display = m === 'detail' ? 'none' : '';
+  det.hidden = m !== 'detail';
+  $$('.map-mode-btn').forEach(b => {
+    const on = b.dataset.mapmode === m;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const hint = $('#mapHint');
+  if (hint) hint.textContent = m === 'detail'
+    ? '🖐 끌어서 이동 · 휠/두 손가락으로 확대 · 사진 핀을 끌어 위치를 옮길 수 있어요'
+    : '🖐 지도를 끌어서 이동 · 두 손가락(⌘+휠)로 확대';
+  if (m === 'detail') {
+    if (detailLMap) window.setTimeout(() => { if (detailLMap) detailLMap.invalidateSize(); }, 30);
+    else ensureDetailReady();
+  } else {
+    mapKick();
+  }
+}
+
+/* ---------------- 핀 꽂기 / 위치 수정 ---------------- */
+function setPinBar(visible) {
+  const bar = $('#pinBar');
+  if (bar) bar.hidden = !visible;
+  const wrap = $('#mapWrap');
+  if (wrap) wrap.classList.toggle('picking', !!visible);
+}
+function pinPlaceFromLatLng(lat, lng, prevPlace) {
+  const near = nearestStop(lat, lng);
+  if (near.km <= 30) return near.stop.name;
+  if (near.km <= 130) return near.stop.name + ' 인근';
+  return prevPlace || '';
+}
+function updatePinBarText() {
+  if (!pinPick) return;
+  const p = detailPhotoById(pinPick.photoId);
+  const t = $('#pinBarTitle'), c = $('#pinBarCoord'), btn = $('#pinSave');
+  if (t) t.textContent = '📍 ' + ((p && (p.caption || p.place)) || '사진') + ' 핀 위치';
+  if (c) {
+    if (pinPick.latlng) {
+      const near = nearestStop(pinPick.latlng.lat, pinPick.latlng.lng);
+      c.textContent = pinPick.latlng.lat.toFixed(5) + ', ' + pinPick.latlng.lng.toFixed(5) +
+        (near.km <= 130 ? ' · ' + near.stop.name + (near.km > 30 ? ' 인근' : '') : ' · 도시 밖') +
+        (pinPick.isDraft ? '' : ' · 지도를 눌러 미세 조정');
+    } else c.textContent = '지도를 눌러 사진이 찍힌 정확한 위치를 골라 주세요';
+  }
+  if (btn) btn.disabled = !pinPick.latlng;
+}
+function setPinPickLatLng(ll) {
+  if (!pinPick) return;
+  pinPick.latlng = { lat: Number(ll.lat), lng: Number(ll.lng) };
+  if (pinPick.marker) pinPick.marker.setLatLng([pinPick.latlng.lat, pinPick.latlng.lng]);
+  updatePinBarText();
+}
+function closePinChooser() {
+  pinChooserOpen = false;
+  const box = $('#pinPhotos');
+  if (box) box.hidden = true;
+  const wrap = $('#mapWrap');
+  if (wrap) wrap.classList.remove('choosing');
+}
+function openPinChooser() {
+  if (!detailLMap) { toast('상세 지도를 먼저 불러와 주세요'); return; }
+  if (pinPick) return;
+  const photos = (S && S.photos) ? S.photos : [];
+  if (!photos.length) { toast('핀을 꽂을 사진이 없어요 · 먼저 사진을 올려 주세요'); return; }
+  const box = $('#pinPhotos'), list = $('#pinPhotoList');
+  if (!box || !list) return;
+  list.innerHTML = photos.map(p => {
+    const has = p.lat != null && p.lng != null;
+    const sub = has ? (p.place || (Number(p.lat).toFixed(2) + ', ' + Number(p.lng).toFixed(2))) : '위치 없음';
+    return '<button type="button" class="pp-item' + (has ? '' : ' no-loc') + '" data-pid="' + esc(p.id) + '">' +
+      '<span class="pp-th"><i>📷</i><img src="' + esc(photoSrc(p, true)) + '" alt="" onerror="this.remove()"></span>' +
+      '<span class="pp-tx"><b>' + esc(p.caption || p.place || '사진') + '</b><em>' + esc(sub) + '</em></span></button>';
+  }).join('');
+  $$('.pp-item', list).forEach(b => {
+    b.onclick = () => { const p = detailPhotoById(b.dataset.pid); closePinChooser(); if (p) startPinPickForPhoto(p); };
+  });
+  box.hidden = false;
+  pinChooserOpen = true;
+  const wrap = $('#mapWrap');
+  if (wrap) wrap.classList.add('choosing');
+}
+function startPinPickForPhoto(p) {
+  if (!detailLMap || !p || !window.L) return;
+  cancelPinPickState(true);
+  detailLMap.closePopup();
+  setOtherPhotoMarkersDraggable(p.id, false);
+  const hasLoc = p.lat != null && p.lng != null && isFinite(Number(p.lat)) && isFinite(Number(p.lng)) &&
+    inDetailRegion(Number(p.lat), Number(p.lng));
+  const start = hasLoc ? L.latLng(Number(p.lat), Number(p.lng)) : detailLMap.getCenter();
+  const oldMk = detailPhotoMarkers[p.id] || null;
+  pinPick = { photoId: p.id, latlng: hasLoc ? { lat: start.lat, lng: start.lng } : null, marker: null, original: hasLoc ? start : null, isDraft: true };
+  if (oldMk && detailPhotoLayer) detailPhotoLayer.removeLayer(oldMk);
+  delete detailPhotoMarkers[p.id];
+  const mk = L.marker(start, { draggable: true, zIndexOffset: 1500, icon: detailPinIcon() });
+  mk.on('dragend', () => setPinPickLatLng(mk.getLatLng()));
+  mk.addTo(detailPhotoLayer);
+  pinPick.marker = mk;
+  setPinBar(true);
+  updatePinBarText();
+  if (hasLoc) detailLMap.flyTo([start.lat, start.lng], Math.max(detailLMap.getZoom(), 9), { duration: 0.7 });
+  else detailLMap.flyTo(start, Math.max(detailLMap.getZoom(), 5), { duration: 0.5 });
+}
+function startPinConfirm(p, mk, ll, orig) {
+  setOtherPhotoMarkersDraggable(p.id, false);
+  pinPick = { photoId: p.id, latlng: { lat: Number(ll.lat), lng: Number(ll.lng) }, marker: mk, original: orig, isDraft: false };
+  setPinBar(true);
+  updatePinBarText();
+}
+function cancelPinPickState(silent) {
+  if (!pinPick) { if (!silent) setPinBar(false); return; }
+  const cur = pinPick;
+  pinPick = null;
+  if (cur.isDraft) {
+    if (cur.marker && detailPhotoLayer) { try { detailPhotoLayer.removeLayer(cur.marker); } catch (e) {} }
+  } else if (cur.marker && cur.original) {
+    cur.marker.setLatLng(cur.original);
+  }
+  setPinBar(false);
+  if (!silent && detailLMap) rebuildDetailPhotoMarkers();
+}
+async function savePinPick() {
+  if (!pinPick || !pinPick.latlng) return;
+  const cur = pinPick;
+  const p = detailPhotoById(cur.photoId);
+  if (!p) { cancelPinPickState(false); return; }
+  const lat = Number(Number(cur.latlng.lat).toFixed(6));
+  const lng = Number(Number(cur.latlng.lng).toFixed(6));
+  const place = pinPlaceFromLatLng(lat, lng, p.place || '');
+  const cc = countryAt(lat, lng) || '';
+  const btn = $('#pinSave');
+  if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
+  try {
+    const r = await api('photos/' + encodeURIComponent(p.id), {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lat: lat, lng: lng, place: place, country_code: cc })
+    });
+    if (r && r.state) S = r.state;
+    else {
+      p.lat = lat; p.lng = lng; p.place = place;
+      if (!p.country && cc) { p.country = cc; syncCountry(cc, nowIso()); }
+    }
+    pinPick = null;
+    setPinBar(false);
+    if (btn) btn.textContent = '여기로 저장';
+    renderAll(true);
+    toast('핀 위치를 저장했어요' + (place ? ' · ' + place : ''));
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = '여기로 저장'; }
+    toast('핀 위치 저장 실패: ' + ((e && e.message) || '다시 시도해 주세요'));
+  }
+}
+
 function updateMapLeg(id) {
   const el = $('#mapLeg');
   if (!el) return;
@@ -2713,7 +3325,11 @@ function selectStop(id, fromMap) {
   $$('#stopsScroll .chip').forEach(c => c.classList.toggle('on', c.dataset.stop === id));
   centerChip($('#stopsScroll .chip.on'));
   updateMapLeg(id);
-  focusStop(id);
+  if (mapMode === 'detail') {
+    if (detailLMap && !pinPick) focusDetailStop(id);
+  } else {
+    focusStop(id);
+  }
   /* no vertical scrolling here on purpose: the page must stay exactly where it is */
 }
 
@@ -2734,8 +3350,11 @@ function renderRoutePanel() {
   const panel = $('#panel-route');
   if (!S) { panel.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
   flushCityNote();
+  if (detailLMap) destroyDetailMap();
+  pinChooserOpen = false;
   const photos = S.photos || [];
   const st = STOPS.find(s => s.id === selectedStop) || STOPS[0];
+  const detail = mapMode === 'detail';
   const gallery = photos.length
     ? '<div class="gallery">' + photos.map(polaroidHtml).join('') + '</div>'
     : '<div class="empty">아직 사진이 없어요.<br>여행 중 찍은 사진을 올리면 지도에 핀이 꽂히고, 그 나라가 지구본에서 열립니다.</div>';
@@ -2743,16 +3362,34 @@ function renderRoutePanel() {
   panel.innerHTML =
     '<div class="card tape">' +
       '<div class="card-head"><h2>🗺️ 멜버른 → 브리즈번</h2><span class="hint">10개 도시 · 약 1,890km</span></div>' +
-      '<div class="map-wrap"><canvas id="routeMap"></canvas>' +
+      '<div class="map-mode" role="group" aria-label="지도 모드">' +
+        '<button type="button" class="map-mode-btn' + (detail ? '' : ' on') + '" data-mapmode="art" aria-pressed="' + (detail ? 'false' : 'true') + '">🎨 일러스트</button>' +
+        '<button type="button" class="map-mode-btn' + (detail ? ' on' : '') + '" data-mapmode="detail" aria-pressed="' + (detail ? 'true' : 'false') + '">🗺️ 상세 지도</button>' +
+      '</div>' +
+      '<div class="map-wrap ' + (detail ? 'detail' : 'art') + '" id="mapWrap">' +
+        '<canvas id="routeMap"' + (detail ? ' style="display:none"' : '') + '></canvas>' +
+        '<div id="detailMap" class="detail-map"' + (detail ? '' : ' hidden') + '></div>' +
         '<div class="map-leg" id="mapLeg"></div>' +
-        '<button class="map-reset" id="mapReset">⤢ 전체 루트 보기</button>' +
+        '<div class="map-tools">' +
+          '<button class="map-reset" id="mapReset">⤢ 전체 루트 보기</button>' +
+          '<button type="button" class="map-pinbtn" id="pinPickBtn">📍 지도에서 핀 위치 지정</button>' +
+        '</div>' +
         '<div class="map-legend">' +
           '<span><i class="dot" style="background:var(--gold)"></i>루트</span>' +
           '<span><i class="dot" style="background:var(--euca-2)"></i>도시</span>' +
           '<span><i class="dot" style="background:var(--gold-2)"></i>선택</span>' +
           '<span><i class="dot" style="background:var(--terra)"></i>사진</span>' +
-        '</div></div>' +
-      '<div class="map-hint">🖐 지도를 끌어서 이동 · 두 손가락(⌘+휠)로 확대</div>' +
+        '</div>' +
+        '<div class="pin-photos" id="pinPhotos" hidden>' +
+          '<div class="pp-head"><b>📍 어느 사진의 핀을 꽂을까요?</b><button type="button" id="pinPhotosClose" aria-label="닫기">×</button></div>' +
+          '<div class="pp-list" id="pinPhotoList"></div>' +
+        '</div>' +
+        '<div class="pin-bar" id="pinBar" hidden>' +
+          '<div class="pb-info"><b id="pinBarTitle">핀 위치 지정</b><span id="pinBarCoord">지도를 눌러 위치를 고르세요</span></div>' +
+          '<div class="pb-acts"><button type="button" class="pb-save" id="pinSave" disabled>여기로 저장</button><button type="button" class="pb-cancel" id="pinCancel">취소</button></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="map-hint" id="mapHint">' + (detail ? '🖐 끌어서 이동 · 휠/두 손가락으로 확대 · 사진 핀을 끌어 위치를 옮길 수 있어요' : '🖐 지도를 끌어서 이동 · 두 손가락(⌘+휠)로 확대') + '</div>' +
       '<div class="stops-scroll" id="stopsScroll">' + STOPS.map(s =>
         '<button class="chip ' + (s.id === st.id ? 'on' : '') + '" data-stop="' + s.id + '">' +
         '<b>' + esc(s.name) + '</b><span>' + esc(s.sub) + '</span></button>').join('') + '</div>' +
@@ -2767,13 +3404,27 @@ function renderRoutePanel() {
   $('#fabPhoto').onclick = () => openPhotoSheet();
   $('#photoAddTop').onclick = () => openPhotoSheet();
   const rst = $('#mapReset');
-  if (rst) rst.onclick = resetMapView;
+  if (rst) rst.onclick = () => {
+    if (mapMode === 'detail' && detailLMap) {
+      closePinChooser(); detailLMap.closePopup(); fitDetailRoute(true);
+    } else resetMapView();
+  };
+  const pinBtn = $('#pinPickBtn');
+  if (pinBtn) pinBtn.onclick = openPinChooser;
+  const pclose = $('#pinPhotosClose');
+  if (pclose) pclose.onclick = closePinChooser;
+  const pcancel = $('#pinCancel');
+  if (pcancel) pcancel.onclick = () => cancelPinPickState(false);
+  const psave = $('#pinSave');
+  if (psave) psave.onclick = savePinPick;
+  $$('.map-mode-btn', panel).forEach(b => { b.onclick = () => setMapMode(b.dataset.mapmode); });
   wireMap();
   wireStopCard($('#stopCard'));
   $$('#stopsScroll .chip').forEach(c => { c.onclick = () => selectStop(c.dataset.stop); });
   $$('.polaroid').forEach(el => { el.onclick = () => openLightbox(el.dataset.photo); });
   updateMapLeg(st.id);
-  mapKick();
+  if (detail) ensureDetailReady();
+  else mapKick();
 }
 
 const photoImgCache = new Map();
@@ -3033,10 +3684,78 @@ let pending = [];
 let pendingSeq = 0;
 
 let sheetPreset = '';
+let pickMap = null, pickMarker = null, pickLatLng = null;
+
+function setLocBtn(sel) {
+  ['#locExif', '#locNow', '#locStop', '#locMap'].forEach(id => {
+    const b = $(id);
+    if (b) b.classList.toggle('on', id === sel);
+  });
+}
+function destroyPickMap() {
+  if (pickMap) { try { pickMap.remove(); } catch (e) {} }
+  pickMap = null; pickMarker = null;
+}
+function updatePickMapInfo() {
+  const el = $('#pickMapInfo');
+  if (!el) return;
+  if (!pickLatLng) { el.textContent = '지도를 눌러 사진이 찍힌 위치를 골라 주세요.'; return; }
+  const near = nearestStop(pickLatLng.lat, pickLatLng.lng);
+  el.textContent = '선택한 위치: ' + pickLatLng.lat.toFixed(5) + ', ' + pickLatLng.lng.toFixed(5) +
+    (near.km <= 130 ? ' · ' + near.stop.name + (near.km > 30 ? ' 인근' : '') : '');
+}
+function applyPickToPending() {
+  if (!pickLatLng) return;
+  const near = nearestStop(pickLatLng.lat, pickLatLng.lng);
+  const place = near.km <= 100 ? near.stop.name : '';
+  for (const p of pending) {
+    p.lat = pickLatLng.lat; p.lng = pickLatLng.lng; p.place = place; p.forceStop = true;
+  }
+  renderPending();
+}
+function setPickLatLng(ll) {
+  pickLatLng = { lat: Number(ll.lat), lng: Number(ll.lng) };
+  if (pickMarker) pickMarker.setLatLng([pickLatLng.lat, pickLatLng.lng]);
+  updatePickMapInfo();
+  applyPickToPending();
+}
+async function openPickMap() {
+  const wrap = $('#pickMapWrap');
+  if (!wrap) return;
+  wrap.hidden = false;
+  if (!window.L || !window.L.map) {
+    $('#pickMapInfo').textContent = '지도 불러오는 중…';
+    try { await ensureLeaflet(); } catch (e) {
+      $('#pickMapInfo').textContent = '지도를 불러오지 못했어요 · 잠시 뒤 다시 눌러 주세요';
+      return;
+    }
+  }
+  if (!pickMap) {
+    const el = $('#pickMap');
+    pickMap = L.map(el, { zoomControl: true, attributionControl: true, minZoom: 3, maxZoom: 20 });
+    pickMap.addLayer(makeDetailTileLayer());
+    pickMap.on('click', e => setPickLatLng(e.latlng));
+    if (pickLatLng) {
+      pickMarker = L.marker([pickLatLng.lat, pickLatLng.lng], { draggable: true, icon: detailPinIcon() }).addTo(pickMap);
+      pickMarker.on('dragend', () => setPickLatLng(pickMarker.getLatLng()));
+      pickMap.setView([pickLatLng.lat, pickLatLng.lng], 9);
+      updatePickMapInfo();
+    } else {
+      pickMap.fitBounds(L.latLngBounds(STOPS.map(s => [s.lat, s.lng])), { padding: [18, 18] });
+    }
+  }
+  window.setTimeout(() => { if (pickMap) pickMap.invalidateSize(); }, 60);
+}
+
 function openPhotoSheet(preset) {
   $('#photoModal').classList.add('show');
   $('#uploadStatus').textContent = '';
   sheetPreset = typeof preset === 'string' ? preset : '';
+  destroyPickMap();
+  pickLatLng = null;
+  const pw = $('#pickMapWrap');
+  if (pw) pw.hidden = true;
+  setLocBtn('#locExif');
   const sel = $('#countryPick');
   if (sel.options.length <= 1) {
     const list = WORLD.slice().sort((a, b) => a.n.localeCompare(b.n, 'ko'));
@@ -3053,6 +3772,7 @@ function openPhotoSheet(preset) {
     $$('#locStopRow button').forEach(b => {
       b.onclick = () => {
         const s = STOPS.find(x => x.id === b.dataset.locstop);
+        setLocBtn('#locStop');
         $$('#locStopRow button').forEach(x => x.classList.toggle('on', x === b));
         for (const p of pending) {
           if (p.lat == null || p.forceStop) { p.lat = s.lat; p.lng = s.lng; p.place = s.name; p.forceStop = true; }
@@ -3065,6 +3785,7 @@ function openPhotoSheet(preset) {
   $$('#locStopRow button').forEach(b => b.classList.toggle('on', !!presetStop && b.dataset.locstop === presetStop.id));
   if (presetStop) {
     row.style.display = 'flex';
+    setLocBtn('#locStop');
     if (sel) sel.value = 'AUS';
     for (const p of pending) {
       if (p.lat == null || p.forceStop) { p.lat = presetStop.lat; p.lng = presetStop.lng; p.place = presetStop.name; p.forceStop = true; }
@@ -3078,12 +3799,17 @@ function openPhotoSheet(preset) {
 function closePhotoSheet() {
   $('#photoModal').classList.remove('show');
   sheetPreset = '';
+  destroyPickMap();
+  pickLatLng = null;
+  const pw = $('#pickMapWrap');
+  if (pw) pw.hidden = true;
   const row = $('#locStopRow');
   if (row) row.style.display = 'none';
   for (const p of pending) { if (p.url) URL.revokeObjectURL(p.url); }
   pending = [];
   $('#fileInput').value = '';
   $('#captionInput').value = '';
+  setLocBtn('#locExif');
   renderPending();
 }
 $('#photoClose').onclick = closePhotoSheet;
@@ -3139,8 +3865,8 @@ $('#fileInput').addEventListener('change', async e => {
       pending.push({
         uid: ++pendingSeq, name: f.name || ('사진 ' + pendingSeq),
         url: c.url, b64: b64, tb64: tb64,
-        lat: hasGps ? ex.lat : (pre ? pre.lat : null),
-        lng: hasGps ? ex.lng : (pre ? pre.lng : null),
+        lat: hasGps ? ex.lat : (pickLatLng ? pickLatLng.lat : (pre ? pre.lat : null)),
+        lng: hasGps ? ex.lng : (pickLatLng ? pickLatLng.lng : (pre ? pre.lng : null)),
         taken: ex && ex.taken_at ? ex.taken_at : '',
         place: !hasGps && pre ? pre.name : '',
         forceStop: !hasGps && !!pre
@@ -3152,11 +3878,19 @@ $('#fileInput').addEventListener('change', async e => {
 });
 
 $('#locExif').onclick = () => {
+  setLocBtn('#locExif');
   $('#locStopRow').style.display = 'none';
+  const pw = $('#pickMapWrap');
+  if (pw) pw.hidden = true;
+  pickLatLng = null;
   toast('사진의 GPS 정보를 그대로 씁니다');
 };
 $('#locNow').onclick = () => {
   if (!navigator.geolocation) { toast('이 기기에서는 위치를 쓸 수 없어요'); return; }
+  setLocBtn('#locNow');
+  $('#locStopRow').style.display = 'none';
+  const pw = $('#pickMapWrap');
+  if (pw) pw.hidden = true;
   $('#uploadStatus').textContent = '현재 위치 확인 중…';
   navigator.geolocation.getCurrentPosition(pos => {
     const lat = pos.coords.latitude, lng = pos.coords.longitude;
@@ -3168,6 +3902,14 @@ $('#locNow').onclick = () => {
 $('#locStop').onclick = () => {
   const row = $('#locStopRow');
   row.style.display = row.style.display === 'none' ? 'flex' : 'none';
+  const pw = $('#pickMapWrap');
+  if (pw) pw.hidden = true;
+  setLocBtn('#locStop');
+};
+$('#locMap').onclick = () => {
+  $('#locStopRow').style.display = 'none';
+  setLocBtn('#locMap');
+  openPickMap();
 };
 
 $('#uploadBtn').onclick = async () => {
@@ -3441,7 +4183,13 @@ document.addEventListener('visibilitychange', () => {
   else if (G.alive) drawGlobe();
 });
 
-window.addEventListener('resize', () => { sizeCanvas(); if (G.alive) drawGlobe(); drawRouteMap(); });
+window.addEventListener('resize', () => {
+  sizeCanvas();
+  if (G.alive) drawGlobe();
+  drawRouteMap();
+  if (detailLMap) detailLMap.invalidateSize();
+  if (pickMap) pickMap.invalidateSize();
+});
 
 boot().catch(() => {});
 </script>

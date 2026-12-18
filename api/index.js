@@ -6,6 +6,7 @@
    · GET    /api/feed, /api/load        → { ok, mode:'neon', state, ...상태 }
    · GET    /api/photos/:id             → JPEG 바이너리 (?t=1 이면 썸네일)
    · POST   /api/photos                 → 사진 추가 + 나라 해금 계산
+   · PATCH  /api/photos/:id             → 사진 핀 위치(위도·경도·장소) 수정
    · DELETE /api/photos/:id             → 사진 삭제 + 나라 잠금 계산
    · PATCH  /api/trip, /api/settings, /api/budget[/:id],
             /api/days/:date, /api/checklist[/:id]
@@ -543,6 +544,34 @@ async function handle(req, res) {
     const id = route.slice(7);
     if (!id) throw httpError(400, 'photo_id_required', '사진 번호가 필요해요');
     await removePhoto(res, id);
+    return;
+  }
+
+  /* 상세 지도에서 핀 위치(정확한 좌표)를 다시 꽂을 때 */
+  if (method === 'PATCH' && route.indexOf('photos/') === 0) {
+    const id = route.slice(7);
+    if (!id) throw httpError(400, 'photo_id_required', '사진 번호가 필요해요');
+    const body = await readJson(req);
+    const lat = numOrNull(body.lat);
+    const lng = numOrNull(body.lng);
+    if (lat == null || lng == null) throw httpError(400, 'latlng_required', '핀을 꽂을 위치 좌표가 필요해요');
+    if (Math.abs(lat) > 90 || Math.abs(lng) > 180) throw httpError(400, 'bad_latlng', '좌표가 올바르지 않아요');
+    const dbh = db();
+    await ensureSchema(dbh);
+    const hasPlace = Object.prototype.hasOwnProperty.call(body, 'place');
+    const place = hasPlace ? String(body.place == null ? '' : body.place).slice(0, 160) : null;
+    const cc = String(body.country_code || '').toUpperCase().slice(0, 3);
+    const upd = await dbh.query(
+      'UPDATE tg_photos SET lat = $2, lng = $3, place = COALESCE($4, place), ' +
+      "country_code = CASE WHEN (country_code IS NULL OR country_code = '') AND $5 <> '' THEN $5 ELSE country_code END " +
+      'WHERE id = $1 RETURNING id',
+      [id, lat, lng, place, cc]
+    );
+    if (!upd || !upd.length) throw httpError(404, 'not_found', '사진을 찾을 수 없어요');
+    const state = await loadPayload();
+    sendJson(res, 200, feedBody(state, {
+      photo: (state.photos || []).filter(function (p) { return p.id === id; })[0] || { id: id }
+    }));
     return;
   }
 

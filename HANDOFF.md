@@ -38,7 +38,7 @@
 
 | 파일 | 역할 | 비고 |
 | --- | --- | --- |
-| `index.html` | 전체 프론트엔드 (HTML/CSS/JS 인라인) | 외부 CDN 없음. 2.5D 지구본 + 호주 10도시 2.5D 지도 + 4개 탭 |
+| `index.html` | 전체 프론트엔드 (HTML/CSS/JS 인라인) | 2.5D 지구본 + 호주 10도시 2.5D 지도 + 상세 지도(Leaflet CDN 토글) + 4개 탭 |
 | `world-data.js` | Natural Earth 110m 177개국 경량 폴리곤 | 국가 클릭 판별 및 GPS→국가 매핑에 사용 |
 | `seed-data.js` | 초기 여행·일정·예산·체크리스트 데이터 | `window.SEED_DATA`(브라우저)와 `module.exports`(서버) 공용 |
 | `api/index.js` | Vercel Node.js Serverless API (`/api/*`) | Neon DB 연결, CRUD, 낙관적 잠금, 사진 바이너리 서빙 |
@@ -68,6 +68,7 @@
 - `GET /api/feed`, `GET /api/load` — 전체 상태 + 사진 목록(`thumb_data` 포함, `image_data` 제외)
 - `GET /api/photos/:id` — JPEG 바이너리 반환 (`?t=1`이면 썸네일, `Cache-Control: public, max-age=31536000, immutable`)
 - `POST /api/photos` — 사진 업로드, GPS 기반 국가 판별 및 `countries` 해금·커버 갱신
+- `PATCH /api/photos/:id` — 사진 핀 위치 수정 (`lat`, `lng`, 선택 `place`·`country_code`) · 상세 지도에서 핀 꽂기/드래그 저장 시 사용
 - `DELETE /api/photos/:id` — 사진 삭제 및 국가 잠금/해금 상태 재계산
 - `PATCH /api/trip`, `PATCH /api/settings`, `PATCH /api/budget`, `PATCH /api/days/:date`, `PATCH /api/checklist/:id`
 - `POST /api/checklist`, `POST /api/countries/unlock`
@@ -87,8 +88,10 @@
    - 도시 선택 시 세로 스크롤이 튀지 않도록 `scrollIntoView` 대신 칩 컨테이너 가로 스크롤(`centerChip`)만 사용합니다.
 3. **피클 런타임 전용 코드 가드**
    - `embed/googlemap/...` iframe은 `window.initialData && window.initialData.trip`이 있을 때만 렌더링합니다(Vercel에서 404 방지).
-4. **외부 CDN 미사용**
-   - `index.html`은 외부 JS/CSS CDN 없이 동작하도록 유지해 왔습니다. 새 라이브러리 추가 시 번들/인라인 또는 `package.json` 기반 빌드 전환 여부를 먼저 결정하세요.
+4. **외부 리소스**
+   - 기본 화면은 예전처럼 외부 JS/CSS CDN 없이 동작합니다.
+   - **상세 지도(`mapMode='detail'`)만** Leaflet 1.9.4(CDN: unpkg → 실패 시 cdnjs 폴백, `ensureLeaflet()`)와 무료 오픈 타일(CARTO Positron / Dark Matter, 테마 전환 시 자동 교체)을 사용합니다. 타일·CDN이 막히면 "다시 시도" 안내가 뜨고 일러스트 지도는 그대로 동작합니다.
+   - 사진 핀은 `S.photos`의 `lat`/`lng`를 그대로 쓰며, 상세 지도에서 "📍 지도에서 핀 위치 지정"(사진 선택→지도 클릭/드래그→저장) 또는 기존 핀 드래그 후 저장하면 `PATCH /api/photos/:id`(정적 모드는 `localApi`)로 좌표가 저장됩니다. 사진 업로드 모달의 "📍 지도에서 핀"으로 미니 Leaflet 지도를 띄워 위치를 고를 수도 있습니다.
 
 ---
 
