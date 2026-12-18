@@ -2769,8 +2769,8 @@ function wireMap() {
 }
 
 /* ============================================================ 상세 지도 (Leaflet)
-   일러스트 2.5D 지도와 같은 카드 안에서 토글한다. 무료 오픈 타일(CARTO Positron /
-   Dark Matter)을 쓰고 도시 마커·루트·사진 핀·핀 꽂기를 담당한다. */
+   일러스트 2.5D 지도와 같은 카드 안에서 토글한다. 무료 오픈 타일(라이트: OSM,
+   다크: Esri Dark Gray)을 쓰고 도시 마커·루트·사진 핀·핀 꽂기를 담당한다. */
 let leafletPromise = null;
 function ensureLeaflet() {
   if (window.L && window.L.map) return Promise.resolve(window.L);
@@ -2801,16 +2801,22 @@ function ensureLeaflet() {
   return leafletPromise;
 }
 
-function detailTileUrl() {
-  return isDark()
-    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-    : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+/* 라이트: OpenStreetMap 표준 타일 · 다크: Esri World Dark Gray(기본+라벨) — 둘 다 API 키 없이 쓰는 무료 타일 */
+function detailTileSpec() {
+  if (isDark()) {
+    return [
+      { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', attr: DETAIL_ATTR_DARK, maxNative: 16 },
+      { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', attr: '', maxNative: 16 }
+    ];
+  }
+  return [{ url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: DETAIL_ATTR_OSM, maxNative: 19 }];
 }
-const DETAIL_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>';
+const DETAIL_ATTR_OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
+const DETAIL_ATTR_DARK = 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noreferrer">Esri</a> &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
 const DETAIL_MAJOR = { mel: 1, can: 1, syd: 1, bri: 1 };
 const DETAIL_ICON_PIN = '<div class="dpin-draft">📍</div>';
 
-let detailLMap = null, detailTileLayer = null, detailCityLayer = null, detailPhotoLayer = null, detailRouteLayer = null;
+let detailLMap = null, detailTileLayers = [], detailCityLayer = null, detailPhotoLayer = null, detailRouteLayer = null;
 let detailCityMarkers = {}, detailPhotoMarkers = {};
 let detailView = null;
 let detailInitToken = 0;
@@ -2827,10 +2833,10 @@ function inDetailRegion(lat, lng) {
 function detailPinIcon() {
   return L.divIcon({ className: 'dpin-wrap', html: DETAIL_ICON_PIN, iconSize: [34, 42], iconAnchor: [17, 38] });
 }
-function makeDetailTileLayer() {
-  return L.tileLayer(detailTileUrl(), {
-    subdomains: 'abcd', maxZoom: 20, minZoom: 3,
-    attribution: DETAIL_ATTR
+function makeDetailTileLayers() {
+  const cls = isDark() ? 'tile-dark' : 'tile-light';
+  return detailTileSpec().map(function (t) {
+    return L.tileLayer(t.url, { maxZoom: 19, minZoom: 3, maxNativeZoom: t.maxNative || 19, attribution: t.attr, className: cls });
   });
 }
 function detailCityIcon(s) {
@@ -2994,10 +3000,11 @@ function focusDetailStop(id) {
 }
 
 function refreshDetailTheme() {
-  if (!detailLMap || !detailTileLayer) return;
-  const old = detailTileLayer;
-  detailTileLayer = makeDetailTileLayer().addTo(detailLMap);
-  detailLMap.removeLayer(old);
+  if (!detailLMap || !detailTileLayers.length) return;
+  const old = detailTileLayers;
+  detailTileLayers = makeDetailTileLayers();
+  detailTileLayers.forEach(function (l) { l.addTo(detailLMap); });
+  old.forEach(function (l) { detailLMap.removeLayer(l); });
   if (detailRouteLayer) {
     detailLMap.removeLayer(detailRouteLayer);
     detailRouteLayer = detailRouteLayers().addTo(detailLMap);
@@ -3008,7 +3015,7 @@ function destroyDetailMap() {
   detailInitToken++;
   cancelPinPickState(true);
   if (detailLMap) { try { detailLMap.remove(); } catch (e) {} }
-  detailLMap = null; detailTileLayer = null; detailCityLayer = null; detailPhotoLayer = null; detailRouteLayer = null;
+  detailLMap = null; detailTileLayers = []; detailCityLayer = null; detailPhotoLayer = null; detailRouteLayer = null;
   detailCityMarkers = {}; detailPhotoMarkers = {};
   pinChooserOpen = false;
 }
@@ -3023,7 +3030,8 @@ function initDetailMap() {
     scrollWheelZoom: true, doubleClickZoom: true, tap: true
   });
   L.control.zoom({ position: 'bottomright' }).addTo(detailLMap);
-  detailTileLayer = makeDetailTileLayer().addTo(detailLMap);
+  detailTileLayers = makeDetailTileLayers();
+  detailTileLayers.forEach(function (l) { l.addTo(detailLMap); });
   detailRouteLayer = detailRouteLayers().addTo(detailLMap);
   rebuildDetailCityMarkers();
   rebuildDetailPhotoMarkers();
@@ -3733,7 +3741,7 @@ async function openPickMap() {
   if (!pickMap) {
     const el = $('#pickMap');
     pickMap = L.map(el, { zoomControl: true, attributionControl: true, minZoom: 3, maxZoom: 20 });
-    pickMap.addLayer(makeDetailTileLayer());
+    makeDetailTileLayers().forEach(function (l) { pickMap.addLayer(l); });
     pickMap.on('click', e => setPickLatLng(e.latlng));
     if (pickLatLng) {
       pickMarker = L.marker([pickLatLng.lat, pickLatLng.lng], { draggable: true, icon: detailPinIcon() }).addTo(pickMap);
