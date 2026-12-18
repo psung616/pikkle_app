@@ -23,7 +23,7 @@
 :root{
   --paper:#F5F0E6; --paper-2:#EFE7D6; --sea:#DCE5E8; --sea-2:#C7D6DD;
   --ink:#2C2A29; --ink-2:#6B655C; --ink-3:#9A9387;
-  --gold:#D97706; --gold-2:#F59E0B; --gold-3:#FCE3B0;
+  --gold:#D97706; --gold-2:#F59E0B; --gold-3:#FCE3B0; --gold-ink:#B45309;
   --line:#E1D7C3; --card:#FFFCF5; --card-2:#FBF6EA;
   --euca:#8CA98B; --euca-2:#6D8A6C; --terra:#C97B5A;
   --shadow:rgba(70,58,40,.13); --shadow-2:rgba(70,58,40,.07);
@@ -33,7 +33,7 @@
 :root[data-theme="dark"]{
   --paper:#131619; --paper-2:#191D21; --sea:#1A252C; --sea-2:#0F181E;
   --ink:#EDE6D6; --ink-2:#ADA597; --ink-3:#7A7367;
-  --gold:#F0A93B; --gold-2:#FFC65C; --gold-3:#4A3A1E;
+  --gold:#F0A93B; --gold-2:#FFC65C; --gold-3:#4A3A1E; --gold-ink:#F0A93B;
   --line:#2B3136; --card:#1B1F24; --card-2:#20252A;
   --euca:#5F7F66; --euca-2:#7FA284; --terra:#B06A48;
   --shadow:rgba(0,0,0,.5); --shadow-2:rgba(0,0,0,.3);
@@ -315,7 +315,9 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
   border:1px dashed color-mix(in srgb,var(--gold) 45%,var(--line));font-size:12.5px;margin-bottom:12px;
 }
 .flight-strip .ico{font-size:17px}
-.day-card{border-left:3px solid var(--line);padding:0;overflow:hidden}
+.day-card{border-left:3px solid var(--line);padding:0;overflow:hidden;scroll-margin:14px}
+@keyframes dayFlash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 65%,transparent)}35%{box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 48%,transparent)}100%{box-shadow:0 1px 2px var(--shadow-2)}}
+.day-card.flash{animation:dayFlash 1.6s ease}
 .day-card.status-booked{border-left-color:var(--gold)}
 .day-card.status-done{border-left-color:var(--euca-2)}
 .day-head{display:flex;gap:11px;padding:12px 13px;align-items:flex-start;cursor:pointer}
@@ -448,15 +450,20 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 @media (min-width:900px){
   #app{justify-content:flex-start}
   .sidebar{
-    display:flex;flex-direction:column;width:292px;flex:0 0 292px;height:100%;min-height:0;
+    display:flex;flex-direction:column;width:350px;flex:0 0 350px;height:100%;min-height:0;
     background:var(--card);border-right:1px solid var(--line);
-    padding:calc(env(safe-area-inset-top) + 20px) 14px 14px;overflow:hidden;z-index:12;
+    padding:calc(env(safe-area-inset-top) + 20px) 16px 14px;overflow:hidden;z-index:12;
     box-shadow:2px 0 16px var(--shadow-2);
   }
   .sidebar + #stage .globe-top{justify-content:flex-end}
   .sidebar + #stage .globe-top .brand,
   .sidebar + #stage .globe-top .globe-stats{display:none}
-  .sidebar + #stage .screen{max-width:1120px}
+  /* 가운데 페이지는 남는 폭을 100% 다 쓴다 */
+  .sidebar + #stage .screen{max-width:100%;box-shadow:none}
+  .sidebar + #stage .panels{padding:18px 24px 44px}
+}
+@media (min-width:1500px){
+  .sidebar + #stage .panels{padding:20px 32px 48px}
 }
 .sb-head{padding:2px 6px 13px;border-bottom:1px solid var(--line)}
 .sb-eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
@@ -491,6 +498,41 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 .sb-empty .ico{font-size:22px;line-height:1.25}
 .sb-empty b{font-size:12.5px;font-weight:700;color:var(--ink-2)}
 .sb-empty span{font-size:11px;color:var(--ink-3);line-height:1.5}
+/* 여행 예정 → 해금된 나라 클릭 시 1일차부터 순차 일정 리스트 */
+.sb-plan-head{
+  display:flex;align-items:center;gap:9px;padding:9px 10px;margin-bottom:7px;
+  border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));border-radius:12px;
+  background:linear-gradient(120deg,var(--gold-3),var(--card-2) 78%);
+}
+.sb-plan-flag{flex:0 0 auto;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;background:var(--card);border:1px solid var(--line)}
+.sb-plan-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sb-plan-tx b{display:flex;align-items:center;gap:5px;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-plan-code{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.06em;color:var(--gold-ink);border:1px solid color-mix(in srgb,var(--gold) 50%,var(--line));border-radius:5px;padding:0 4px;line-height:1.5;background:var(--card)}
+.sb-plan-tx b em{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:800;color:var(--gold-ink)}
+.sb-plan-tx > span{font-size:10.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-day-list{display:flex;flex-direction:column;gap:5px}
+.sb-day{
+  display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;
+  padding:8px 9px;border-radius:11px;border:1px solid var(--line);background:var(--card-2);
+  transition:border-color .15s ease,background .15s ease,transform .12s ease;
+}
+.sb-day:hover{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:var(--card)}
+.sb-day:active{transform:scale(.985)}
+.sb-day.on{border-color:var(--gold);background:var(--gold-3);box-shadow:0 0 0 1px var(--gold) inset}
+.sb-day-no{
+  flex:0 0 auto;width:42px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0 3px;
+  border-radius:8px;background:var(--gold-3);border:1px solid color-mix(in srgb,var(--gold) 42%,var(--line));line-height:1.15;
+}
+.sb-day-no b{font-size:11px;font-weight:800;color:var(--ink);font-family:Hahmlet,"Apple SD Gothic Neo",serif;white-space:nowrap}
+.sb-day-no em{font-style:normal;font-size:9px;font-weight:700;color:var(--ink-2);font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.sb-day[data-status="booked"] .sb-day-no{background:var(--card);border-color:var(--gold)}
+.sb-day[data-status="done"] .sb-day-no{background:color-mix(in srgb,var(--euca) 30%,var(--card));border-color:var(--euca-2)}
+.sb-day-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.sb-day-title{font-size:12px;font-weight:700;color:var(--ink);line-height:1.34;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sb-day-route{font-size:10.5px;font-weight:700;color:var(--gold-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-day-note{font-size:10.5px;color:var(--ink-2);line-height:1.42;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sb-plan-open{width:100%;margin-top:6px;padding:7px 9px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--gold) 45%,var(--line));background:var(--card);color:var(--ink-2);font-size:11px;font-weight:700;text-align:center}
+.sb-plan-open:hover{color:var(--gold-ink);border-color:var(--gold)}
 .sb-foot{display:flex;align-items:center;gap:7px;padding:10px 6px 0;border-top:1px solid var(--line);font-size:11px;color:var(--ink-3);font-weight:600}
 .sb-dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3);flex:0 0 auto}
 .sb-foot.live{color:var(--euca-2)}
@@ -1024,6 +1066,7 @@ let mapMode = 'art';   /* 'art' 2.5D 일러스트 | 'detail' Leaflet 상세 지�
 try { if (localStorage.getItem('tg_mapmode') === 'detail') mapMode = 'detail'; } catch (e) { /* noop */ }
 let selectedStop = 'mel';
 let openDay = null;
+let sbFocus = null;   /* 레프트바 '여행 예정'에 상세 일정을 펼쳐 보여 줄 나라(ISO3) */
 let seqTimer = 0;
 
 function toast(msg) {
@@ -1869,6 +1912,9 @@ function selectCountry(iso) {
   G.selected = iso;
   G.tdepth = iso ? 13 : 0;
   G.idle = 0;
+  /* 해금된 나라나 일정이 있는 나라를 고르면 레프트바 '여행 예정'에 그 나라 상세 일정을 띄운다 */
+  sbFocus = (iso && (statusOf(iso) === 'unlocked' || itineraryFor(iso))) ? iso : null;
+  renderPlannedSection();
   const sheet = $('#previewSheet');
   if (!iso) { sheet.classList.remove('show'); return; }
   const hit = WORLD.find(w => w.i === iso);
@@ -2025,6 +2071,7 @@ function openBoard() {
   stopGlobe();
   $('#screenGlobe').classList.remove('active');
   $('#screenBoard').classList.add('active');
+  sbFocus = (S && S.trip && S.trip.code) || TRIP.code;
   renderAll(true);
   syncSidebarActive();
   setTimeout(drawRouteMap, 60);
@@ -2130,6 +2177,105 @@ function renderSidebarFoot() {
   foot.classList.toggle('live', live);
   $('#sbFootText').textContent = live ? 'Neon DB와 함께 저장 중' : '이 기기에만 저장';
 }
+
+/* 해금된 나라(또는 보드)에 등록된 상세 일정을 찾는다.
+   호주처럼 S.days 를 쓰는 대표 여행국이면 그 일정을, 아니면 countries[iso].days 를 본다. */
+function itineraryFor(iso) {
+  if (!S || !iso) return null;
+  const trip = S.trip || {};
+  const mainCode = trip.code || TRIP.code;
+  const sortDays = arr => arr.slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || ((a.day || 0) - (b.day || 0)));
+  if (iso === mainCode) {
+    const days = sortDays(S.days || []);
+    if (days.length) {
+      return {
+        iso: iso, code: iso, name: trip.name || countryNameOf(iso),
+        from: trip.from || TRIP.from, to: trip.to || TRIP.to, days: days
+      };
+    }
+  }
+  const c = S.countries && S.countries[iso];
+  if (c && Array.isArray(c.days) && c.days.length) {
+    return { iso: iso, code: iso, name: countryNameOf(iso), from: c.from || '', to: c.to || '', days: sortDays(c.days) };
+  }
+  return null;
+}
+
+function tripItemHtml(x) {
+  const dd = ddayFor(x.from, x.to);
+  let sub = '';
+  if (x.from && x.to) sub = fmtDate(x.from) + ' ~ ' + fmtDate(x.to).slice(5);
+  if (x.nights || x.days) sub += (sub ? ' · ' : '') + (x.nights ? x.nights + '박 ' : '') + (x.days ? x.days + '일' : '');
+  if (!sub) sub = '일정 미정';
+  return '<button type="button" class="sb-item sb-trip" data-iso="' + esc(x.iso) + '" data-trip="' + (x.main ? '1' : '') + '" title="' + esc(x.title) + ' 보드 열기">' +
+    '<span class="sb-flag" aria-hidden="true">' + x.flag + '</span>' +
+    '<span class="sb-item-main"><span class="sb-item-name"><span class="sb-name-txt">' + esc(x.title) + '</span>' + (dd ? '<em class="sb-dday">' + esc(dd) + '</em>' : '') + '</span>' +
+    '<span class="sb-item-sub">' + esc(sub) + '</span></span>' +
+    '<span class="sb-item-arrow" aria-hidden="true">›</span></button>';
+}
+
+/* 선택한 나라의 상세 일정을 출국일(1일차)부터 마지막 날까지 순서대로 리스트로 그린다 */
+function itineraryHtml(it) {
+  const days = it.days || [];
+  const dd = ddayFor(it.from, it.to);
+  let sub = '';
+  if (it.from && it.to) sub = fmtDate(it.from) + ' ~ ' + fmtDate(it.to).slice(5);
+  if (dd) sub += (sub ? ' · ' : '') + dd;
+  if (!sub) sub = days.length + '일 일정';
+  const nm = it.name || countryNameOf(it.iso);
+  const head =
+    '<div class="sb-plan-head">' +
+      '<span class="sb-plan-flag" aria-hidden="true">' + flagOf(it.iso) + '</span>' +
+      '<span class="sb-plan-tx">' +
+        '<b><span class="sb-plan-code">' + esc(it.code || it.iso) + '</span><span class="sb-name-txt">' + esc(nm) + ' 일정</span><em>(' + days.length + '일)</em></b>' +
+        '<span>' + esc(sub) + '</span>' +
+      '</span>' +
+    '</div>';
+  const list = days.map(d => {
+    const date = d.date || '';
+    const st = d.status || 'planned';
+    const badge = d.day ? (d.day + '일') : '출국';
+    const dateShort = date ? String(date).slice(5).replace('-', '.') : '';
+    const route = d.route || '';
+    const note = d.note || '';
+    const tip = [d.day ? (d.day + '일차') : '출국일', date ? fmtDate(date, true) : '', d.title || '', route, note].filter(Boolean).join(' · ');
+    return '<button type="button" class="sb-day' + (openDay === date ? ' on' : '') + '" data-day="' + esc(date) + '" data-status="' + esc(st) + '" title="' + esc(tip) + '">' +
+      '<span class="sb-day-no"><b>' + esc(badge) + '</b><em>' + esc(dateShort) + '</em></span>' +
+      '<span class="sb-day-main">' +
+        '<span class="sb-day-title">' + esc(d.title || route) + '</span>' +
+        (route ? '<span class="sb-day-route">' + esc(route) + '</span>' : '') +
+        (note ? '<span class="sb-day-note">' + esc(note) + '</span>' : '') +
+      '</span></button>';
+  }).join('');
+  return '<div class="sb-plan">' + head + '<div class="sb-day-list">' + list + '</div>' +
+    '<button type="button" class="sb-plan-open" data-open-days="' + esc(it.iso) + '">보드에서 전체 일정 보기 →</button></div>';
+}
+
+function renderPlannedSection() {
+  const pEl = $('#sbPlannedList');
+  if (!pEl) return;
+  if (!S) { pEl.innerHTML = '<div class="sb-empty"><b>불러오는 중…</b></div>'; return; }
+  const trips = plannedTrips();
+  const itin = sbFocus ? itineraryFor(sbFocus) : null;
+  const cntEl = $('#sbPlannedCount');
+  if (cntEl) cntEl.textContent = itin ? itin.days.length : trips.length;
+  const statEl = $('#sbStatPlanned');
+  if (statEl) statEl.textContent = trips.length + (itin && !trips.some(t => t.iso === itin.iso) ? 1 : 0);
+  const others = itin ? trips.filter(t => t.iso !== itin.iso) : trips;
+  let html = '';
+  if (itin) html += itineraryHtml(itin);
+  if (others.length) html += others.map(tripItemHtml).join('');
+  if (!html) {
+    if (sbFocus) {
+      html = '<div class="sb-empty"><span class="ico" aria-hidden="true">' + flagOf(sbFocus) + '</span><b>' + esc(countryNameOf(sbFocus)) + '에는 등록된 상세 일정이 없어요</b><span>일정이 있는 다른 나라를 누르거나 새 여행을 추가해 보세요.</span></div>';
+    } else {
+      html = '<div class="sb-empty"><span class="ico" aria-hidden="true">✈️</span><b>예정된 여행이 없어요</b><span>지구본에서 나라를 골라 여행을 추가해 보세요.</span></div>';
+    }
+  }
+  pEl.innerHTML = html;
+  syncSidebarActive();
+}
+
 function syncSidebarActive() {
   const sidebar = $('#sidebar');
   if (!sidebar) return;
@@ -2137,25 +2283,25 @@ function syncSidebarActive() {
   const boardIso = (S && S.trip && S.trip.code) || TRIP.code;
   $$('.sb-item[data-iso]', sidebar).forEach(el => {
     const iso = el.dataset.iso;
-    const on = globe ? (iso === G.selected) : (el.dataset.trip === '1' && iso === boardIso);
+    const on = globe ? (iso === G.selected) : (iso === boardIso && (el.dataset.trip === '1' || el.dataset.unlocked === '1'));
     el.classList.toggle('on', on);
   });
+  $$('.sb-day', sidebar).forEach(el => {
+    el.classList.toggle('on', !globe && !!openDay && el.dataset.day === openDay);
+  });
 }
+
 function renderSidebar() {
   const sidebar = $('#sidebar');
   if (!sidebar) return;
   if (!S) {
-    const ph = '<div class="sb-empty"><b>불러오는 중…</b></div>';
-    $('#sbUnlockedList').innerHTML = ph;
-    $('#sbPlannedList').innerHTML = ph;
+    $('#sbUnlockedList').innerHTML = '<div class="sb-empty"><b>불러오는 중…</b></div>';
+    renderPlannedSection();
     return;
   }
   const un = unlockedList();
-  const trips = plannedTrips();
   $('#sbStatUnlocked').textContent = un.length;
-  $('#sbStatPlanned').textContent = trips.length;
   $('#sbUnlockedCount').textContent = un.length;
-  $('#sbPlannedCount').textContent = trips.length;
   const uEl = $('#sbUnlockedList');
   if (!un.length) {
     uEl.innerHTML = '<div class="sb-empty"><span class="ico" aria-hidden="true">🗺️</span><b>아직 해금된 나라가 없어요</b><span>사진을 올리면 그 나라가 열려요.</span></div>';
@@ -2163,34 +2309,19 @@ function renderSidebar() {
     uEl.innerHTML = un.map(x => {
       const nm = countryNameOf(x.iso);
       const at = String(x.at).slice(0, 10);
-      const sub = '사진 ' + x.count + '장' + (/^\d{4}-\d{2}-\d{2}$/.test(at) ? ' · ' + fmtDate(at) + ' 해금' : '');
-      return '<button type="button" class="sb-item" data-iso="' + esc(x.iso) + '" title="' + esc(nm) + ' 지구본에서 보기">' +
+      const it = itineraryFor(x.iso);
+      const sub = '사진 ' + x.count + '장' + (/^\d{4}-\d{2}-\d{2}$/.test(at) ? ' · ' + fmtDate(at) + ' 해금' : '') + (it ? ' · 일정 ' + it.days.length + '일' : '');
+      return '<button type="button" class="sb-item sb-unlocked" data-iso="' + esc(x.iso) + '" data-unlocked="1" title="' + esc(nm) + (it ? ' 상세 일정 보기' : ' 지구본에서 보기') + '">' +
         '<span class="sb-flag" aria-hidden="true">' + flagOf(x.iso) + '</span>' +
         '<span class="sb-item-main"><span class="sb-item-name"><span class="sb-name-txt">' + esc(nm) + '</span></span>' +
         '<span class="sb-item-sub">' + esc(sub) + '</span></span>' +
         '<span class="sb-item-arrow" aria-hidden="true">›</span></button>';
     }).join('');
   }
-  const pEl = $('#sbPlannedList');
-  if (!trips.length) {
-    pEl.innerHTML = '<div class="sb-empty"><span class="ico" aria-hidden="true">✈️</span><b>예정된 여행이 없어요</b><span>지구본에서 나라를 골라 여행을 추가해 보세요.</span></div>';
-  } else {
-    pEl.innerHTML = trips.map(x => {
-      const dd = ddayFor(x.from, x.to);
-      let sub = '';
-      if (x.from && x.to) sub = fmtDate(x.from) + ' ~ ' + fmtDate(x.to).slice(5);
-      if (x.nights || x.days) sub += (sub ? ' · ' : '') + (x.nights ? x.nights + '박 ' : '') + (x.days ? x.days + '일' : '');
-      if (!sub) sub = '일정 미정';
-      return '<button type="button" class="sb-item sb-trip" data-iso="' + esc(x.iso) + '" data-trip="' + (x.main ? '1' : '') + '" title="' + esc(x.title) + ' 보드 열기">' +
-        '<span class="sb-flag" aria-hidden="true">' + x.flag + '</span>' +
-        '<span class="sb-item-main"><span class="sb-item-name"><span class="sb-name-txt">' + esc(x.title) + '</span>' + (dd ? '<em class="sb-dday">' + esc(dd) + '</em>' : '') + '</span>' +
-        '<span class="sb-item-sub">' + esc(sub) + '</span></span>' +
-        '<span class="sb-item-arrow" aria-hidden="true">›</span></button>';
-    }).join('');
-  }
+  renderPlannedSection();
   renderSidebarFoot();
-  syncSidebarActive();
 }
+
 function focusCountry(iso) {
   if (!iso) return;
   showGlobe();
@@ -2202,10 +2333,43 @@ function focusCountry(iso) {
     G.vlon = G.vlat = 0;
   }
   G.selected = null;
+  sbFocus = iso;
   selectCountry(iso);
   G.idle = 0;
+  renderPlannedSection();
   syncSidebarActive();
 }
+
+/* 여행 예정의 일정 항목을 누르면 보드를 열고 해당 날짜 카드로 이동·하이라이트 */
+function gotoDay(date) {
+  if (!date) return;
+  if (!$('#screenBoard').classList.contains('active')) openBoard();
+  openDay = date;
+  setTab('days');
+  renderDaysPanel();
+  syncSidebarActive();
+  window.setTimeout(() => {
+    const card = $$('#panel-days .day-card').find(c => c.dataset.date === date);
+    if (!card) return;
+    card.classList.add('open');
+    card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+    window.setTimeout(() => card.classList.remove('flash'), 1700);
+  }, 80);
+}
+
+function openDaysTab() {
+  if (!$('#screenBoard').classList.contains('active')) openBoard();
+  openDay = null;
+  setTab('days');
+  renderDaysPanel();
+  const panels = $('#panels');
+  if (panels) panels.scrollTop = 0;
+  syncSidebarActive();
+}
+
 (function wireSidebar() {
   const un = $('#sbUnlockedList'), pl = $('#sbPlannedList');
   if (un) un.addEventListener('click', e => {
@@ -2213,6 +2377,10 @@ function focusCountry(iso) {
     if (b) focusCountry(b.dataset.iso);
   });
   if (pl) pl.addEventListener('click', e => {
+    const day = e.target.closest('.sb-day[data-day]');
+    if (day) { gotoDay(day.dataset.day); return; }
+    const openDays = e.target.closest('[data-open-days]');
+    if (openDays) { openDaysTab(); return; }
     const b = e.target.closest('.sb-item[data-iso]');
     if (!b) return;
     const iso = b.dataset.iso;
