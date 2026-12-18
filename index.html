@@ -375,6 +375,18 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 .total-box span{font-size:11.5px;color:var(--ink-2)}
 .rate-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:10px;color:var(--ink-2)}
 .rate-row input{width:96px;border:1px solid var(--line);border-radius:8px;background:var(--card-2);padding:6px 8px;font-size:12px;text-align:right}
+.lnk-list{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.lnk{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);text-decoration:none;color:inherit;transition:border-color .15s,background .15s}
+.lnk:hover{border-color:var(--gold);background:var(--gold-3)}
+.lnk .lnk-ic{flex:0 0 auto;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--card-2);border:1px solid var(--line)}
+.lnk .lnk-tx{flex:1;min-width:0}
+.lnk .lnk-tx b{display:block;font-size:12.8px;font-weight:800}
+.lnk .lnk-tx b em{font-style:normal;font-size:10px;font-weight:800;color:var(--gold);margin-left:5px}
+.lnk .lnk-tx span{display:block;font-size:10.8px;color:var(--ink-2);line-height:1.45;margin-top:2px}
+.lnk .lnk-go{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--gold-ink);white-space:nowrap}
+.lnk-sub{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0 42px}
+.lnk-sub a{font-size:10.5px;font-weight:700;color:var(--gold-ink);text-decoration:none;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:99px;padding:3px 9px;background:var(--card)}
+.lnk-sub a:hover{border-color:var(--gold);background:var(--gold-3)}
 
 /* checklist */
 .progress{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
@@ -791,7 +803,7 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
         <div class="pv-flag" id="pvFlag">🇦🇺</div>
         <div class="pv-main">
           <h2><span id="pvName">호주</span><span class="pv-badge" id="pvBadge">예정</span></h2>
-          <p id="pvMeta">2027.03.26 ~ 04.10 · D-104 · 사진 0장</p>
+          <p id="pvMeta">2027.03.25 ~ 04.08 · D-104 · 사진 0장</p>
         </div>
       </div>
       <div class="pv-actions">
@@ -888,7 +900,7 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
       <button class="close-x" id="rtClose" aria-label="닫기">×</button>
     </div>
     <div class="rt-sum">
-      <span id="rtSummary">10개 도시 · 약 1,895km</span>
+      <span id="rtSummary">11개 거점 · 약 2,470km</span>
       <span class="tiny muted">도시·경유지를 직접 넣고 순서를 바꿔 보세요</span>
     </div>
     <div class="rt-list" id="rtList"></div>
@@ -897,7 +909,7 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
       <button type="button" class="btn ghost rt-resetbtn" id="rtReset">↺ 기본 루트로 초기화</button>
     </div>
     <div class="rt-confirm" id="rtResetConfirm" hidden>
-      <p>기본 호주 10개 도시 루트로 되돌릴까요?<br><span class="tiny muted">지금 편집한 순서와 추가한 경유지는 사라져요.</span></p>
+      <p>기본 브리즈번 왕복 루트로 되돌릴까요?<br><span class="tiny muted">지금 편집한 순서와 추가한 경유지는 사라져요.</span></p>
       <div class="rt-confirm-acts">
         <button type="button" class="btn gold" id="rtResetYes">초기화</button>
         <button type="button" class="btn ghost" id="rtResetNo">취소</button>
@@ -991,20 +1003,22 @@ function toggleTheme() {
   refreshDetailTheme();
 }
 
-const TRIP = { from: '2027-03-26', to: '2027-04-10', code: 'AUS' };
-/* 기본 루트(호주 10개 거점). 사용자가 루트를 편집하면 S.routeStops 가 대신 쓰이고,
+const TRIP = { from: '2027-03-25', to: '2027-04-08', code: 'AUS' };
+/* 기본 루트(브리즈번 왕복 11개 거점 루프: 2027-03-25 ~ 04-08 가성비 일정).
+   사용자가 루트를 편집하면 S.routeStops 가 대신 쓰이고,
    STOPS 는 지금 화면에 반영된 실제 루트 배열이 된다. */
 const DEFAULT_STOPS = [
-  { id: 'mel', n: 1, name: '멜버른', sub: '시내 1박 · 캠핑카 픽업', lat: -37.8136, lng: 144.9631, day: 1, nights: 1, memo: '', preset: 'mel' },
-  { id: 'bee', n: 2, name: '비치워스', sub: '옛 금광 마을 · 경유', lat: -36.3533, lng: 146.6924, day: 2, nights: 0, memo: '', preset: 'bee' },
-  { id: 'alb', n: 3, name: '올버리', sub: '1박', lat: -36.0751, lng: 146.9095, day: 2, nights: 1, memo: '', preset: 'alb' },
-  { id: 'can', n: 4, name: '캔버라', sub: '1박', lat: -35.2802, lng: 149.1310, day: 3, nights: 1, memo: '', preset: 'can' },
-  { id: 'syd', n: 5, name: '시드니', sub: '2박', lat: -33.8623, lng: 151.2077, day: 4, nights: 2, memo: '', preset: 'syd' },
-  { id: 'por', n: 6, name: '포트 스티븐스', sub: '1박', lat: -32.7685, lng: 151.8409, day: 7, nights: 1, memo: '', preset: 'por' },
-  { id: 'cof', n: 7, name: '코프스 하버', sub: '1박 · 최장 이동', lat: -30.2962, lng: 153.1139, day: 8, nights: 1, memo: '', preset: 'cof' },
-  { id: 'byr', n: 8, name: '바이런 베이', sub: '1박', lat: -28.6422, lng: 153.6108, day: 9, nights: 1, memo: '', preset: 'byr' },
-  { id: 'gol', n: 9, name: '골드코스트', sub: '경유', lat: -27.9769, lng: 153.3809, day: 10, nights: 0, memo: '', preset: 'gol' },
-  { id: 'bri', n: 10, name: '브리즈번', sub: '4/5~4/10 · 캠핑카 반납', lat: -27.4705, lng: 153.0260, day: 10, nights: 5, memo: '', preset: 'bri' }
+  { id: 'bri', n: 1, name: '브리즈번', sub: '3/26 캠핑카 픽업 · 출발', lat: -27.4705, lng: 153.0260, day: 1, nights: 0, memo: 'Spaceships 24h 픽업(이글팜)', preset: 'bri' },
+  { id: 'byr', n: 2, name: '바이런 베이', sub: '경유 · 멀럼빔바이 1박', lat: -28.6422, lng: 153.6108, day: 1, nights: 1, memo: '숙소: Mullumbimby Showground (A$35)', preset: 'byr' },
+  { id: 'cof', n: 3, name: '코프스 하버', sub: '경유 · 벨링겐 1박', lat: -30.2962, lng: 153.1139, day: 2, nights: 1, memo: '숙소: Burdett Park, Fernmount (무료)', preset: 'cof' },
+  { id: 'por', n: 4, name: '포트 스티븐스', sub: '경유 · 카루아 NP 1박', lat: -32.7685, lng: 151.8409, day: 3, nights: 1, memo: '숙소: Tattersalls campground (무료 + 예약수수료 A$6)', preset: 'por' },
+  { id: 'syd', n: 5, name: '시드니', sub: '2박 · Lane Cove A$49/박', lat: -33.8623, lng: 151.2077, day: 4, nights: 2, memo: '숙소: Discovery Parks – Lane Cove', preset: 'syd' },
+  { id: 'can', n: 6, name: '캔버라', sub: '2박 · Cotter A$36.84/박', lat: -35.2802, lng: 149.1310, day: 6, nights: 2, memo: '숙소: Cotter Campground (예약 필수)', preset: 'can' },
+  { id: 'mud', n: 7, name: '머지', sub: '1박 · Mudgee Showground A$30', lat: -32.5907, lng: 149.5871, day: 8, nights: 1, memo: '숙소: Mudgee Showground (전기 A$35)', preset: 'mud' },
+  { id: 'war', n: 8, name: '워럼벙글 NP', sub: '1박 · Camp Blackman A$32', lat: -31.2700, lng: 149.0100, day: 9, nights: 1, memo: '숙소: Camp Blackman (다크 스카이, 예약 필수)', preset: 'war' },
+  { id: 'tam', n: 9, name: '타마워스', sub: '1박 · Paceway Tamworth A$30', lat: -31.0927, lng: 150.9320, day: 10, nights: 1, memo: '숙소: Paceway Tamworth (출입코드 수령)', preset: 'tam' },
+  { id: 'gle', n: 10, name: '글렌 이네스', sub: '1박 · Showground 약 A$32', lat: -29.7353, lng: 151.7361, day: 11, nights: 1, memo: '숙소: Glen Innes Showground (19사이트, 미리 예약)', preset: 'gle' },
+  { id: 'bri2', n: 11, name: '브리즈번', sub: '4/7 호텔 1박 · 4/8 출국', lat: -27.4705, lng: 153.0260, day: 13, nights: 1, memo: '4/7 호텔 1박 → 4/8 11:10 출국', preset: 'bri2' }
 ];
 let STOPS = DEFAULT_STOPS.map(s => Object.assign({}, s));
 
@@ -1027,6 +1041,11 @@ const ROUTE_PRESETS = [
   { id: 'byr', name: '바이런 베이', area: 'NSW', lat: -28.6422, lng: 153.6108, nights: 1 },
   { id: 'gol', name: '골드코스트', area: 'QLD', lat: -27.9769, lng: 153.3809, nights: 0 },
   { id: 'bri', name: '브리즈번', area: 'QLD', lat: -27.4705, lng: 153.0260, nights: 2 },
+  { id: 'mud', name: '머지', area: 'NSW', lat: -32.5907, lng: 149.5871, nights: 1 },
+  { id: 'war', name: '워럼벙글 NP', area: 'NSW', lat: -31.2700, lng: 149.0100, nights: 1 },
+  { id: 'tam', name: '타마워스', area: 'NSW', lat: -31.0927, lng: 150.9320, nights: 1 },
+  { id: 'gle', name: '글렌 이네스', area: 'NSW', lat: -29.7353, lng: 151.7361, nights: 1 },
+  { id: 'bri2', name: '브리즈번(귀환)', area: 'QLD', lat: -27.4705, lng: 153.0260, nights: 1 },
   { id: 'sun', name: '선샤인 코스트', area: 'QLD', lat: -26.6500, lng: 153.0667, nights: 1 },
   { id: 'ade', name: '애들레이드', area: 'SA', lat: -34.9285, lng: 138.6007, nights: 1 },
   { id: 'mbi', name: '맥라렌 베일', area: 'SA', lat: -35.2190, lng: 138.5450, nights: 0 }
@@ -1101,7 +1120,7 @@ function normDays(raw) {
 function daysList() { return (S && Array.isArray(S.days)) ? S.days : []; }
 function dayBadgeText(d) { return Number(d.day) === 0 ? '출국' : (Number(d.day) || '') + '일'; }
 function nextDateStr(base) {
-  const b = /^\d{4}-\d{2}-\d{2}$/.test(String(base || '')) ? String(base) : '2027-04-10';
+  const b = /^\d{4}-\d{2}-\d{2}$/.test(String(base || '')) ? String(base) : '2027-04-08';
   const dt = new Date(b + 'T00:00:00Z');
   if (!isFinite(dt.getTime())) return b;
   dt.setUTCDate(dt.getUTCDate() + 1);
@@ -1131,7 +1150,7 @@ let S = null;
 let activeTab = 'route';
 let mapMode = 'art';   /* 'art' 2.5D 일러스트 | 'detail' Leaflet 상세 지도 */
 try { if (localStorage.getItem('tg_mapmode') === 'detail') mapMode = 'detail'; } catch (e) { /* noop */ }
-let selectedStop = 'mel';
+let selectedStop = 'bri';
 let openDay = null;
 let dayEditor = null;     /* { mode:'edit'|'add', id, at, draft } — 일정 수정/추가 폼 */
 let dayDeleteId = '';     /* 삭제 확인 중인 일정 id */
@@ -1491,6 +1510,22 @@ function localApi(path, opts) {
       return { state: S, photo: ph };
     }
     if (p === 'budget' || p.indexOf('budget/') === 0) {
+      if (p === 'budget' && Array.isArray(body.items)) {
+        const keep = (S.budget && S.budget.items) || [];
+        S.budget = { currency: 'KRW', items: body.items.map(it => {
+          const old = keep.find(x => x && x.id === it.id) || {};
+          let amount = parseInt(String(it.amount == null ? old.amount : it.amount), 10);
+          if (!isFinite(amount)) amount = 0;
+          return {
+            id: String(it.id || ''), label: String(it.label == null ? (old.label || '') : it.label),
+            note: String(it.note == null ? (old.note || '') : it.note), amount: Math.max(0, Math.min(100000000, amount)),
+            min: Number(it.min == null ? (old.min || 0) : it.min) || 0,
+            max: Number(it.max == null ? (old.max || 0) : it.max) || 0
+          };
+        }).filter(x => x.id) };
+        persistState();
+        return { state: S, budget: S.budget };
+      }
       const id = p === 'budget' ? String(body.id || '') : idFrom('budget/');
       const it = ((S.budget && S.budget.items) || []).find(x => x.id === id);
       if (!it) throw new Error('알 수 없는 예산 항목이에요');
@@ -1503,6 +1538,14 @@ function localApi(path, opts) {
       return { state: S, item: { id: id, amount: amount }, total: total };
     }
     if (p === 'checklist' || p.indexOf('checklist/') === 0) {
+      if (p === 'checklist' && Array.isArray(body.items)) {
+        S.checklist = body.items.map(it => ({
+          id: String(it.id || ''), label: String(it.label || ''), cat: String(it.cat || '기타'),
+          hint: String(it.hint || ''), checked: it.checked ? 1 : 0
+        })).filter(x => x.id);
+        persistState();
+        return { state: S, checklist: S.checklist };
+      }
       const id = p === 'checklist' ? String(body.id || '') : idFrom('checklist/');
       const it = (S.checklist || []).find(x => x.id === id);
       if (!it) throw new Error('알 수 없는 준비물이에요');
@@ -2013,7 +2056,7 @@ function selectCountry(iso) {
   else if (st === 'unlocked') { badge.textContent = '해금'; badge.className = 'pv-badge open'; }
   else { badge.textContent = '잠김'; badge.className = 'pv-badge locked'; }
   let meta = '';
-  if (iso === 'AUS') meta = '2027.03.26 ~ 04.10 · ' + ddayText() + ' · 사진 ' + n + '장';
+  if (iso === 'AUS') meta = '2027.03.25 ~ 04.08 · ' + ddayText() + ' · 사진 ' + n + '장';
   else if (st === 'unlocked') meta = '사진 ' + n + '장 · 여권 스탬프 획득';
   else meta = '아직 잠긴 나라 · 사진을 올리면 열려요';
   $('#pvMeta').textContent = meta;
@@ -2551,60 +2594,65 @@ async function refresh() {
 }
 
 /* ------------------------------------------------------------ route tab */
-/* 도시별 하이라이트 (2027-03-26 ~ 04-10 확정 일정 기준) */
+/* 도시별 하이라이트 (2027-03-25 ~ 04-08 브리즈번 왕복 가성비 일정 기준) */
 const CITY = {
-  mel: {
-    tags: ['퀸 빅토리아 마켓', '무료 트램 35번', '사우스뱅크 야경'],
-    tip: '3/28 오전 캠핑카 픽업. 부활절 연휴(3/26~29)라 상점 휴무를 미리 확인하세요.'
+  bri: {
+    tags: ['Spaceships 24h 픽업(이글팜)', '사우스뱅크', '울워스 애스컷 장보기'],
+    tip: '3/26 08:00 도착 → 바로 픽업·장보기. 4/7 오전 반납 후 호텔 1박, 4/8 11:10 출국.'
   },
-  bee: {
-    tags: ['옛 금광 마을', '꿀·빵집'],
-    tip: '올버리로 가는 길에 잠깐. 30~40분 산책이면 충분해요.'
+  byr: {
+    tags: ['케이프 바이런 등대', '멀럼빔바이 쇼그라운드 A$35', '바이런 셔 시내 차박 불법'],
+    tip: '바이런 셔 시내 차박은 불법(과태료 A$110). 멀럼빔바이 쇼그라운드(2인 A$35, 전기 A$40)에서 샤워하고 하룻밤.'
   },
-  alb: {
-    tags: ['머리강', '부활절 캠핑장'],
-    tip: '부활절 연휴 구간이라 캠핑장을 미리 예약해 두세요.'
+  cof: {
+    tags: ['빅바나나', '제티 해변', '벨링겐 Burdett Park 무료'],
+    tip: '벨링겐 셔가 지정한 Burdett Park(펀마운트)은 무료·최대 48시간·화장실만. 만차면 Bellingen Showground(2인 A$31).'
+  },
+  por: {
+    tags: ['스톡턴 비치 모래언덕', '넬슨 베이', '카루아 태터솔스 A$6'],
+    tip: '이번 여행 최장 370km·4시간. Karuah NP Tattersalls는 무료+예약수수료 A$6, 온라인 예약 필수(샤워 없음).'
+  },
+  syd: {
+    tags: ['오페라하우스', '하버브리지', 'Lane Cove A$49/박'],
+    tip: '시드니 도심 차박 불가 → Discovery Parks – Lane Cove 캠프 후 노스라이드 메트로역(도보 10분)으로 시내 이동.'
   },
   can: {
     tags: ['전쟁기념관 라스트 포스트 16:55', '신·구 국회의사당', '마운트 에인슬리 전망대'],
-    tip: '라스트 포스트에 맞추려면 16:00 전에 도착하는 게 좋아요.'
+    tip: 'Cotter Campground(2인 A$36.84/박, 온수 샤워) 예약 필수. ACT는 무료 차박 없음.'
   },
-  syd: {
-    tags: ['오페라하우스', '하버브리지', '오팔카드'],
-    tip: '캠핑카는 외곽 홀리데이 파크에. 도심 지하주차장은 2.1m 제한이에요.'
+  mud: {
+    tags: ['Mudgee Showground A$30', '와이너리', 'Gulgong A$25 대안'],
+    tip: '머지 쇼그라운드는 도착 후 입구 QR 등록, 예약 불필요(전기 A$35). Gulgong Showground A$25도 대안.'
   },
-  por: {
-    tags: ['스톡턴 비치 모래언덕', '넬슨 베이'],
-    tip: '183km로 짧은 이동일. 오후에 모래언덕·해변을 넣기 좋아요.'
+  war: {
+    tags: ['다크 스카이 파크', 'Camp Blackman A$32', '별보기'],
+    tip: 'Camp Blackman은 2인 A$24 + 차량 입장 A$8 = A$32. 최대 180일 전 예약 필수. Camp Wambelong A$16+$8 대안.'
   },
-  cof: {
-    tags: ['최장 이동 360km', '빅바나나', '제티 해변'],
-    tip: '이번 여행 최장 이동일이에요. 아침 일찍 출발하세요.'
+  tam: {
+    tags: ['Paceway Tamworth A$30', '온수 샤워', '시내 5분'],
+    tip: '도착 전 예약하고 출입코드를 받으세요. 전기 A$40.'
   },
-  byr: {
-    tags: ['케이프 바이런 등대', '서퍼 타운'],
-    tip: '도착 후 등대까지 산책. 일몰 시간이 좋아요.'
+  gle: {
+    tags: ['Glen Innes Showground 약 A$32', '온수 샤워 18개', '19사이트'],
+    tip: '사이트 19개뿐이라 미리 온라인 예약. 체크인 14:00~17:00.'
   },
-  gol: {
-    tags: ['서퍼스 파라다이스'],
-    tip: '브리즈번으로 가는 길에 잠깐. 해변 산책 1시간이면 충분해요.'
-  },
-  bri: {
-    tags: ['사우스뱅크', '스토리 브리지', '4/9 캠핑카 반납'],
-    tip: '4/9 오전 반납, 4/10 11:10 출발. 공항까지 여유 있게 움직이세요.'
+  bri2: {
+    tags: ['4/7 호텔 1박', 'Airway Motel ₩87,827', '4/8 11:10 출국'],
+    tip: '4/7 오전 캠핑카 반납(이글팜). Airway Motel(공항 10분)·K2 Brisbane·Budget Hotel 중 예약.'
   }
 };
-/* 확정 일정의 구간 주행거리·시간 (약값) */
+/* 확정 일정의 구간 주행거리·시간 (약값) — 브리즈번 왕복 11개 거점 루프 */
 const LEGS = {
-  'mel>bee': { km: 285, min: 185 },
-  'bee>alb': { km: 40, min: 35 },
-  'alb>can': { km: 339, min: 220 },
-  'can>syd': { km: 287, min: 190 },
-  'syd>por': { km: 183, min: 120 },
-  'por>cof': { km: 360, min: 225 },
-  'cof>byr': { km: 233, min: 150 },
-  'byr>gol': { km: 88, min: 70 },
-  'gol>bri': { km: 80, min: 60 }
+  'bri>byr': { km: 165, min: 120 },
+  'byr>cof': { km: 235, min: 160 },
+  'cof>por': { km: 370, min: 240 },
+  'por>syd': { km: 200, min: 150 },
+  'syd>can': { km: 290, min: 200 },
+  'can>mud': { km: 300, min: 210 },
+  'mud>war': { km: 170, min: 135 },
+  'war>tam': { km: 200, min: 140 },
+  'tam>gle': { km: 190, min: 130 },
+  'gle>bri2': { km: 350, min: 250 }
 };
 
 function atPresetCoords(s) {
@@ -3064,13 +3112,19 @@ function drawRouteMap(nowArg) {
   }
   const ordered = STOPS.slice().sort((a, b) => (a.id === selectedStop ? 1 : 0) - (b.id === selectedStop ? 1 : 0));
   for (const s of ordered) {
-    const x = P.px(s.lng), y = P.py(s.lat);
+    const gx = P.px(s.lng), gy = P.py(s.lat);
+    /* 같은 자리에 겹치는 거점(브리즈번 출발·귀환)은 핀을 살짝 비켜 그린다 */
+    let x = gx, y = gy;
+    for (const pid in mapPins) {
+      const q = mapPins[pid];
+      if (Math.hypot(q.x - gx, q.y - gy) < 5) { x = gx + 16; y = gy - 11; }
+    }
     const on = s.id === selectedStop;
     if (x < -60 || x > w + 60 || y < -60 || y > h + 60) continue;
 
     /* ground shadow */
     g.beginPath();
-    g.ellipse(x, y + 2, on ? 12 : 8.5, on ? 4.6 : 3.2, 0, 0, Math.PI * 2);
+    g.ellipse(gx, gy + 2, on ? 12 : 8.5, on ? 4.6 : 3.2, 0, 0, Math.PI * 2);
     g.fillStyle = isDark() ? 'rgba(0,0,0,.5)' : 'rgba(72,54,26,.24)';
     g.fill();
 
@@ -3340,7 +3394,7 @@ function detailTileSpec() {
   return [{ url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: DETAIL_ATTR_OSM, maxNative: 19 }];
 }
 const DETAIL_ATTR_OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
-const DETAIL_MAJOR = { mel: 1, can: 1, syd: 1, bri: 1 };
+const DETAIL_MAJOR = { can: 1, syd: 1, bri: 1, bri2: 1 };
 const DETAIL_ICON_PIN = '<div class="dpin-draft">📍</div>';
 
 let detailLMap = null, detailTileLayers = [], detailCityLayer = null, detailPhotoLayer = null, detailRouteLayer = null;
@@ -3368,9 +3422,16 @@ function makeDetailTileLayers() {
 }
 function detailCityIcon(s) {
   const on = s.id === selectedStop;
+  /* 같은 좌표(브리즈번 출발·귀환)에 겹치는 거점은 살짝 비켜 그려 번호가 가려지지 않게 한다 */
+  const i = STOPS.findIndex(x => x.id === s.id);
+  let stack = 0;
+  for (let k = 0; k < i; k++) {
+    if (Math.abs(STOPS[k].lat - s.lat) < 0.01 && Math.abs(STOPS[k].lng - s.lng) < 0.01) stack++;
+  }
+  const shift = stack ? ' style="transform:translate(' + (stack * 20) + 'px,' + (-stack * 12) + 'px)"' : '';
   return L.divIcon({
     className: 'dcity-wrap',
-    html: '<div class="dcity' + (on ? ' on' : '') + (DETAIL_MAJOR[s.id] ? ' major' : '') + '">' +
+    html: '<div class="dcity' + (on ? ' on' : '') + (DETAIL_MAJOR[s.id] ? ' major' : '') + '"' + shift + '>' +
           '<b>' + s.n + '</b><span class="dcity-lbl">' + esc(s.name) + '</span></div>',
     iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -16]
   });
@@ -3795,7 +3856,7 @@ function updateMapLeg(id) {
   if (!st) { el.innerHTML = ''; return; }
   const prev = STOPS[i - 1];
   if (!prev) {
-    el.innerHTML = '<b>인천 → ' + esc(st.name) + '</b><em>도착 후 시내 1박 · 운전 없음</em>';
+    el.innerHTML = '<b>인천 → ' + esc(st.name) + '</b><em>여행 시작 · 3/26 08:00 도착 · 캠핑카 픽업</em>';
     return;
   }
   const L = legInfo(prev, st);
@@ -3818,9 +3879,9 @@ function stopDetailHtml(st) {
   const legRow = (a, b, dir) => {
     if (!a || !b) {
       if (dir === '이전') {
-        return '<div class="leg"><span>이전</span><b>인천 → ' + esc(b.name) + '</b><em>여행 시작 · 3/27 09:45 도착</em></div>';
+        return '<div class="leg"><span>이전</span><b>인천 → ' + esc(b.name) + '</b><em>여행 시작 · 3/26 08:00 도착</em></div>';
       }
-      return '<div class="leg"><span>다음</span><b>' + esc(a.name) + ' → 인천</b><em>여행 끝 · 4/10 11:10 출발</em></div>';
+      return '<div class="leg"><span>다음</span><b>' + esc(a.name) + ' → 인천</b><em>여행 끝 · 4/8 11:10 출발</em></div>';
     }
     const L = legInfo(a, b);
     return '<div class="leg"><span>' + dir + '</span><b>' + esc(a.name) + ' → ' + esc(b.name) + '</b>' +
@@ -3902,9 +3963,12 @@ function renderRoutePanel() {
     ? '<div class="gallery">' + photos.map(polaroidHtml).join('') + '</div>'
     : '<div class="empty">아직 사진이 없어요.<br>여행 중 찍은 사진을 올리면 지도에 핀이 꽂히고, 그 나라가 지구본에서 열립니다.</div>';
 
+  const loopHead = STOPS.length > 1 && STOPS[0].name === STOPS[STOPS.length - 1].name
+    ? esc(STOPS[0].name) + ' 왕복 루프'
+    : esc(STOPS[0].name) + ' → ' + esc(STOPS[STOPS.length - 1].name);
   panel.innerHTML =
     '<div class="card tape">' +
-      '<div class="card-head rt-head"><h2>🗺️ ' + esc(STOPS[0].name) + ' → ' + esc(STOPS[STOPS.length - 1].name) + '</h2>' +
+      '<div class="card-head rt-head"><h2>🗺️ ' + loopHead + '</h2>' +
         '<div class="rt-head-right"><span class="hint" id="routeSummary">' + esc(routeSummaryText(STOPS)) + '</span>' +
         '<button type="button" class="btn soft rt-open" id="routeEditBtn">✏️ 루트 편집</button></div></div>' +
       '<div class="map-mode" role="group" aria-label="지도 모드">' +
@@ -4224,7 +4288,7 @@ async function resetRouteEditorConfirm() {
   try {
     await persistRouteDraft(null);
     closeRouteEditor();
-    toast('기본 호주 10개 도시 루트로 되돌렸어요');
+    toast('기본 브리즈번 왕복 루트로 되돌렸어요');
   } catch (e) {
     toast('초기화 실패: ' + ((e && e.message) || '다시 시도해 주세요'));
   } finally { if (btn) btn.disabled = false; }
@@ -4267,7 +4331,7 @@ function dayFormHtml(mode, draft) {
     '<label class="rt-lbl">제목</label>' +
     '<input type="text" class="rt-input" data-df="title" maxlength="120" placeholder="예: 캠핑카 픽업 → 올버리 1박" value="' + esc(d.title || '') + '">' +
     '<div class="rt-grid">' +
-      '<div class="rt-field" style="flex:1.45"><label class="rt-lbl">구간·이동</label><input type="text" class="rt-input" data-df="route" maxlength="120" placeholder="예: 멜버른 → 올버리" value="' + esc(d.route || '') + '"></div>' +
+      '<div class="rt-field" style="flex:1.45"><label class="rt-lbl">구간·이동</label><input type="text" class="rt-input" data-df="route" maxlength="120" placeholder="예: 브리즈번 → 바이런 베이" value="' + esc(d.route || '') + '"></div>' +
       '<div class="rt-field"><label class="rt-lbl">거리·시간</label><input type="text" class="rt-input" data-df="drive" maxlength="60" placeholder="예: 326km · 3시간 30분" value="' + esc(d.drive || '') + '"></div>' +
     '</div>' +
     '<label class="rt-lbl">메모</label>' +
@@ -4318,12 +4382,6 @@ function renderDaysPanel() {
   if (!S) { panel.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
   const days = daysList();
   const total = days.length;
-  const plan = (S.settings && S.settings.free_plan) || 'brisbane';
-  const opts = [
-    { id: 'ocean', t: '그레이트 오션 로드', d: '12사도 바위·런던 브리지. 멜버른 서쪽이라 브리즈번 일정과 동선이 겹칩니다. 멜버른 구간(3/28)에 넣거나 반납일을 당기는 편이 자연스러워요.' },
-    { id: 'jervis', t: '저비스 베이·키아마', d: '하얀 모래·분다눈 해변. 시드니 남쪽이라 4/2~4/3 사이에 넣는 게 자연스럽고, 브리즈번 3일은 브리즈번에 남깁니다.' },
-    { id: 'brisbane', t: '바이런 베이·골드코스트 여유', d: '지금 루트 그대로. 브리즈번·골드코스트에서 사흘을 천천히 — 테마파크·야시장·해변.', rec: true }
-  ];
   const counts = { planned: 0, booked: 0, done: 0 };
   days.forEach(d => { const k = d.status || 'planned'; counts[k] = (counts[k] || 0) + 1; });
   updateDayTabLabel();
@@ -4346,17 +4404,17 @@ function renderDaysPanel() {
 
   panel.innerHTML =
     '<div class="flight-strip"><span class="ico">✈️</span><div>' +
-      '<b>3/26(금) 16:15 인천 → 3/27(토) 09:45 멜버른</b><br>' +
-      '<span class="tiny muted">중국남방 · 광저우 1시간 45분 경유 · 귀국 4/10(토) 20:00 인천</span>' +
+      '<b>3/25(목) 21:30 인천 → 3/26(금) 08:00 브리즈번</b><br>' +
+      '<span class="tiny muted">젯스타 직항 · 귀국 4/8(목) 11:10 브리즈번 → 20:00 인천 · 캠핑카 3/26 픽업 → 4/7 반납</span>' +
     '</div></div>' +
     tools + resetBox +
     listHtml +
     '<div class="day-tools day-tools-bottom"><div class="day-tools-sum"><b>총 ' + total + '일 일정</b></div><div class="day-tools-act">' + addBtn + resetBtn + '</div></div>' +
     '<div class="card tape" style="margin-top:0">' +
-      '<div class="card-head"><h2>🌤️ 4/6~4/8 여유 3일</h2><span class="hint">하나만 고르기</span></div>' +
-      opts.map(o => '<div class="opt ' + (plan === o.id ? 'on' : '') + '" data-plan="' + o.id + '">' +
-        '<h4><span>' + esc(o.t) + '</span>' + (o.rec ? '<span class="rec">추천</span>' : '') + '</h4>' +
-        '<p>' + esc(o.d) + '</p></div>').join('') +
+      '<div class="card-head"><h2>💰 가성비 포인트</h2><span class="hint">2인 420~510만 원</span></div>' +
+      '<div class="opt on"><h4><span>기존 670~820만 원 → 420~510만 원</span><span class="rec">250~310만 원 절감</span></h4>' +
+        '<p>소형 2인 밴(Spaceships Alpha·JUCY Cloudbreak 125~165만) + 합법 무료/초저가 캠프 12박(30~35만, 합계 A$352.68) + 마트 취사 식비(30~42만) + 브리즈번 최저가 더블룸 1박(8.5~10만). 항공권(163~175만)은 그대로예요.</p></div>' +
+      '<p class="tiny muted" style="margin:8px 0 0;line-height:1.6">원칙: 무료로 합법이면 무료로, 샤워·전기·물이 필요한 날만 저가 쇼그라운드·국립공원 캠프. 바이런 셔·시드니 도심·브리즈번 시내 차박은 불법이에요.</p>' +
     '</div>';
 
   panel.oninput = e => {
@@ -4408,18 +4466,6 @@ function renderDaysPanel() {
         } catch (e) { toast('저장 실패'); }
       };
     });
-  });
-  $$('#panel-days [data-plan]').forEach(el => {
-    el.onclick = async () => {
-      const id = el.dataset.plan;
-      try {
-        await jsonPatch('settings', { free_plan: id });
-        if (!S.settings) S.settings = {};
-        S.settings.free_plan = id;
-        $$('#panel-days [data-plan]').forEach(x => x.classList.toggle('on', x === el));
-        toast('여유 일정을 골랐어요');
-      } catch (e) { toast('저장 실패'); }
-    };
   });
 }
 
@@ -4599,31 +4645,60 @@ function renderPlanPanel() {
   if (!S) { panel.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
   const items = (S.budget && S.budget.items) || [];
   const total = items.reduce((a, b) => a + (b.amount || 0), 0);
-  const veh = (S.settings && S.settings.campervan_class) || 'hitop';
-  const rate = parseFloat((S.settings && S.settings.aud_rate) || '870') || 870;
+  const veh = (S.settings && S.settings.campervan_class) || 'van';
+  const rate = parseFloat((S.settings && S.settings.aud_rate) || '870.28') || 870.28;
   const vehicles = [
-    { id: 'van', ic: '🚐', t: '소형밴', pr: '약 150만 원', d: 'JUCY·Spaceships. 가성비 최고, 서서 생활은 어려움', r: '150~180만' },
-    { id: 'hitop', ic: '🚌', t: '하이탑', pr: '약 240~290만 원', d: 'Britz HiTop·Apollo Hitop. 실내에서 서서 생활 · 추천', r: '240~290만' },
-    { id: 'motor', ic: '🚍', t: '모터홈', pr: '약 310~370만 원', d: 'Maui Ultima·Britz Trailblazer. 화장실·샤워 포함', r: '310~370만' }
+    { id: 'van', ic: '🚐', t: '소형밴 (2인)', pr: '약 125~165만 원', d: 'Spaceships Alpha Budget(부분면책 약 152만) · JUCY Chill\'d Cloudbreak(약 164만) — 가성비 1순위 · 무제한 km', r: '125~165만', rec: true },
+    { id: 'hitop', ic: '🚌', t: '하이탑 (2인)', pr: '약 163~200만 원', d: 'Spaceships Beta Standard 약 163만(부분면책) · JUCY 2 Berth Coaster 약 176만(보험 제외·자체 화장실) — 서서 생활 원하면', r: '163~200만' },
+    { id: 'motor', ic: '🚍', t: '모터홈', pr: '별도 견적', d: '화장실·샤워 포함 — 이번 가성비 예산(420~510만)에는 미포함', r: '' }
   ];
+  const campLinks = [
+    { ic: '🚐', t: 'Spaceships', tag: '1순위', sub: '24시간 무인 픽업 무료(성금요일 OK) · 약 152만 원 · Alpha Budget 13일 A$1,356.94 + 부분면책 A$390 = A$1,746.94 · 무제한 km',
+      href: 'https://drive.spaceshipsrentals.com.au/', go: '견적·예약 →',
+      extra: [{ t: '브리즈번 지점', href: 'https://spaceshipsrentals.com.au/locations/brisbane' }] },
+    { ic: '🚐', t: 'JUCY', tag: '2순위', sub: '약 164만 원 · Chill\'d 2 Berth Cloudbreak A$1,307.02 + 공휴일 할증 A$125 + Stress Free A$455 = A$1,887 · 3/26 공휴일 영업(9~14시)',
+      href: 'https://www.jucy.com/au/en', go: '예약 →',
+      extra: [{ t: '브리즈번 지점', href: 'https://www.jucy.com/au/en/locations/au-locations/brisbane-airport' }] },
+    { ic: '🚐', t: 'Travellers Autobarn', tag: '3/26 휴무', sub: '2026-12-18 조회 시 3/26~4/7 매진 · 공휴일 휴무 — 대안으로만 확인 (Budgie·Chubby·Kuga)',
+      href: 'https://www.travellers-autobarn.com.au/campervan-rental-australia/campervan-hire-brisbane', go: '보기 →', extra: [] },
+    { ic: '🔎', t: 'Camplify', tag: '중개', sub: '개인 소유 캠퍼밴 브리즈번 860대 · A$80~350/일 (오너별 상이)',
+      href: 'https://www.camplify.com.au/rv-hire/qld/brisbane', go: '보기 →', extra: [] }
+  ];
+  const bookingUrl = 'https://www.booking.com/searchresults.en-gb.html?ss=Brisbane%2C%20Queensland%2C%20Australia&checkin=2027-04-07&checkout=2027-04-08&group_adults=2&no_rooms=1&group_children=0&selected_currency=KRW&order=price';
+  const linkCard = l => '<a class="lnk" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' +
+      '<span class="lnk-ic">' + l.ic + '</span>' +
+      '<span class="lnk-tx"><b>' + esc(l.t) + (l.tag ? '<em>' + esc(l.tag) + '</em>' : '') + '</b><span>' + esc(l.sub) + '</span></span>' +
+      '<span class="lnk-go">' + esc(l.go) + '</span></a>' +
+    (l.extra && l.extra.length ? '<div class="lnk-sub">' + l.extra.map(e =>
+      '<a href="' + esc(e.href) + '" target="_blank" rel="noopener noreferrer">' + esc(e.t) + ' →</a>').join('') + '</div>' : '');
 
   panel.innerHTML =
     '<div class="card tape">' +
-      '<div class="card-head"><h2>✈️ 항공권</h2><span class="hint">2026-12-10 조회</span></div>' +
-      '<div class="opt on"><h4><span>추천 조합 · 중국남방 + 젯스타</span><span class="rec">최저</span></h4>' +
-        '<p>3/26 16:15 인천 → 광저우 경유 → 3/27 09:45 멜버른 (수하물 포함) + 4/10 11:10 브리즈번 → 20:00 인천 직항<br>' +
-        '2인 기본 <b>₩1,671,427</b> · 젯스타 20kg 2인 16~20만 원 추가 → <b>약 185만 원</b></p></div>' +
-      '<div class="opt"><h4><span>중국남방 단일 발권</span><span class="tiny muted">2인 ₩1,853,000</span></h4>' +
-        '<p>23kg 수하물 포함이지만 귀국이 4/11(일) 13:35 도착</p></div>' +
-      '<div class="opt"><h4><span>세부퍼시픽</span><span class="tiny muted">2인 ₩1,667,227</span></h4>' +
-        '<p>수하물 별도. 20kg 더하면 추천 조합과 비슷해짐</p></div>' +
-      '<p class="tiny muted" style="margin:10px 0 0">요금은 2026-12-10 조회 시점 값이라 예약 전에 다시 확인해야 해요.</p>' +
+      '<div class="card-head"><h2>✈️ 항공권</h2><span class="hint">2026-12-18 · 환율 1 AUD = 870.28원</span></div>' +
+      '<div class="opt on"><h4><span>젯스타 직항 왕복</span><span class="rec">확정</span></h4>' +
+        '<p>3/25(목) 21:30 인천 → 3/26(금) 08:00 브리즈번 (직항)<br>' +
+        '4/8(목) 11:10 브리즈번 → 20:00 인천 (직항)<br>' +
+        '2인 <b>163~175만 원</b> · 20kg 위탁수하물·수수료 포함</p></div>' +
+      '<p class="tiny muted" style="margin:10px 0 0">항공권은 기존 그대로 유지. 20kg 위탁수하물은 온라인 사전 결제(공항 현장은 1인 A$170).</p>' +
     '</div>' +
     '<div class="card">' +
-      '<div class="card-head"><h2>🚐 캠핑카 등급</h2><span class="hint">3/28 픽업 → 4/9 반납</span></div>' +
+      '<div class="card-head"><h2>🚐 캠핑카 등급</h2><span class="hint">3/26 픽업 → 4/7 반납 (12박·13일)</span></div>' +
       vehicles.map(v => '<div class="veh ' + (veh === v.id ? 'on' : '') + '" data-veh="' + v.id + '">' +
-        '<div class="ic">' + v.ic + '</div><div class="tx"><h4>' + v.t + (v.id === 'hitop' ? ' <span class="rec">추천</span>' : '') + '</h4>' +
+        '<div class="ic">' + v.ic + '</div><div class="tx"><h4>' + v.t + (v.rec ? ' <span class="rec">추천</span>' : '') + '</h4>' +
         '<p>' + v.d + '</p></div><span class="pr">' + v.pr + '</span></div>').join('') +
+    '</div>' +
+    '<div class="card tape">' +
+      '<div class="card-head"><h2>🔗 캠핑카 업체 바로가기</h2><span class="hint">새 창으로 열림</span></div>' +
+      '<div class="lnk-list">' + campLinks.map(linkCard).join('') + '</div>' +
+      '<p class="tiny muted" style="margin:10px 0 0;line-height:1.6">견적 조건: 브리즈번 왕복, 2027-03-26(성금요일) 픽업 → 04-07 반납(13일), 2인, 2026-12-18 조회. 보험·할증은 별도 표기.</p>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="card-head"><h2>🏨 4/7 브리즈번 최저가 숙소</h2><span class="hint">2인 1박 8.5~10만 원</span></div>' +
+      '<div class="lnk-list"><a class="lnk" href="' + esc(bookingUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        '<span class="lnk-ic">🛏️</span>' +
+        '<span class="lnk-tx"><b>Booking.com 4/7~4/8 · 2인 · 요금순<em>추천</em></b><span>Airway Motel(애스컷 · 공항·이글팜 10분) ₩87,827 · 평점 7.3 / K2 Brisbane ₩90,352(8.0) / Budget Hotel ₩84,654(최저가 · 무료취소)</span></span>' +
+        '<span class="lnk-go">검색 열기 →</span></a></div>' +
+      '<p class="tiny muted" style="margin:8px 0 0;line-height:1.6">2026-12-18 Booking.com 조회(세금 포함·KRW) 기준. 가격은 변동될 수 있고 보증금·결제 조건은 예약 단계에서 확인하세요.</p>' +
     '</div>' +
     '<div class="card tape">' +
       '<div class="card-head"><h2>💰 2인 예산</h2><span class="hint">금액을 눌러 수정</span></div>' +
@@ -4635,7 +4710,7 @@ function renderPlanPanel() {
         '<div style="text-align:right"><span>1인 약</span><br><b id="budgetPer" style="font-size:15px">' + KRW(total / 2) + '</b></div></div>' +
       '<div class="rate-row">AU$ <input id="audInput" class="mono" inputmode="numeric" placeholder="100"> → ' +
         '<b id="audOut">0원</b><span class="tiny">(1 AUD ≈ ' + rate + '원)</span></div>' +
-      '<p class="tiny muted" style="margin:10px 0 0">기준 750~855만 원 · 캠핑카 등급과 항공권에 따라 달라져요.</p>' +
+      '<p class="tiny muted" style="margin:10px 0 0;line-height:1.6">기준 <b>약 420~510만 원</b>(1인 210~255만 원) · 기존안 670~820만 원 대비 <b>250~310만 원(35~40%) 절감</b>. 항목별 범위는 메모에 적혀 있어요.</p>' +
     '</div>';
 
   $$('#panel-plan [data-veh]').forEach(el => {

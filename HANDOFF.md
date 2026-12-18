@@ -1,6 +1,6 @@
 # HANDOFF.md — 트래블 글로브 & 호주 로드트립 보드 (`psung616/pikkle_app`)
 
-> 최종 갱신: 2026-12-12  
+> 최종 갱신: 2026-12-18  
 > 이 문서는 다른 AI 에이전트(또는 개발자)가 저장소를 열자마자 전체 구조, 서버·DB 연결 현황, 제약사항, 다음 작업 포인트를 즉시 파악하고 이어서 개발할 수 있도록 작성한 인수인계 문서입니다.
 
 ---
@@ -11,7 +11,7 @@
 - **프로덕션 URL**: `https://pikkleapp.vercel.app/` (Vercel Hobby 플랜, `main` 푸시 시 자동 배포)
 - **목적**:
   1. **2.5D 회전 지구본** — 라이트 트래블 저널 톤(`#F5F0E6` / `#DCE5E8` / `#F59E0B`), 사진 업로드·GPS 위치 기반으로 방문 국가 해금(2.5D 블록 돌출 + 앰버 림 글로우)
-  2. **호주 동부 캠핑카 로드트립 보드** — 2027-03-26 ~ 2027-04-10 (14박 15일, 성인 2인 부부), 멜버른 인 → 캔버라 → 시드니 → 브리즈번 아웃 동선 및 일정·차량/예산·준비물·포토 로그 실시간 공유
+  2. **호주 동부 캠핑카 로드트립 보드** — 2027-03-25 ~ 2027-04-08 (15일, 성인 2인 부부), 브리즈번 왕복 루프(브리즈번 → 바이런 베이 → 코프스 하버·벨링겐 → 포트 스티븐스·카루아 → 시드니 → 캔버라 → 머지 → 워럼벙글 NP → 타마워스 → 글렌 이네스 → 브리즈번, 11개 거점 약 2,470km) 및 가성비 일정·예산(2인 약 420~510만 원)·캠핑카/숙소 링크·준비물·포토 로그 실시간 공유
 
 ---
 
@@ -71,6 +71,8 @@
 - `PATCH /api/photos/:id` — 사진 핀 위치 수정 (`lat`, `lng`, 선택 `place`·`country_code`) · 상세 지도에서 핀 꽂기/드래그 저장 시 사용
 - `DELETE /api/photos/:id` — 사진 삭제 및 국가 잠금/해금 상태 재계산
 - `PATCH /api/trip`, `PATCH /api/settings`, `PATCH /api/route`, `PATCH /api/days`, `PATCH /api/budget`, `PATCH /api/days/:id`, `PATCH /api/checklist/:id`
+- `PATCH /api/budget` — `{ id, amount }`로 한 항목 금액 수정, 또는 `{ items: [{ id, label, note, amount, min, max }] }`로 예산 항목 전체 교체(라벨·비고·범위 포함, 2026-12-18 추가)
+- `PATCH /api/checklist` — `{ id, checked }`로 체크, 또는 `{ items: [{ id, label, cat, hint, checked }] }`로 준비물 목록 전체 교체(2026-12-18 추가)
 - `PATCH /api/days` (PUT도 동일) — 전체 일정 배열 저장. 본문 `{ days: [{ id, date:'YYYY-MM-DD', title, route, drive, note, status, by }] }` (최소 1개~100개, 서버에서 검증·정리). `id`가 없으면 날짜로 채우고, `day`(일차) 번호는 배열 순서대로 자동 재번호(맨 앞이 `day:0` 출국이면 0,1,2… 아니면 1부터). `{ days: null }`이면 기본 시드 일정 16개로 초기화. 응답의 `days`가 저장된 최종 배열이다.
 - `PATCH /api/days/:id` — 일정 한 건의 `note`·`status`만 패치(기존 `PATCH /api/days/:date` 호환 유지 — id로 먼저 찾고 없으면 날짜로 찾음).
 - `PATCH /api/route` — 루트 편집 저장. 본문 `{ routeStops: [{ id, name, sub, nights, memo, lat, lng, day, preset }] }` (2~60개, 서버에서 검증·정리). `{ routeStops: null }`이면 저장된 커스텀 루트를 지우고 기본 호주 10개 도시 루트로 초기화합니다. 상태는 `tg_state.data.routeStops`에 들어가며 없으면 기본 `DEFAULT_STOPS`를 씁니다.
@@ -86,7 +88,7 @@
    - `503 (no_database_url)` 등 DB 미연결 시 자동으로 `localStorage('tg_static_state')` 폴백(`이 기기에만`)으로 전환됩니다.
    - DB 연결 전 브라우저에만 올렸던 사진이 있으면 첫 연결 시 1회 자동 업로드합니다(체크리스트·메모·예산은 자동 병합하지 않고 서버 상태를 기준으로 삼음).
 2. **호주 10개 거점 도시 전용 2.5D 지도 (`#routeMap`)**
-   - 기본 방문 도시 10곳(멜버른·비치워스·올버리·캔버라·시드니·포트 스티븐스·코프스 하버·바이런 베이·골드코스트·브리즈번)은 `DEFAULT_STOPS`로 두고, 화면에 그려지는 실제 루트 배열은 `STOPS`입니다. `renderAll()`이 `S.routeStops`(커스텀 루트) 또는 `DEFAULT_STOPS`로 `STOPS`를 다시 채웁니다(`applyRouteToStops`).
+   - 기본 방문 도시 11곳(브리즈번·바이런 베이·코프스 하버·포트 스티븐스·시드니·캔버라·머지·워럼벙글 NP·타마워스·글렌 이네스·브리즈번(귀환))은 `DEFAULT_STOPS`로 두고, 화면에 그려지는 실제 루트 배열은 `STOPS`입니다. `renderAll()`이 `S.routeStops`(커스텀 루트) 또는 `DEFAULT_STOPS`로 `STOPS`를 다시 채웁니다(`applyRouteToStops`). 출발·귀환 브리즈번(`bri`·`bri2`)처럼 같은 좌표의 거점은 일러스트 핀·Leaflet 마커를 살짝 비켜 그려 번호가 가려지지 않게 합니다.
    - 루트·포토맵 카드의 `✏️ 루트 편집`(`#routeModal`)에서 도시·경유지를 추가(프리셋 20곳/직접 입력+지도 클릭 좌표)·중간 삽입·↑↓ 순서 변경·수정(박수·메모)·삭제·기본 루트 초기화를 할 수 있고, 저장하면 지도(일러스트·Leaflet)·칩 바·도시 상세 카드·총 거리(확정 구간 표 `LEGS`, 그 외 직선거리×1.25)가 즉시 갱신됩니다. 일러스트 지도 범위(`MAPB`)는 먼 곳을 넣으면 자동으로 넓어집니다.
    - 포인터 드래그 팬(`pointerdown/move/up`, `6px` 기준 탭/드래그 분리) 및 두 손가락 핀치 / `⌘/Ctrl + 휠` 확대를 지원합니다.
    - 도시 선택 시 세로 스크롤이 튀지 않도록 `scrollIntoView` 대신 칩 컨테이너 가로 스크롤(`centerChip`)만 사용합니다.

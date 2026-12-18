@@ -22,7 +22,7 @@
    저장해도 한쪽이 덮어쓰지 않습니다.
    ===================================================================== */
 
-const API_VERSION = 'neon-2026-12-12';
+const API_VERSION = 'neon-2026-12-18';
 const STATE_ID = 'main';
 const PHOTO_LIMIT = 120;                    /* 피드에 싣는 최근 사진 수 (Flask 백엔드와 동일) */
 const MAX_PHOTO_B64 = 320 * 1024;           /* base64 문자열 길이 상한 */
@@ -569,6 +569,48 @@ function truthy(v) {
   return v === 1 || v === true || v === '1' || v === 'true' || v === 'yes';
 }
 
+/* 예산 항목 배열 정리 (PATCH /api/budget { items }) */
+function sanitizeBudgetItems(raw) {
+  const out = [], seen = {};
+  for (let i = 0; i < raw.length && out.length < 60; i++) {
+    const r = raw[i];
+    if (!r || typeof r !== 'object') continue;
+    const id = String(r.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    if (!id || seen[id]) continue;
+    seen[id] = 1;
+    const amount = clampAmount(r.amount);
+    out.push({
+      id: id,
+      label: String(r.label == null ? '' : r.label).slice(0, 120),
+      note: String(r.note == null ? '' : r.note).slice(0, 400),
+      amount: amount == null ? 0 : amount,
+      min: clampAmount(r.min) || 0,
+      max: clampAmount(r.max) || 0
+    });
+  }
+  return out;
+}
+
+/* 준비물 항목 배열 정리 (PATCH /api/checklist { items }) */
+function sanitizeChecklistItems(raw) {
+  const out = [], seen = {};
+  for (let i = 0; i < raw.length && out.length < 100; i++) {
+    const r = raw[i];
+    if (!r || typeof r !== 'object') continue;
+    let id = String(r.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    if (!id || seen[id]) id = 'c' + out.length + '_' + Math.random().toString(36).slice(2, 6);
+    seen[id] = 1;
+    out.push({
+      id: id,
+      label: String(r.label == null ? '' : r.label).slice(0, 120) || '새 준비물',
+      cat: String(r.cat || r.category || '기타').slice(0, 30),
+      hint: String(r.hint == null ? '' : r.hint).slice(0, 300),
+      checked: truthy(r.checked) ? 1 : 0
+    });
+  }
+  return out;
+}
+
 function newPhotoId() {
   return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
@@ -759,6 +801,19 @@ async function handle(req, res) {
 
   if (method === 'PATCH' && (route === 'budget' || route.indexOf('budget/') === 0)) {
     const body = await readJson(req);
+    /* 예산 항목 전체 교체 (예: 일정 개편으로 라벨·비고·범위까지 한 번에 갱신) */
+    if (route === 'budget' && Array.isArray(body.items)) {
+      const list = sanitizeBudgetItems(body.items);
+      if (!list.length) throw httpError(400, 'bad_budget', '예산 항목이 올바르지 않아요');
+      const result = await mutate(function (st) {
+        st.budget = { currency: 'KRW', items: list };
+        return {};
+      });
+      let sum = 0;
+      for (let i = 0; i < list.length; i++) sum += list[i].amount || 0;
+      sendJson(res, 200, feedBody(result.state, { budget: result.state.budget, total: sum }));
+      return;
+    }
     const id = route.indexOf('budget/') === 0 ? route.slice(7) : String(body.id || '');
     const amount = clampAmount(body.amount);
     if (!id) throw httpError(400, 'budget_id_required', '알 수 없는 예산 항목이에요');
@@ -779,6 +834,17 @@ async function handle(req, res) {
 
   if (method === 'PATCH' && (route === 'checklist' || route.indexOf('checklist/') === 0)) {
     const body = await readJson(req);
+    /* 준비물 목록 전체 교체 */
+    if (route === 'checklist' && Array.isArray(body.items)) {
+      const list = sanitizeChecklistItems(body.items);
+      if (!list.length) throw httpError(400, 'bad_checklist', '준비물 항목이 올바르지 않아요');
+      const result = await mutate(function (st) {
+        st.checklist = list;
+        return {};
+      });
+      sendJson(res, 200, feedBody(result.state, { checklist: result.state.checklist }));
+      return;
+    }
     const id = route.indexOf('checklist/') === 0 ? route.slice(10) : String(body.id || '');
     if (!id) throw httpError(400, 'item_id_required', '알 수 없는 준비물이에요');
     const checked = truthy(body.checked) ? 1 : 0;
