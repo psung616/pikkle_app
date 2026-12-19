@@ -740,6 +740,198 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 .day-new{padding:13px;border-left:3px solid var(--gold)}
 .day-new .day-form{margin-top:0}
 .day-no b{white-space:nowrap}
+
+/* ============================================================ REDESIGN 2026-12
+   Linear · Airbnb · Wanderlog 톤: 넉넉한 여백 · 1px hairline · 선명한 위계 · 조용한 hover */
+#screenBoard h1,#screenBoard h2,#screenBoard h3,#screenBoard h4,
+.sidebar h1,.sidebar h2,.sidebar h3,.sidebar h4{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.02em}
+.tape::before{display:none}
+
+/* ---------- board chrome ---------- */
+.board-top{padding:calc(env(safe-area-inset-top) + 13px) 18px 11px;gap:10px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--paper) 94%,transparent)}
+.back-btn{border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;background:transparent;border-color:var(--line)}
+.board-title h1{font-size:16px;font-weight:800;letter-spacing:-.03em}
+.tabs{padding:6px 18px 0;gap:2px;border-bottom:1px solid var(--line)}
+.tabs button{padding:9px 12px 10px;font-size:13px;font-weight:600;color:var(--ink-3);border-bottom:2px solid transparent;border-radius:0}
+.tabs button:hover{color:var(--ink-2)}
+.tabs button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--gold)}
+.panels{padding:18px 18px calc(env(safe-area-inset-bottom) + 40px)}
+@media (min-width:820px){ .panels{padding:22px 26px 48px} }
+@media (min-width:1500px){ .sidebar + #stage .panels{padding:24px 34px 52px} }
+.sidebar + #stage .panels{padding:22px 26px 48px}
+
+/* ---------- cards (hairline, quiet) ---------- */
+.card{border-radius:14px;border:1px solid var(--line);box-shadow:none;padding:16px;margin-bottom:12px;background:var(--card)}
+.card.tight{padding:12px 14px}
+.card-head{margin-bottom:12px;gap:12px}
+.card-head h2{font-size:14.5px;font-weight:800;letter-spacing:-.015em}
+.card-head .hint{font-size:11px;font-weight:600;color:var(--ink-3)}
+
+/* ---------- sidebar: compact Linear-style timeline ---------- */
+@media (min-width:900px){
+  .sidebar{width:300px;flex:0 0 300px;padding:calc(env(safe-area-inset-top) + 22px) 14px 12px;background:var(--card);border-right:1px solid var(--line);box-shadow:none}
+}
+.sb-head{padding:0 4px 12px;border-bottom:1px solid var(--line)}
+.sb-eyebrow{display:none}
+.sb-title{font-size:19px;font-weight:800;letter-spacing:-.03em;line-height:1.2;margin:0}
+.sb-sub{margin:3px 0 0;font-family:Pretendard,system-ui,sans-serif;font-size:11.5px;color:var(--ink-3)}
+.sb-stats{display:flex;gap:6px;padding:10px 0 0}
+.sb-stat{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.sb-stat span{display:inline;font-size:11px;font-weight:600;letter-spacing:0;color:var(--ink-3)}
+.sb-stat b{display:inline;font-family:Pretendard,system-ui,sans-serif;font-size:14px;line-height:1.3;font-weight:800;color:var(--ink);margin:0}
+.sb-scroll{padding:4px 2px 10px}
+.sb-section{margin-top:14px}
+.sb-sec-head{padding:0 4px 6px}
+.sb-sec-head h2{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--ink-3)}
+.sb-count{margin-left:auto;font-size:10px;font-weight:700;color:var(--ink-3);background:transparent;border:0;padding:0;font-family:Pretendard,system-ui,sans-serif}
+.sb-list{gap:2px}
+.sb-item{gap:8px;padding:6px 8px;border-radius:9px;border:1px solid transparent;background:transparent;min-height:34px}
+.sb-item:hover{border-color:transparent;background:var(--card-2)}
+.sb-item.on{border-color:color-mix(in srgb,var(--gold) 45%,var(--line));background:var(--gold-3);box-shadow:none}
+.sb-flag{width:24px;height:24px;border-radius:7px;font-size:14px;background:var(--card-2);border-color:var(--line)}
+.sb-u-main{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.sb-code{flex:0 0 auto;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.05em;color:var(--gold-ink);border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:5px;padding:1px 4px;line-height:1.2;background:var(--card)}
+.sb-u-main b{font-size:13px;font-weight:700;color:var(--ink);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-u-meta{margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:500;color:var(--ink-3);white-space:nowrap}
+.sb-item-arrow{display:none}
+
+/* itinerary head + compact day rows */
+.sb-plan-head{padding:6px 6px 8px;margin-bottom:2px;border:0;border-radius:0;background:transparent;border-bottom:1px solid var(--line);gap:8px}
+.sb-plan-flag{width:26px;height:26px;border-radius:8px;font-size:14px;background:var(--card-2);border:1px solid var(--line)}
+.sb-plan-tx{gap:1px}
+.sb-plan-tx b{gap:5px;font-size:12.5px;font-weight:800}
+.sb-plan-code{font-size:9px;border-radius:4px;padding:0 4px}
+.sb-plan-tx b em{font-size:10.5px;font-weight:700;color:var(--ink-3)}
+.sb-plan-tx > span{font-size:10.5px;font-weight:500;color:var(--ink-3)}
+.sb-day-list{gap:1px}
+.sb-day{align-items:center;gap:8px;padding:5px 6px;border-radius:8px;border:1px solid transparent;background:transparent;min-height:32px}
+.sb-day:hover{border-color:transparent;background:var(--card-2)}
+.sb-day.on{border-color:transparent;background:var(--gold-3);box-shadow:none}
+.sb-day-badge{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border-radius:6px;border:1px solid var(--line);background:var(--card-2);padding:2px 6px;line-height:1.2}
+.sb-day-badge b{font-size:10.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.sb-day-badge em{font-style:normal;font-size:9.5px;font-weight:600;color:var(--ink-3);font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.sb-day[data-status="booked"] .sb-day-badge{border-color:var(--gold);background:var(--gold-3)}
+.sb-day[data-status="done"] .sb-day-badge{border-color:var(--euca-2);background:color-mix(in srgb,var(--euca) 24%,var(--card))}
+.sb-day-title{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-day.on .sb-day-title{font-weight:700}
+.sb-plan-open{margin-top:6px;padding:6px 8px;border:0;background:transparent;color:var(--ink-3);font-size:11px;font-weight:600;text-align:left}
+.sb-plan-open:hover{color:var(--gold-ink);border:0;text-decoration:underline}
+.sb-foot{padding:10px 4px 0;border-top:1px solid var(--line);font-size:10.5px;font-weight:600}
+
+/* ---------- schedule tab: summary + timeline cards ---------- */
+.day-summary{display:flex;align-items:center;gap:7px;padding:10px 14px;margin-bottom:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.day-summary::-webkit-scrollbar{display:none}
+.day-summary .ds-item{display:inline-flex;align-items:center;gap:5px}
+.day-summary .ds-item i{font-style:normal}
+.day-summary .ds-sep{color:var(--ink-3);opacity:.6}
+
+.day-tools{margin-bottom:10px;gap:10px;align-items:center}
+.day-tools-sum{flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
+.day-tools-sum b{font-size:14.5px;font-weight:800;letter-spacing:-.02em}
+.day-counts{display:inline-flex;gap:4px}
+.day-counts em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink-3);background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+.day-counts em.booked{color:var(--gold-ink);border-color:color-mix(in srgb,var(--gold) 40%,var(--line))}
+.day-counts em.done{color:var(--euca-2);border-color:color-mix(in srgb,var(--euca-2) 40%,var(--line))}
+.day-tools-act{gap:6px}
+.day-tool-add{padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:11.5px;font-weight:700;color:var(--ink);transition:border-color .15s,background .15s}
+.day-tool-add:hover{border-color:var(--gold);background:var(--gold-3)}
+.day-tool-reset{padding:6px 9px;border-radius:9px;border:1px solid transparent;background:transparent;font-size:11.5px;font-weight:600;color:var(--ink-3)}
+.day-tool-reset:hover{color:var(--ink-2);background:var(--card-2)}
+.day-addbtn,.day-resetbtn{display:none}
+
+.day-card{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:14px;background:var(--card);padding:0;overflow:visible;scroll-margin:16px;transition:border-color .16s ease,box-shadow .16s ease}
+.day-card:hover{border-color:color-mix(in srgb,var(--ink-3) 35%,var(--line));box-shadow:0 4px 16px var(--shadow-2)}
+.day-card.open{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));box-shadow:0 6px 22px var(--shadow-2)}
+.day-card.status-booked{box-shadow:inset 2px 0 0 var(--gold)}
+.day-card.status-done{box-shadow:inset 2px 0 0 var(--euca-2)}
+.day-head{align-items:center;gap:12px;padding:12px 14px}
+.day-card.open .day-head{padding-bottom:10px}
+.day-no{width:44px;height:44px;border-radius:12px;background:var(--card-2);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;transition:background .15s}
+.day-no b{font-family:Pretendard,system-ui,sans-serif;font-size:11px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.day-no span{font-size:9px;font-weight:600;color:var(--ink-3);margin-top:3px;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.day-card[data-status="booked"] .day-no{background:var(--gold-3);border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.day-card[data-status="done"] .day-no{background:color-mix(in srgb,var(--euca) 24%,var(--card));border-color:var(--euca-2)}
+.day-main{gap:0}
+.day-main h3{font-size:14.5px;font-weight:700;letter-spacing:-.015em;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-card.open .day-main h3{white-space:normal}
+.day-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.dchip{display:inline-flex;align-items:center;max-width:100%;font-size:10.8px;font-weight:600;color:var(--ink-2);background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-status{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:.01em;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-2);white-space:nowrap}
+.day-status i{width:6px;height:6px;border-radius:50%;background:var(--ink-3);display:inline-block}
+.day-status.booked{color:var(--gold-ink);border-color:color-mix(in srgb,var(--gold) 45%,var(--line));background:var(--gold-3)}
+.day-status.booked i{background:var(--gold)}
+.day-status.done{color:var(--euca-2);border-color:color-mix(in srgb,var(--euca-2) 45%,var(--line));background:color-mix(in srgb,var(--euca) 20%,var(--card))}
+.day-status.done i{background:var(--euca-2)}
+.day-caret{flex:0 0 auto;font-size:15px;color:var(--ink-3);line-height:1;transition:transform .18s ease}
+.day-card.open .day-caret{transform:rotate(90deg)}
+
+/* hover-only card actions */
+.day-hover-acts{position:absolute;top:10px;right:10px;z-index:3;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 6px 18px var(--shadow);opacity:0;pointer-events:none;transform:translateY(-2px);transition:opacity .15s ease,transform .15s ease}
+.day-card:hover .day-hover-acts,.day-card:focus-within .day-hover-acts{opacity:1;pointer-events:auto;transform:none}
+.day-hover-acts button,.day-m-acts button{width:26px;height:26px;border-radius:7px;border:1px solid transparent;background:transparent;color:var(--ink-2);font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.day-hover-acts button:hover,.day-m-acts button:hover{background:var(--card-2);border-color:var(--line);color:var(--ink)}
+.day-hover-acts button:disabled,.day-m-acts button:disabled{opacity:.28}
+.day-hover-acts button.day-del,.day-m-acts button.day-del{color:var(--terra)}
+
+/* gap insert button (hover reveal) */
+.day-gap{position:relative;height:14px;display:flex;align-items:center;justify-content:center;margin:-1px 0}
+.day-gap::before{content:"";position:absolute;left:18px;right:18px;top:50%;height:1px;background:var(--line);opacity:0;transition:opacity .15s ease}
+.day-gap-btn{position:relative;z-index:1;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink-2);font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .15s ease,border-color .15s ease,color .15s ease}
+.day-gap:hover::before,.day-gap:focus-within::before{opacity:1}
+.day-gap:hover .day-gap-btn,.day-gap:focus-within .day-gap-btn{opacity:1;pointer-events:auto}
+.day-gap-btn:hover{border-color:var(--gold);color:var(--gold-ink);background:var(--gold-3)}
+@media (hover:none){ .day-gap-btn{opacity:.55;pointer-events:auto} }
+
+.day-add-end{display:block;width:100%;margin:8px 0 16px;padding:10px;border-radius:12px;border:1px dashed var(--line);background:transparent;font-size:12px;font-weight:600;color:var(--ink-3);text-align:center}
+.day-add-end:hover{border-color:var(--gold);color:var(--gold-ink);background:var(--card-2)}
+
+/* expanded body */
+.day-body{border-top:1px solid var(--line);padding:12px 14px 13px}
+.day-card.open .day-body{display:block}
+.day-points{display:flex;flex-direction:column;gap:6px}
+.day-point{position:relative;padding-left:14px;font-size:12.5px;line-height:1.55;color:var(--ink-2);word-break:break-word}
+.day-point::before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--line)}
+.day-point.lead{font-size:13.5px;font-weight:700;color:var(--ink);padding-left:0}
+.day-point.lead::before{display:none}
+.day-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.link-pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--gold-ink);text-decoration:none;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));background:var(--card);border-radius:999px;padding:5px 11px;transition:background .15s,border-color .15s}
+.link-pill:hover{background:var(--gold-3);border-color:var(--gold)}
+.day-body-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.seg{display:inline-flex;gap:2px;margin:0;padding:2px;border-radius:9px;background:var(--card-2);border:1px solid var(--line)}
+.seg button{flex:0 0 auto;padding:5px 12px;border-radius:7px;font-size:11px;font-weight:700;color:var(--ink-3);line-height:1.3}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px var(--shadow-2)}
+.seg button.on[data-v="booked"]{color:var(--gold)}
+.seg button.on[data-v="done"]{color:var(--euca-2)}
+.day-body-acts{display:flex;align-items:center;gap:6px}
+.day-tool-btn{padding:5px 9px;border-radius:8px;border:1px solid transparent;background:transparent;font-size:11px;font-weight:600;color:var(--ink-3)}
+.day-tool-btn:hover{color:var(--ink-2);background:var(--card-2);border-color:var(--line)}
+.day-m-acts{display:none;gap:2px}
+@media (hover:none){ .day-hover-acts{display:none} .day-m-acts{display:flex} }
+.day-note-edit{margin-top:11px}
+.day-note-edit .note-area{margin-top:0}
+.day-note-acts{display:flex;gap:6px;margin-top:8px}
+.day-note-acts .btn{padding:7px 12px;font-size:12px;border-radius:9px}
+.day-confirm{margin:0 14px 12px;padding:10px 12px;border:1px solid var(--terra);border-radius:12px;background:color-mix(in srgb,var(--terra) 8%,var(--card));font-size:12px}
+.day-confirm p{margin:0 0 8px;line-height:1.55}
+.day-new{padding:14px;border:1px solid var(--gold);border-left:1px solid var(--gold);border-radius:14px}
+
+/* glance card */
+.glance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:700px){ .glance-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.glance-grid > div{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card-2)}
+.glance-grid span{font-size:10.5px;font-weight:600;color:var(--ink-3)}
+.glance-grid b{font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+
+/* tidy for other tabs */
+.opt{border-radius:12px;padding:12px 13px}
+.opt p{font-size:12px;line-height:1.55}
+.veh{border-radius:12px;padding:12px 13px}
+.veh p{font-size:11.5px;line-height:1.5}
+.budget-row{padding:10px 0}
+.budget-row .lbl span{font-size:10.5px;color:var(--ink-3);line-height:1.4}
+.lnk{padding:11px 13px;border-radius:12px}
+.lnk .lnk-tx span{font-size:10.5px}
+.section-title{margin:16px 2px 6px;font-size:11px;letter-spacing:.06em}
 </style>
 </head>
 <body>
@@ -748,7 +940,6 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
   <!-- ============================ PC LEFT SIDEBAR ============================ -->
   <aside class="sidebar" id="sidebar" aria-label="여행 사이드바">
     <div class="sb-head">
-      <div class="sb-eyebrow">Travel Journal</div>
       <h1 class="sb-title">트래블 글로브</h1>
       <p class="sb-sub">사진 한 장으로 세상이 열립니다</p>
     </div>
@@ -1154,6 +1345,7 @@ let openDay = null;
 let dayEditor = null;     /* { mode:'edit'|'add', id, at, draft } — 일정 수정/추가 폼 */
 let dayDeleteId = '';     /* 삭제 확인 중인 일정 id */
 let dayResetConfirm = false;
+let noteEditId = '';      /* 메모 편집 중인 일정 id */
 let prepResetConfirm = false;   /* 준비물·공유 탭의 '기본 세트 전체 초기화' 확인 박스 */
 let sbFocus = null;   /* 레프트바 '여행 예정'에 상세 일정을 펼쳐 보여 줄 나라(ISO3) */
 let seqTimer = 0;
@@ -2369,7 +2561,7 @@ function itineraryHtml(it) {
   const days = it.days || [];
   const dd = ddayFor(it.from, it.to);
   let sub = '';
-  if (it.from && it.to) sub = fmtDate(it.from) + ' ~ ' + fmtDate(it.to).slice(5);
+  if (it.from && it.to) sub = fmtDate(it.from) + ' – ' + fmtDate(it.to).slice(5);
   if (dd) sub += (sub ? ' · ' : '') + dd;
   if (!sub) sub = days.length + '일 일정';
   const nm = it.name || countryNameOf(it.iso);
@@ -2377,7 +2569,7 @@ function itineraryHtml(it) {
     '<div class="sb-plan-head">' +
       '<span class="sb-plan-flag" aria-hidden="true">' + flagOf(it.iso) + '</span>' +
       '<span class="sb-plan-tx">' +
-        '<b><span class="sb-plan-code">' + esc(it.code || it.iso) + '</span><span class="sb-name-txt">' + esc(nm) + ' 일정</span><em>(' + days.length + '일)</em></b>' +
+        '<b><em class="sb-plan-code">' + esc(it.code || it.iso) + '</em><span class="sb-name-txt">' + esc(nm) + '</span><em>' + days.length + '일</em></b>' +
         '<span>' + esc(sub) + '</span>' +
       '</span>' +
     '</div>';
@@ -2387,16 +2579,11 @@ function itineraryHtml(it) {
     const st = d.status || 'planned';
     const badge = dayBadgeText(d);
     const dateShort = date ? String(date).slice(5).replace('-', '.') : '';
-    const route = d.route || '';
-    const note = d.note || '';
-    const tip = [Number(d.day) === 0 ? '출국일' : (d.day + '일차'), date ? fmtDate(date, true) : '', d.title || '', route, note].filter(Boolean).join(' · ');
+    const tip = [Number(d.day) === 0 ? '출국일' : (d.day + '일차'), date ? fmtDate(date, true) : '', d.title || '', d.route || ''].filter(Boolean).join(' · ');
     return '<button type="button" class="sb-day' + (openDay === key ? ' on' : '') + '" data-day="' + esc(key) + '" data-status="' + esc(st) + '" title="' + esc(tip) + '">' +
-      '<span class="sb-day-no"><b>' + esc(badge) + '</b><em>' + esc(dateShort) + '</em></span>' +
-      '<span class="sb-day-main">' +
-        '<span class="sb-day-title">' + esc(d.title || route) + '</span>' +
-        (route ? '<span class="sb-day-route">' + esc(route) + '</span>' : '') +
-        (note ? '<span class="sb-day-note">' + esc(note) + '</span>' : '') +
-      '</span></button>';
+      '<span class="sb-day-badge"><b>' + esc(badge) + '</b><em>' + esc(dateShort) + '</em></span>' +
+      '<span class="sb-day-title">' + esc(d.title || d.route || '') + '</span>' +
+      '</button>';
   }).join('');
   return '<div class="sb-plan">' + head + '<div class="sb-day-list">' + list + '</div>' +
     '<button type="button" class="sb-plan-open" data-open-days="' + esc(it.iso) + '">보드에서 전체 일정 보기 →</button></div>';
@@ -2459,14 +2646,12 @@ function renderSidebar() {
   } else {
     uEl.innerHTML = un.map(x => {
       const nm = countryNameOf(x.iso);
-      const at = String(x.at).slice(0, 10);
       const it = itineraryFor(x.iso);
-      const sub = '사진 ' + x.count + '장' + (/^\d{4}-\d{2}-\d{2}$/.test(at) ? ' · ' + fmtDate(at) + ' 해금' : '') + (it ? ' · 일정 ' + it.days.length + '일' : '');
+      const meta = [it ? it.days.length + '일' : '', '사진 ' + x.count].filter(Boolean).join(' · ');
       return '<button type="button" class="sb-item sb-unlocked" data-iso="' + esc(x.iso) + '" data-unlocked="1" title="' + esc(nm) + (it ? ' 상세 일정 보기' : ' 지구본에서 보기') + '">' +
         '<span class="sb-flag" aria-hidden="true">' + flagOf(x.iso) + '</span>' +
-        '<span class="sb-item-main"><span class="sb-item-name"><span class="sb-name-txt">' + esc(nm) + '</span></span>' +
-        '<span class="sb-item-sub">' + esc(sub) + '</span></span>' +
-        '<span class="sb-item-arrow" aria-hidden="true">›</span></button>';
+        '<span class="sb-u-main"><em class="sb-code">' + esc(x.iso) + '</em><b class="sb-name-txt">' + esc(nm) + '</b>' +
+        '<span class="sb-u-meta">' + esc(meta) + '</span></span></button>';
     }).join('');
   }
   renderPlannedSection();
@@ -4359,37 +4544,113 @@ function dayFormHtml(mode, draft) {
   '</div>';
 }
 
+/* ---- 일정 카드 다이어트 helpers ---- */
+function shortDrive(s) {
+  let t = String(s || '').trim();
+  if (!t || t === '운전 없음') return '';
+  return t.replace(/\(.*?\)/g, '').replace(/약\s*/g, '').replace(/\s+/g, ' ').trim()
+    .replace(/(\d+)\s*시간\s*(\d+)\s*분/g, (m, h, mn) => h + 'h' + (mn === '00' ? '' : mn + 'm'))
+    .replace(/(\d+)\s*시간/g, '$1h')
+    .replace(/(\d+(?:\s*[~-]\s*\d+)?)\s*분/g, (m, n) => n.replace(/\s+/g, '') + 'm')
+    .replace(/\s*·\s*/g, ' · ').trim();
+}
+const DAY_EMOJI_RE = /^(?:[\u2600-\u27BF]|[\uD83C-\uD83E][\uDC00-\uDFFF])/;
+function dayChips(d) {
+  const out = [];
+  const dr = shortDrive(d.drive);
+  if (dr) out.push('🚗 ' + dr);
+  const first = String(d.note || '').split(/\r?\n/).map(x => x.trim()).find(Boolean) || '';
+  if (first && DAY_EMOJI_RE.test(first)) out.push(first);
+  else if (!dr) {
+    const t = String(d.title || '') + ' ' + String(d.route || '');
+    if (/인천|비행|출발|도착|출국|귀국|공항/.test(t)) out.push('✈️ 비행');
+  }
+  return out.slice(0, 3).map(x => x.length > 28 ? x.slice(0, 27) + '…' : x);
+}
+function parseDayNote(note) {
+  const lines = String(note || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  const points = [], links = [];
+  for (const ln of lines) {
+    const urls = ln.match(/https?:\/\/[^\s)]+/g) || [];
+    if (urls.length) {
+      urls.forEach(u => { const c = u.replace(/[.,;]+$/, ''); if (links.indexOf(c) < 0) links.push(c); });
+      const rest = ln.replace(/https?:\/\/[^\s)]+/g, '').replace(/\s{2,}/g, ' ').replace(/^[\s·:–—-]+|[\s·:–—-]+$/g, '').trim();
+      if (rest) points.push(rest);
+    } else points.push(ln);
+  }
+  return { points, links };
+}
+function linkLabel(u) {
+  try {
+    const h = new URL(u).hostname.replace(/^www\./, '');
+    if (h.indexOf('booking.com') >= 0) return 'Booking.com 숙소';
+    if (h.indexOf('google.com') >= 0) return 'Google Flights';
+    if (h.indexOf('spaceshipsrentals') >= 0) return 'Spaceships';
+    if (h.indexOf('jucy') >= 0) return 'JUCY';
+    if (h.indexOf('travellers-autobarn') >= 0) return 'Travellers Autobarn';
+    if (h.indexOf('camplify') >= 0) return 'Camplify';
+    if (h.indexOf('parks.act.gov.au') >= 0) return 'Cotter Campground';
+    if (h.indexOf('nationalparks.nsw.gov.au') >= 0) return 'NSW 국립공원';
+    if (h.indexOf('discoveryholidayparks') >= 0) return 'Lane Cove';
+    if (h.indexOf('visitalburywodonga') >= 0) return '숙소 안내 PDF';
+    if (h.indexOf('vic.gov.au') >= 0) return '빅토리아 캠핑';
+    if (h.indexOf('bellingen.nsw.gov.au') >= 0) return '벨링겐 셔 안내';
+    if (h.indexOf('bellingenshowground') >= 0) return 'Bellingen Showground';
+    if (h.indexOf('mullumbimby') >= 0) return 'Mullumbimby';
+    if (h.indexOf('canungrabushcamping') >= 0) return 'Canungra 캠핑';
+    if (h.indexOf('visitipswich') >= 0) return 'Rosewood Showgrounds';
+    return h;
+  } catch (e) { return '링크'; }
+}
+function dayActButtons(d, i, total) {
+  return '<button type="button" data-day-act="up" data-id="' + esc(d.id) + '" aria-label="순서 위로" title="위로"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+    '<button type="button" data-day-act="down" data-id="' + esc(d.id) + '" aria-label="순서 아래로" title="아래로"' + (i === total - 1 ? ' disabled' : '') + '>↓</button>' +
+    '<button type="button" data-day-act="edit" data-id="' + esc(d.id) + '" aria-label="일정 수정" title="수정">✏️</button>' +
+    '<button type="button" class="day-del" data-day-act="del" data-id="' + esc(d.id) + '" aria-label="일정 삭제" title="삭제">🗑</button>';
+}
+
 function dayCardHtml(d, i, total) {
   const st = d.status || 'planned';
   const editing = !!(dayEditor && dayEditor.mode === 'edit' && dayEditor.id === d.id);
   const open = editing || openDay === d.id;
   const delAsk = dayDeleteId === d.id;
-  return '<article class="card day-card status-' + st + (open ? ' open' : '') + (editing ? ' editing' : '') + '" data-day-id="' + esc(d.id) + '" data-date="' + esc(d.date) + '">' +
+  const chips = dayChips(d);
+  const parsed = parseDayNote(d.note);
+  const noteEditing = noteEditId === d.id;
+  const chipHtml = chips.map(c => '<span class="dchip">' + esc(c) + '</span>').join('');
+  const pointsHtml = parsed.points.length
+    ? parsed.points.map((p, k) => '<div class="day-point' + (k === 0 && DAY_EMOJI_RE.test(p) ? ' lead' : '') + '">' + esc(p) + '</div>').join('')
+    : '<div class="day-point">메모 없음</div>';
+  const linksHtml = parsed.links.length
+    ? '<div class="day-links">' + parsed.links.map(u => '<a class="link-pill" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">🔗 ' + esc(linkLabel(u)) + '</a>').join('') + '</div>'
+    : '';
+  return '<article class="card day-card status-' + st + (open ? ' open' : '') + (editing ? ' editing' : '') + '" data-day-id="' + esc(d.id) + '" data-date="' + esc(d.date) + '" data-status="' + esc(st) + '">' +
     '<div class="day-head" data-toggle="' + esc(d.id) + '">' +
       '<div class="day-no"><b>' + esc(dayBadgeText(d)) + '</b><span>' + shortDate(d.date) + '</span></div>' +
       '<div class="day-main"><h3>' + esc(d.title) + '</h3>' +
-        '<div class="meta">' + (d.route ? '<span>' + esc(d.route) + '</span>' : '') + (d.drive ? '<span class="km">' + esc(d.drive) + '</span>' : '') + '</div></div>' +
-      '<span class="tag ' + st + '">' + STATUS_TEXT[st] + '</span>' +
-    '</div>' +
-    '<div class="day-acts-row">' +
-      '<button type="button" class="day-ins" data-day-act="insert" data-id="' + esc(d.id) + '">＋ 이 아래에 일정 추가</button>' +
-      '<div class="day-acts">' +
-        '<button type="button" data-day-act="up" data-id="' + esc(d.id) + '" aria-label="순서 위로" title="위로"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
-        '<button type="button" data-day-act="down" data-id="' + esc(d.id) + '" aria-label="순서 아래로" title="아래로"' + (i === total - 1 ? ' disabled' : '') + '>↓</button>' +
-        '<button type="button" data-day-act="edit" data-id="' + esc(d.id) + '" aria-label="일정 수정" title="수정">✏️</button>' +
-        '<button type="button" class="day-del" data-day-act="del" data-id="' + esc(d.id) + '" aria-label="일정 삭제" title="삭제">🗑</button>' +
-      '</div>' +
+        (chipHtml ? '<div class="day-chips">' + chipHtml + '</div>' : '') + '</div>' +
+      '<span class="day-status ' + st + '"><i></i>' + STATUS_TEXT[st] + '</span>' +
+      '<span class="day-caret" aria-hidden="true">›</span>' +
+      '<div class="day-hover-acts">' + dayActButtons(d, i, total) + '</div>' +
     '</div>' +
     (delAsk ? '<div class="day-confirm"><p><b>' + esc(d.title) + '</b> 일정을 삭제할까요?<br><span class="tiny muted">삭제하면 총 ' + (total - 1) + '일 일정이 되고 레프트바 목록에서도 빠져요.</span></p>' +
       '<div class="rt-confirm-acts"><button type="button" class="btn gold" data-day-del-yes="' + esc(d.id) + '">삭제</button>' +
       '<button type="button" class="btn ghost" data-day-del-no="1">취소</button></div></div>' : '') +
     '<div class="day-body">' +
       (editing && dayEditor ? dayFormHtml('edit', dayEditor.draft) :
-        '<textarea class="note-area" data-note="' + esc(d.id) + '" placeholder="메모 · 예약번호 · 들를 곳">' + esc(d.note) + '</textarea>' +
-        '<div class="seg" data-seg="' + esc(d.id) + '">' +
-          ['planned', 'booked', 'done'].map(v => '<button type="button" data-v="' + v + '" class="' + (st === v ? 'on' : '') + '">' + STATUS_TEXT[v] + '</button>').join('') +
-        '</div>' +
-        '<p class="tiny muted" style="margin:9px 0 0">' + fmtDate(d.date, true) + ' · 남편/아내 함께 수정돼요</p>') +
+        '<div class="day-points">' + pointsHtml + '</div>' + linksHtml +
+        (noteEditing
+          ? '<div class="day-note-edit"><textarea class="note-area" data-note="' + esc(d.id) + '" placeholder="메모 · 예약번호 · 들를 곳">' + esc(d.note) + '</textarea>' +
+            '<div class="day-note-acts"><button type="button" class="btn gold" data-note-save="' + esc(d.id) + '">저장</button><button type="button" class="btn ghost" data-note-cancel="1">취소</button></div></div>'
+          : '<div class="day-body-foot">' +
+              '<div class="seg" data-seg="' + esc(d.id) + '">' +
+                ['planned', 'booked', 'done'].map(v => '<button type="button" data-v="' + v + '" class="' + (st === v ? 'on' : '') + '">' + STATUS_TEXT[v] + '</button>').join('') +
+              '</div>' +
+              '<div class="day-body-acts">' +
+                '<button type="button" class="day-tool-btn" data-note-edit="' + esc(d.id) + '">메모 편집</button>' +
+                '<div class="day-m-acts">' + dayActButtons(d, i, total) + '</div>' +
+              '</div>' +
+            '</div>')) +
     '</div></article>';
 }
 
@@ -4401,10 +4662,14 @@ function renderDaysPanel() {
   const counts = { planned: 0, booked: 0, done: 0 };
   days.forEach(d => { const k = d.status || 'planned'; counts[k] = (counts[k] || 0) + 1; });
   updateDayTabLabel();
-  const addBtn = '<button type="button" class="btn soft day-addbtn" data-day-add="end">＋ 일정 추가</button>';
-  const resetBtn = '<button type="button" class="btn ghost day-resetbtn" data-day-reset="1">↺ 기본 일정 초기화</button>';
+  const addBtn = '<button type="button" class="day-tool-add" data-day-add="end">＋ 일정 추가</button>';
+  const resetBtn = '<button type="button" class="day-tool-reset" data-day-reset="1" title="기본 일정 초기화">↺ 초기화</button>';
+  const summary = '<div class="day-summary"><span class="ds-item"><i>✈️</i>3/25 인천 → 멜버른</span><span class="ds-sep">·</span>' +
+    '<span class="ds-item"><i>🚐</i>3/27~4/7 캠핑카</span><span class="ds-sep">·</span>' +
+    '<span class="ds-item"><i>✈️</i>4/8 브리즈번 → 인천</span></div>';
   const tools = '<div class="day-tools">' +
-    '<div class="day-tools-sum"><b>전체 ' + total + '일 일정</b><span class="tiny muted">예정 ' + (counts.planned || 0) + ' · 예약 ' + (counts.booked || 0) + ' · 완료 ' + (counts.done || 0) + ' · 직접 추가·수정할 수 있어요</span></div>' +
+    '<div class="day-tools-sum"><b>' + total + '일 일정</b><span class="day-counts">' +
+      '<em class="planned">예정 ' + (counts.planned || 0) + '</em><em class="booked">예약 ' + (counts.booked || 0) + '</em><em class="done">완료 ' + (counts.done || 0) + '</em></span></div>' +
     '<div class="day-tools-act">' + addBtn + resetBtn + '</div></div>';
   const resetBox = dayResetConfirm ? '<div class="day-confirm day-reset-confirm"><p>기본 멜버른 시작 일정으로 되돌릴까요?<br><span class="tiny muted">지금 추가·수정·삭제한 일정은 사라져요.</span></p>' +
     '<div class="rt-confirm-acts"><button type="button" class="btn gold" data-day-reset-yes="1">초기화</button><button type="button" class="btn ghost" data-day-reset-no="1">취소</button></div></div>' : '';
@@ -4415,22 +4680,25 @@ function renderDaysPanel() {
     if (dayEditor && dayEditor.mode === 'add' && dayEditor.at === i + 1) {
       listHtml += '<div class="card day-new">' + dayFormHtml('add', dayEditor.draft) + '</div>';
     }
+    if (i < total - 1) {
+      listHtml += '<div class="day-gap"><button type="button" class="day-gap-btn" data-day-act="insert" data-id="' + esc(d.id) + '" aria-label="이 아래에 일정 추가" title="이 아래에 일정 추가">＋</button></div>';
+    }
   });
   if (!days.length) listHtml = '<div class="empty">등록된 일정이 없어요. ＋ 일정 추가로 첫 일정을 넣어 보세요.</div>';
+  else listHtml += '<button type="button" class="day-add-end" data-day-add="end">＋ 일정 추가</button>';
 
   panel.innerHTML =
-    '<div class="flight-strip"><span class="ico">✈️</span><div>' +
-      '<b>3/25(목) 16:15 인천 → 3/26(금) 09:45 멜버른 (중국남방 · 광저우 1h45 경유)</b><br>' +
-      '<span class="tiny muted">귀국 4/8(목) 11:10 브리즈번 → 20:00 인천 젯스타 직항 · 캠핑카 3/27 멜버른 픽업 → 4/7 브리즈번 반납(12일)</span>' +
-    '</div></div>' +
-    tools + resetBox +
-    listHtml +
-    '<div class="day-tools day-tools-bottom"><div class="day-tools-sum"><b>총 ' + total + '일 일정</b></div><div class="day-tools-act">' + addBtn + resetBtn + '</div></div>' +
-    '<div class="card tape" style="margin-top:0">' +
-      '<div class="card-head"><h2>💰 가성비 포인트</h2><span class="hint">2인 약 419~490만 원</span></div>' +
-      '<div class="opt on"><h4><span>멜버른 시작 → 브리즈번 아웃 · 약 419~490만 원</span><span class="rec">1인 약 210~245만 원</span></h4>' +
-        '<p>최저가 항공(중국남방 3/25 멜버른 인 + 젯스타 4/8 브리즈번 아웃 직항 175~188만) + 편도 캠핑카 Spaceships Alpha Budget 12일(편도수수료 0, 부분면책 포함 115~130만) + 합법 무료·초저가 캠프 11박(22~29만, 합계 A$257.34) + 마트 취사 식비(30~44만) + 멜버른·브리즈번 최저가 숙소 2박(17~21만).</p></div>' +
-      '<p class="tiny muted" style="margin:8px 0 0;line-height:1.6">원칙: 무료로 합법이면 무료로, 샤워·전기·물이 필요한 날만 저가 쇼그라운드·국립공원 캠프. 바이런 셔·시드니 도심·브리즈번 시내 차박은 불법이에요. 알버리 쇼그라운드는 3/25~29 행사로 폐쇄, 베탕가 Recreation Reserve(A$10)를 활용해요.</p>' +
+    summary + tools + resetBox + listHtml +
+    '<div class="card day-glance">' +
+      '<div class="card-head"><h2>예산 한눈에</h2><span class="hint">2인 약 419~490만 원</span></div>' +
+      '<div class="glance-grid">' +
+        '<div><span>항공</span><b>175~188만</b></div>' +
+        '<div><span>캠핑카 12일</span><b>115~130만</b></div>' +
+        '<div><span>유류</span><b>45~53만</b></div>' +
+        '<div><span>캠프 11박</span><b>22~29만</b></div>' +
+        '<div><span>식비·숙소·기타</span><b>62~90만</b></div>' +
+        '<div><span>1인 약</span><b>210~245만</b></div>' +
+      '</div>' +
     '</div>';
 
   panel.oninput = e => {
@@ -4439,7 +4707,7 @@ function renderDaysPanel() {
   };
 
   $$('#panel-days [data-day-add]').forEach(b => { b.onclick = () => openDayAdd(total); });
-  $$('#panel-days [data-day-reset]').forEach(b => { b.onclick = () => { dayResetConfirm = true; dayEditor = null; dayDeleteId = ''; renderDaysPanel(); }; });
+  $$('#panel-days [data-day-reset]').forEach(b => { b.onclick = () => { dayResetConfirm = true; dayEditor = null; dayDeleteId = ''; noteEditId = ''; renderDaysPanel(); }; });
   $$('#panel-days [data-day-reset-no]').forEach(b => { b.onclick = () => { dayResetConfirm = false; renderDaysPanel(); }; });
   $$('#panel-days [data-day-reset-yes]').forEach(b => { b.onclick = resetDaysConfirm; });
   $$('#panel-days [data-day-act]').forEach(b => { b.onclick = (e) => { e.stopPropagation(); dayCardAction(b.dataset.dayAct, b.dataset.id); }; });
@@ -4448,29 +4716,51 @@ function renderDaysPanel() {
   $$('#panel-days [data-df-save]').forEach(b => { b.onclick = saveDayForm; });
   $$('#panel-days [data-df-cancel]').forEach(b => { b.onclick = () => { dayEditor = null; renderDaysPanel(); }; });
 
+  $$('#panel-days [data-note-edit]').forEach(b => {
+    b.onclick = (e) => {
+      e.stopPropagation();
+      noteEditId = b.dataset.noteEdit;
+      openDay = b.dataset.noteEdit;
+      renderDaysPanel();
+      window.setTimeout(() => {
+        const ta = $('#panel-days [data-note]');
+        if (ta) { try { ta.focus({ preventScroll: true }); } catch (err) { ta.focus(); } }
+      }, 50);
+    };
+  });
+  $$('#panel-days [data-note-cancel]').forEach(b => { b.onclick = () => { noteEditId = ''; renderDaysPanel(); }; });
+  $$('#panel-days [data-note-save]').forEach(b => {
+    b.onclick = async () => {
+      const ta = $('#panel-days [data-note]');
+      if (!ta) return;
+      const id = b.dataset.noteSave;
+      b.disabled = true;
+      try {
+        await jsonPatch('days/' + encodeURIComponent(id), { note: ta.value });
+        const d = daysList().find(x => x.id === id);
+        if (d) d.note = ta.value;
+        noteEditId = '';
+        renderDaysPanel();
+        renderPlannedSection();
+        toast('메모 저장됨');
+      } catch (err) { b.disabled = false; toast('저장 실패'); }
+    };
+  });
+
   $$('#panel-days [data-toggle]').forEach(el => {
     el.onclick = () => {
       const id = el.dataset.toggle;
       if (dayEditor && dayEditor.mode === 'edit' && dayEditor.id === id) return; /* 편집 중인 카드는 접지 않는다 */
+      if (noteEditId && noteEditId !== id) { noteEditId = ''; openDay = id; renderDaysPanel(); return; }
       openDay = (openDay === id) ? null : id;
+      if (!openDay) noteEditId = '';
       $$('#panel-days .day-card').forEach(c => c.classList.toggle('open', !!openDay && c.dataset.dayId === openDay));
-    };
-  });
-  $$('#panel-days [data-note]').forEach(t => {
-    t.onchange = async () => {
-      const id = t.dataset.note;
-      try {
-        await jsonPatch('days/' + encodeURIComponent(id), { note: t.value });
-        const d = daysList().find(x => x.id === id);
-        if (d) d.note = t.value;
-        renderPlannedSection();
-        toast('메모 저장됨');
-      } catch (e) { toast('저장 실패'); }
     };
   });
   $$('#panel-days [data-seg]').forEach(seg => {
     seg.querySelectorAll('button').forEach(b => {
-      b.onclick = async () => {
+      b.onclick = async (e) => {
+        e.stopPropagation();
         const id = seg.dataset.seg, v = b.dataset.v;
         try {
           await jsonPatch('days/' + encodeURIComponent(id), { status: v });
@@ -4479,7 +4769,7 @@ function renderDaysPanel() {
           renderDaysPanel();
           renderPlannedSection();
           toast('일정 상태: ' + STATUS_TEXT[v]);
-        } catch (e) { toast('저장 실패'); }
+        } catch (err) { toast('저장 실패'); }
       };
     });
   });
@@ -4664,21 +4954,21 @@ function renderPlanPanel() {
   const veh = (S.settings && S.settings.campervan_class) || 'van';
   const rate = parseFloat((S.settings && S.settings.aud_rate) || '870.28') || 870.28;
   const vehicles = [
-    { id: 'van', ic: '🚐', t: '소형밴 (2인)', pr: '약 115~130만 원', d: 'Spaceships Alpha Budget 편도 12일 A$966 + 부분면책 A$360 = A$1,326(약 115만) · 완전면책 $40/일 A$1,446(약 126만) — 가성비 1순위 · 무제한 km · 편도수수료 0', r: '115~130만', rec: true },
-    { id: 'hitop', ic: '🚌', t: '하이탑 (2인)', pr: '약 126~165만 원', d: 'Spaceships Beta Standard 12일 A$91/일 = A$1,092 + 부분면책 A$360 = A$1,452(약 126만) · JUCY 2 Berth Coaster 등 — 서서 생활 원하면', r: '126~165만' },
-    { id: 'motor', ic: '🚍', t: '모터홈', pr: '별도 견적', d: '화장실·샤워 포함 — 이번 가성비 예산(약 419~490만)에는 미포함', r: '' }
+    { id: 'van', ic: '🚐', t: '소형밴 (2인)', pr: '약 115~130만 원', d: 'Spaceships Alpha Budget 12일 + 부분면책 = 약 115만 · 편도수수료 0 · 무제한 km · 완전면책 약 126만', r: '115~130만', rec: true },
+    { id: 'hitop', ic: '🚌', t: '하이탑 (2인)', pr: '약 126~165만 원', d: 'Spaceships Beta Standard 12일 + 부분면책 약 126만 · JUCY 2 Berth 등', r: '126~165만' },
+    { id: 'motor', ic: '🚍', t: '모터홈', pr: '별도 견적', d: '화장실·샤워 포함 · 이번 예산 미포함', r: '' }
   ];
   const campLinks = [
-    { ic: '🚐', t: 'Spaceships', tag: '1순위', sub: '편도수수료 0 · 멜버른 3/27 13:00 → 브리즈번 4/7 15:00(12일) · Alpha Budget A$966 + 부분면책 A$360 = A$1,326(약 115만) · 24시간 컨택리스 픽업 · 무제한 km',
+    { ic: '🚐', t: 'Spaceships', tag: '1순위', sub: '편도수수료 0 · 3/27 멜버른 13:00 → 4/7 브리즈번 15:00 · Alpha Budget + 부분면책 약 115만 · 무제한 km',
       href: 'https://drive.spaceshipsrentals.com.au/', go: '견적·예약 →',
       extra: [{ t: '멜버른 지점', href: 'https://spaceshipsrentals.com.au/locations/melbourne' }, { t: '브리즈번 지점', href: 'https://spaceshipsrentals.com.au/locations/brisbane' }] },
-    { ic: '🚐', t: 'JUCY', tag: '2순위', sub: '편도 가능(선택 지점 · 편도 수수료는 견적에 표시 · 승인 조건) · 멜버른 공항 지점 주말 9~14시 영업 · Chill\'d Cloudbreak 등 2인 밴',
+    { ic: '🚐', t: 'JUCY', tag: '2순위', sub: '편도 가능(수수료 별도) · 멜버른 공항 주말 9~14시 · 2인 밴',
       href: 'https://www.jucy.com/au/en', go: '견적 →',
       extra: [{ t: '멜버른 지점', href: 'https://www.jucy.com/au/en/locations/au-locations/melbourne-airport' }, { t: '브리즈번 지점', href: 'https://www.jucy.com/au/en/locations/au-locations/brisbane-airport' }] },
-    { ic: '🚐', t: 'Travellers Autobarn', tag: '편도 수수료 변동', sub: '편도 최소 10~35일 · 수수료는 지역·시즌·기간별로 견적에 포함(동해안 28일 초과 시 면제) · 멜버른 Tullamarine·브리즈번 Hendra · 12일 편도 견적 확인 필요',
+    { ic: '🚐', t: 'Travellers Autobarn', tag: '편도 수수료 변동', sub: '편도 최소 10~35일 · 수수료는 견적 확인 · 멜버른·브리즈번',
       href: 'https://www.travellers-autobarn.com.au/campervan-rental-australia/campervan-hire-melbourne', go: '보기 →',
       extra: [{ t: '브리즈번 지점', href: 'https://www.travellers-autobarn.com.au/campervan-rental-australia/campervan-hire-brisbane' }] },
-    { ic: '🔎', t: 'Camplify', tag: '중개(오너별)', sub: '개인 소유 캠퍼밴 · 편도는 오너 동의 시에만(도시 간 이전비 대략 A$350~450 · 보통 최소 14일) — 메시지로 확인 필요',
+    { ic: '🔎', t: 'Camplify', tag: '중개(오너별)', sub: '개인 소유 캠퍼밴 · 편도는 오너 동의 시(A$350~450)',
       href: 'https://www.camplify.com.au/rv-hire/vic/melbourne', go: '보기 →',
       extra: [{ t: '편도 안내', href: 'https://www.camplify.com.au/blog/one-way-campervan-hire-australia' }] }
   ];
@@ -4693,19 +4983,19 @@ function renderPlanPanel() {
 
   panel.innerHTML =
     '<div class="card tape">' +
-      '<div class="card-head"><h2>✈️ 항공권 (멜버른 인 · 브리즈번 아웃)</h2><span class="hint">2026-12-18 실조회 · 2인 · 환율 1 AUD = 870.28원</span></div>' +
-      '<div class="opt on"><h4><span>중국남방 3/25 인천→멜버른 + 젯스타 4/8 브리즈번→인천 직항</span><span class="rec">최저가</span></h4>' +
-        '<p>3/25(목) 16:15 인천 → 광저우 19:15 (1시간 45분 경유) → 21:00 → <b>3/26(금) 09:45 멜버른</b> (중국남방 · 위탁수하물 포함)<br>' +
-        '4/8(목) <b>11:10 브리즈번 → 20:00 인천</b> (젯스타 직항 · 스타터 요금)<br>' +
-        '2인 <b>₩1,682,296</b> + 젯스타 20kg 2인 약 12~17만 → <b>약 175~188만 원</b></p></div>' +
-      '<div class="opt"><h4><span>중국남방 단일 다구간 (4/8 23:00 → 4/9 13:35 인천)</span><span class="rec">대안</span></h4>' +
-        '<p>3/25 16:15 인천 → 3/26 09:45 멜버른 / 4/8 23:00 브리즈번 → 4/9 13:35 인천 (광저우 경유) · 2인 <b>₩1,875,200</b> · 위탁 포함 · 귀국이 하루 늦음</p></div>' +
-      '<div class="opt"><h4><span>젯스타 전구간 (3/25 인천→시드니 11시간 50분 경유→3/26 23:30 멜버른)</span><span class="rec">최저가·비추천</span></h4>' +
-        '<p>2인 <b>₩1,537,626</b> + 수하물 · 23시간 40분 소요에 자정 도착이라 일정상 비추천</p></div>' +
-      '<p class="tiny muted" style="margin:10px 0 0;line-height:1.6">참고: 멜버른 왕복 동방항공(3/25~4/8)은 1인 ₩801,401(2인 약 ₩160만)이지만 브리즈번에서 멜버른으로 국내선·장거리 귀환이 필요해 브리즈번 아웃 조합이 총액·동선에서 유리해요. 남방+젯스타는 각 구간 별도 발권이라 수하물 규정을 예약 시 확인하세요. 젯스타 20kg는 온라인 사전 결제(공항 현장은 1인 A$170).</p>' +
+      '<div class="card-head"><h2>✈️ 항공권</h2><span class="hint">2인 · 2026-12-18 조회 · 1 AUD = 870.28원</span></div>' +
+      '<div class="opt on"><h4><span>중국남방 + 젯스타 (추천)</span><span class="rec">최저가</span></h4>' +
+        '<p>3/25 16:15 인천 → <b>3/26 09:45 멜버른</b> (광저우 1h45 경유 · 위탁 포함)<br>' +
+        '4/8 <b>11:10 브리즈번 → 20:00 인천</b> (젯스타 직항)<br>' +
+        '2인 <b>₩1,682,296</b> + 젯스타 20kg 12~17만 → <b>약 175~188만 원</b></p></div>' +
+      '<div class="opt"><h4><span>중국남방 다구간 · 4/9 13:35 귀국</span><span class="rec">대안</span></h4>' +
+        '<p>4/8 23:00 브리즈번 → 4/9 13:35 인천 · 2인 <b>₩1,875,200</b> · 위탁 포함 · 하루 늦음</p></div>' +
+      '<div class="opt"><h4><span>젯스타 전구간 · 23시간 40분</span><span class="rec">비추천</span></h4>' +
+        '<p>2인 <b>₩1,537,626</b> + 수하물 · 자정 도착</p></div>' +
+      '<p class="tiny muted" style="margin:10px 0 0;line-height:1.6">각 구간 별도 발권 · 젯스타 20kg는 온라인 사전 결제(공항 현장 1인 A$170)</p>' +
     '</div>' +
     '<div class="card">' +
-      '<div class="card-head"><h2>🚐 캠핑카 등급</h2><span class="hint">3/27 멜버른 픽업 → 4/7 브리즈번 반납 (11박·12일)</span></div>' +
+      '<div class="card-head"><h2>🚐 캠핑카 등급</h2><span class="hint">3/27 픽업 → 4/7 반납 · 12일</span></div>' +
       vehicles.map(v => '<div class="veh ' + (veh === v.id ? 'on' : '') + '" data-veh="' + v.id + '">' +
         '<div class="ic">' + v.ic + '</div><div class="tx"><h4>' + v.t + (v.rec ? ' <span class="rec">추천</span>' : '') + '</h4>' +
         '<p>' + v.d + '</p></div><span class="pr">' + v.pr + '</span></div>').join('') +
@@ -4713,21 +5003,21 @@ function renderPlanPanel() {
     '<div class="card tape">' +
       '<div class="card-head"><h2>🔗 캠핑카 업체 바로가기</h2><span class="hint">새 창으로 열림</span></div>' +
       '<div class="lnk-list">' + campLinks.map(linkCard).join('') + '</div>' +
-      '<p class="tiny muted" style="margin:10px 0 0;line-height:1.6">견적 조건: 멜버른 → 브리즈번 편도, 2027-03-27(토) 13:00 픽업 → 04-07(수) 15:00 반납(12일), 2인, 2026-12-18 조회. Spaceships는 편도수수료 0(공식 FAQ), JUCY·Travellers Autobarn·Camplify는 편도 수수료 별도 표기.</p>' +
+      '<p class="tiny muted" style="margin:10px 0 0;line-height:1.6">조건: 멜버른 → 브리즈번 편도 · 3/27 13:00 → 4/7 15:00 (12일) · 2인 · 2026-12-18 조회</p>' +
     '</div>' +
     '<div class="card">' +
-      '<div class="card-head"><h2>🏨 최저가 숙소 2박 (3/26 멜버른 · 4/7 브리즈번)</h2><span class="hint">2인 1박 · 17~21만 원</span></div>' +
+      '<div class="card-head"><h2>🏨 숙소 2박</h2><span class="hint">3/26 멜버른 · 4/7 브리즈번 · 17~21만 원</span></div>' +
       '<div class="lnk-list">' +
         '<a class="lnk" href="' + esc(bookingMelUrl) + '" target="_blank" rel="noopener noreferrer">' +
         '<span class="lnk-ic">🛏️</span>' +
-        '<span class="lnk-tx"><b>3/26 멜버른 Booking.com · 2인 · 요금순<em>추천</em></b><span>Maruve Guesthouse(공항 12분 · 전용욕실 · 7.4) ₩85,605 / City Square Motel(CBD) ₩94,662 / Queen Victoria Hostel(7.2) ₩97,278 / Summer place(9.0 · 공항권) ₩93,387</span></span>' +
+        '<span class="lnk-tx"><b>3/26 멜버른 · 요금순<em>추천</em></b><span>Maruve ₩85,605(공항 12분 · 7.4) · City Square ₩94,662 · Queen Victoria ₩97,278 · Summer place ₩93,387</span></span>' +
         '<span class="lnk-go">검색 열기 →</span></a>' +
         '<a class="lnk" href="' + esc(bookingUrl) + '" target="_blank" rel="noopener noreferrer">' +
         '<span class="lnk-ic">🛏️</span>' +
-        '<span class="lnk-tx"><b>4/7 브리즈번 Booking.com · 2인 · 요금순<em>추천</em></b><span>Airway Motel(애스컷 · 공항·이글팜 10분) ₩87,827 · 7.3 / K2 Brisbane ₩90,352(8.0) / Budget Hotel ₩84,654(최저가)</span></span>' +
+        '<span class="lnk-tx"><b>4/7 브리즈번 · 요금순<em>추천</em></b><span>Airway Motel ₩87,827(공항·이글팜 10분 · 7.3) · K2 ₩90,352 · Budget Hotel ₩84,654</span></span>' +
         '<span class="lnk-go">검색 열기 →</span></a>' +
       '</div>' +
-      '<p class="tiny muted" style="margin:8px 0 0;line-height:1.6">2026-12-18 Booking.com 조회(세금 포함·KRW) 기준. 가격은 변동될 수 있고 보증금·결제 조건은 예약 단계에서 확인하세요. 3/26은 성금요일(부활절 연휴).</p>' +
+      '<p class="tiny muted" style="margin:8px 0 0;line-height:1.6">2026-12-18 Booking.com 조회 · 세금 포함 · 가격 변동 가능 · 3/26 성금요일</p>' +
     '</div>' +
     '<div class="card tape">' +
       '<div class="card-head"><h2>💰 2인 예산</h2><span class="hint">금액을 눌러 수정</span></div>' +
@@ -4739,7 +5029,7 @@ function renderPlanPanel() {
         '<div style="text-align:right"><span>1인 약</span><br><b id="budgetPer" style="font-size:15px">' + KRW(total / 2) + '</b></div></div>' +
       '<div class="rate-row">AU$ <input id="audInput" class="mono" inputmode="numeric" placeholder="100"> → ' +
         '<b id="audOut">0원</b><span class="tiny">(1 AUD ≈ ' + rate + '원)</span></div>' +
-      '<p class="tiny muted" style="margin:10px 0 0;line-height:1.6">기준 <b>약 419~490만 원</b>(1인 약 210~245만 원) · 항공 175~188 + 캠핑카 115~130 + 유류 45~53 + 캠프 22~29 + 식비 30~44 + 호텔 17~21 + 기타 15~25. 항목별 범위는 메모에 적혀 있어요.</p>' +
+      '<p class="tiny muted" style="margin:10px 0 0;line-height:1.6">기준 <b>약 419~490만 원</b> (1인 210~245만) · 항공 175~188 + 캠핑카 115~130 + 유류 45~53 + 캠프 22~29 + 식비 30~44 + 호텔 17~21 + 기타 15~25</p>' +
     '</div>';
 
   $$('#panel-plan [data-veh]').forEach(el => {
@@ -4805,27 +5095,23 @@ function renderPrepPanel() {
     '</div>' +
     '<div class="card">' +
       '<div class="card-head"><h2>👫 아내와 함께 쓰기</h2></div>' +
-      '<p class="tiny muted" style="margin:0 0 10px;line-height:1.65">' +
-        '이 보드는 둘이 같이 고칠 수 있어요. 화면 위 <b>⋯ 메뉴 → 공유</b>에서 <b>함께 사용 초대</b>를 고르면,' +
-        '아내분이 받은 초대를 수락한 뒤 같은 사진과 일정을 보고 함께 올릴 수 있습니다.</p>' +
-      '<ol class="tiny muted" style="margin:0;padding-left:18px;line-height:1.9">' +
-        '<li>오른쪽 위 <b>⋯</b> → <b>공유</b></li>' +
-        '<li><b>함께 사용 초대</b> 선택 → 아내분께 초대 보내기</li>' +
-        '<li>수락하면 두 사람이 같은 보드를 봅니다</li>' +
+      '<p class="tiny muted" style="margin:0 0 8px;line-height:1.6">화면 위 <b>⋯ → 공유</b>에서 <b>함께 사용 초대</b>를 고르면 둘이 같은 보드를 고칩니다.</p>' +
+      '<ol class="tiny muted" style="margin:0;padding-left:18px;line-height:1.8">' +
+        '<li><b>⋯</b> → <b>공유</b></li>' +
+        '<li><b>함께 사용 초대</b> → 아내분께 보내기</li>' +
+        '<li>수락하면 같은 일정·사진을 함께 봅니다</li>' +
       '</ol>' +
-      '<p class="tiny muted" style="margin:10px 0 0;line-height:1.6">보기만 보여주고 싶으면 <b>보기 전용 링크</b>를 켜면 됩니다(그 링크에서는 저장은 안 됩니다).</p>' +
+      '<p class="tiny muted" style="margin:8px 0 0;line-height:1.6">보기 전용 링크는 저장 없이 보여주기만 합니다.</p>' +
     '</div>' +
     '<div class="card tight">' +
-      '<p class="tiny muted" style="margin:0;line-height:1.7">' +
-        '🌏 나라 해금은 사진으로 합니다. 사진의 GPS로 그 나라가 지구본에서 열리고, 여권 스탬프가 찍혀요.<br>' +
-        '일정·예산·준비물은 둘이 같은 값을 보고, 사진은 올린 사람이 표시됩니다.' +
+      '<p class="tiny muted" style="margin:0;line-height:1.65">' +
+        '🌏 사진 GPS로 나라가 지구본에서 열리고, 일정·예산·준비물은 둘이 같은 값을 봅니다.' +
       '</p>' +
     '</div>' +
     '<div class="card">' +
-      '<div class="card-head"><h2>↺ 기본 세트 관리</h2><span class="hint">멜버른 시작 · 3/25~4/8</span></div>' +
-      '<p class="tiny muted" style="margin:0 0 10px;line-height:1.65">' +
-        '처음 만든 <b>멜버른 시작 → 브리즈번 아웃</b> 기본 세트(루트·일정·예산·준비물·여행기간)를 한 번에 되돌립니다. ' +
-        '올린 사진은 그대로 유지돼요.</p>' +
+      '<div class="card-head"><h2>↺ 기본 세트 초기화</h2><span class="hint">멜버른 시작 · 3/25~4/8</span></div>' +
+      '<p class="tiny muted" style="margin:0 0 10px;line-height:1.6">' +
+        '멜버른 시작 → 브리즈번 아웃 기본 세트(루트·일정·예산·준비물)로 되돌립니다. 사진은 유지돼요.</p>' +
       (prepResetConfirm
         ? '<div class="day-confirm prep-reset-confirm">' +
             '<p>멜버른 시작 기본 세트(루트·일정·예산·준비물)로 초기화할까요? 올린 사진은 유지됩니다.<br>' +
