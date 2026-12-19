@@ -922,6 +922,9 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 .glance-grid span{font-size:10.5px;font-weight:600;color:var(--ink-3)}
 .glance-grid b{font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
 
+@media (min-width:1200px){
+  #panel-days,#panel-route,#panel-plan,#panel-prep{max-width:1080px;margin-left:auto;margin-right:auto}
+}
 /* tidy for other tabs */
 .opt{border-radius:12px;padding:12px 13px}
 .opt p{font-size:12px;line-height:1.55}
@@ -2565,11 +2568,11 @@ function itineraryHtml(it) {
   if (dd) sub += (sub ? ' · ' : '') + dd;
   if (!sub) sub = days.length + '일 일정';
   const nm = it.name || countryNameOf(it.iso);
+  const code = (it.code || it.iso) === 'AUS' ? 'AU' : String(it.code || it.iso || '');
   const head =
     '<div class="sb-plan-head">' +
-      '<span class="sb-plan-flag" aria-hidden="true">' + flagOf(it.iso) + '</span>' +
       '<span class="sb-plan-tx">' +
-        '<b><em class="sb-plan-code">' + esc(it.code || it.iso) + '</em><span class="sb-name-txt">' + esc(nm) + '</span><em>' + days.length + '일</em></b>' +
+        '<b><em class="sb-plan-code">' + esc(code) + '</em><span class="sb-name-txt">' + esc(nm) + '</span><em>' + days.length + '일</em></b>' +
         '<span>' + esc(sub) + '</span>' +
       '</span>' +
     '</div>';
@@ -2648,9 +2651,9 @@ function renderSidebar() {
       const nm = countryNameOf(x.iso);
       const it = itineraryFor(x.iso);
       const meta = [it ? it.days.length + '일' : '', '사진 ' + x.count].filter(Boolean).join(' · ');
+      const code = x.iso === 'AUS' ? 'AU' : String(x.iso || '');
       return '<button type="button" class="sb-item sb-unlocked" data-iso="' + esc(x.iso) + '" data-unlocked="1" title="' + esc(nm) + (it ? ' 상세 일정 보기' : ' 지구본에서 보기') + '">' +
-        '<span class="sb-flag" aria-hidden="true">' + flagOf(x.iso) + '</span>' +
-        '<span class="sb-u-main"><em class="sb-code">' + esc(x.iso) + '</em><b class="sb-name-txt">' + esc(nm) + '</b>' +
+        '<span class="sb-u-main"><em class="sb-code">' + esc(code) + '</em><b class="sb-name-txt">' + esc(nm) + '</b>' +
         '<span class="sb-u-meta">' + esc(meta) + '</span></span></button>';
     }).join('');
   }
@@ -4565,7 +4568,7 @@ function dayChips(d) {
     const t = String(d.title || '') + ' ' + String(d.route || '');
     if (/인천|비행|출발|도착|출국|귀국|공항/.test(t)) out.push('✈️ 비행');
   }
-  return out.slice(0, 3).map(x => x.length > 28 ? x.slice(0, 27) + '…' : x);
+  return out.slice(0, 3);
 }
 function parseDayNote(note) {
   const lines = String(note || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
@@ -4617,10 +4620,13 @@ function dayCardHtml(d, i, total) {
   const chips = dayChips(d);
   const parsed = parseDayNote(d.note);
   const noteEditing = noteEditId === d.id;
-  const chipHtml = chips.map(c => '<span class="dchip">' + esc(c) + '</span>').join('');
-  const pointsHtml = parsed.points.length
-    ? parsed.points.map((p, k) => '<div class="day-point' + (k === 0 && DAY_EMOJI_RE.test(p) ? ' lead' : '') + '">' + esc(p) + '</div>').join('')
-    : '<div class="day-point">메모 없음</div>';
+  const noteFirst = String(d.note || '').split(/\r?\n/).map(x => x.trim()).find(Boolean) || '';
+  const skipLead = !!(noteFirst && DAY_EMOJI_RE.test(noteFirst) && parsed.points[0] === noteFirst);
+  const bodyPoints = skipLead ? parsed.points.slice(1) : parsed.points;
+  const chipHtml = chips.map(c => '<span class="dchip">' + esc(c.length > 30 ? c.slice(0, 29) + '…' : c) + '</span>').join('');
+  const pointsHtml = bodyPoints.length
+    ? bodyPoints.map((p, k) => '<div class="day-point' + (skipLead && k === 0 ? ' lead' : '') + '">' + esc(p) + '</div>').join('')
+    : (parsed.points.length ? '' : '<div class="day-point">메모가 없어요 · 아래 메모 편집으로 추가할 수 있어요</div>');
   const linksHtml = parsed.links.length
     ? '<div class="day-links">' + parsed.links.map(u => '<a class="link-pill" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">🔗 ' + esc(linkLabel(u)) + '</a>').join('') + '</div>'
     : '';
