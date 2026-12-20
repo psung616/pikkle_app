@@ -164,6 +164,7 @@ main{max-width:920px;margin:0 auto;padding:16px 14px calc(56px + env(safe-area-i
 .b-note span{color:var(--ink2);min-width:0}
 .b-note.warn{background:var(--amber-soft)}
 .b-note.warn b{color:var(--amber)}
+.b-value span.b-warn-line{color:var(--amber);font-weight:700;margin-top:4px}
 
 /* day jump */
 .dayjump{display:flex;gap:7px;overflow-x:auto;padding:16px 2px 4px;scrollbar-width:none}
@@ -436,7 +437,7 @@ main{max-width:920px;margin:0 auto;padding:16px 14px calc(56px + env(safe-area-i
         </div>
         <div class="b-cell">
           <div class="b-label">객실</div>
-          <div class="b-value"><b>패밀리 스위트 · 금연</b><span>성인 2인 기준 · 식사 불포함</span></div>
+          <div class="b-value"><b>패밀리 스위트 · 금연</b><span>성인 2인 기준 · 식사 불포함</span><span class="b-warn-line">조식 필수 이용 — 예약에 불포함이므로 프런트/현장에서 조식 추가 결제</span></div>
         </div>
         <div class="b-cell">
           <div class="b-label">결제</div>
@@ -554,8 +555,9 @@ var DAYS = [
     ]
   },
   {
-    id:'d2', no:2, date:'12-27', wd:'일', area:'정선 화암면 · 태백', theme:'태백산 유일사(오전) · 화선식당 · 화암동굴 · 강원랜드',
+    id:'d2', no:2, date:'12-27', wd:'일', area:'정선 화암면 · 태백', theme:'호텔 조식 · 태백산 유일사(오전) · 화선식당 · 화암동굴 · 강원랜드',
     items:[
+      {id:'d2-breakfast', time:'오전', kind:'food', title:'정선메이플관광호텔 조식', chips:['현장 추가','산행 전 든든히 식사','이후 07:30–08:00 태백산 출발'], note:'예약에 조식이 불포함(식사 불포함) — 프런트/현장에서 조식 추가 결제 후 이용. 운영 시간·요금은 체크인 시 확인.'},
       {id:'d2-hike', time:'오전', kind:'hike', title:'태백산 — 유일사 코스', chips:['숙소에서 차 54분 · 39.5km','편도 7.5km','약 4시간','유일사 → 장군봉 → 천제단 → 당골'], note:'07:30–08:00 출발. 당골로 내려오면 버스·택시로 유일사 차량을 회수. 원점회귀를 원하면 유일사 왕복으로.'},
       {id:'d2-food', time:'점심', kind:'food', title:'화선식당', sub:'청국장 · 백반', chips:['07:00–20:00'], foodsLabel:'태백 물닭갈비', foods:[
         {name:'태백산물닭갈비', note:'태백 · 물닭갈비', hours:'일 13:30–21:00'},
@@ -566,8 +568,9 @@ var DAYS = [
     ]
   },
   {
-    id:'d3', no:3, date:'12-28', wd:'월', area:'태백 동점동 · 고한', theme:'함백산 만항재(오전) · 이모네식당 · 구문소 · 강원랜드',
+    id:'d3', no:3, date:'12-28', wd:'월', area:'태백 동점동 · 고한', theme:'호텔 조식 · 함백산 만항재(오전) · 이모네식당 · 구문소 · 강원랜드',
     items:[
+      {id:'d3-breakfast', time:'오전', kind:'food', title:'정선메이플관광호텔 조식', chips:['현장 추가','산행 전 든든히 식사','이후 08:00–08:30 함백산 출발'], note:'예약에 조식이 불포함(식사 불포함) — 프런트/현장에서 조식 추가 결제 후 이용. 운영 시간·요금은 체크인 시 확인.'},
       {id:'d3-hike', time:'오전', kind:'hike', title:'함백산 — 만항재 왕복', chips:['숙소에서 차 24분 · 18.1km','왕복 6.2km','3시간~3시간 30분','정상 1,573m'], note:'08:00–08:30 출발. 해발 1,330m 고개라 도로 결빙·정체를 피해 아침 일찍. 만항재 → 기원단 → 정상. 12/15 이후 기상특보가 없으면 두문동재 능선(8.7km · 약 4시간 50분)도 가능.'},
       {id:'d3-food', time:'점심', kind:'food', title:'이모네식당', sub:'24시 백반', foodsLabel:'고한 후보', foods:[
         {name:'함백산돌솥밥', note:'고한', hours:'11:00–20:00'},
@@ -578,8 +581,9 @@ var DAYS = [
     ]
   },
   {
-    id:'d4', no:4, date:'12-29', wd:'화', area:'태백 소도동 · 정선읍 · 귀가', theme:'태백석탄박물관 · 정선읍 · 귀가',
+    id:'d4', no:4, date:'12-29', wd:'화', area:'태백 소도동 · 정선읍 · 귀가', theme:'호텔 조식 · 체크아웃 · 태백석탄박물관 · 정선읍 · 귀가',
     items:[
+      {id:'d4-breakfast', time:'오전', kind:'food', title:'정선메이플관광호텔 조식', chips:['현장 추가','체크아웃 전','이후 체크아웃 12:00 이전'], note:'예약에 조식이 불포함(식사 불포함) — 프런트/현장에서 조식 추가 결제 후 이용. 운영 시간·요금은 체크인 시 확인.'},
       {id:'d4-out', time:'오전', kind:'move', title:'체크아웃', chips:['12:00 이전']},
       {id:'d4-sight', time:'오전', kind:'sight', title:'태백석탄박물관', chips:['무료','09:00–18:00','월요일 휴관 → 화요일 영업'], note:'태백시 천제단길 195'},
       {id:'d4-food', time:'점심', kind:'food', title:'미담', sub:'쌀국수', foodsLabel:'정선읍 후보', foods:[
