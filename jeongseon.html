@@ -341,6 +341,39 @@ main{max-width:920px;margin:0 auto;padding:16px 14px calc(56px + env(safe-area-i
 .fbtn:hover{color:var(--pine);border-color:var(--pine)}
 .fbtn.confirming{background:var(--red-soft);color:var(--red);border-color:var(--red)}
 
+/* ========================= TEAM · DRIVE · FOOD RADIO ========================= */
+.team-pick{display:flex;align-items:center;gap:10px;margin-top:14px}
+.team-pick .tp-label{font-size:12px;font-weight:800;color:var(--ink3);white-space:nowrap}
+.team-bar{flex:1;display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--soft);border:1px solid var(--line);min-width:0}
+.tchip{flex:1 1 0;min-height:40px;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:800;color:var(--ink2);white-space:nowrap;transition:background .15s,color .15s,transform .12s ease-out}
+.tchip:active{transform:scale(.97)}
+.tchip[data-team="all"]{--tc:var(--pine)}
+.tchip[data-team="ilsan"]{--tc:var(--d2)}
+.tchip[data-team="munsan"]{--tc:var(--d1)}
+.tchip.active{background:var(--tc);color:var(--card)}
+.tb{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:.02em;white-space:nowrap}
+.tb-common{background:var(--soft2);color:var(--ink2)}
+.tb-ilsan{background:var(--d2-soft);color:var(--d2)}
+.tb-munsan{background:var(--d1-soft);color:var(--d1)}
+.drives{display:flex;flex-direction:column;gap:4px;margin-top:7px}
+.drive-line{display:flex;align-items:flex-start;gap:6px;font-size:12px;font-weight:600;color:var(--ink2);line-height:1.45}
+.dr-car{flex:0 0 auto;font-size:12.5px;line-height:1.45}
+.dr-txt{min-width:0}
+.dr-tag{font-style:normal;font-size:10.5px;font-weight:800;color:var(--pine);background:var(--pine-soft);padding:1px 6px;border-radius:999px;white-space:nowrap}
+.food-opts{display:flex;flex-direction:row;flex-wrap:nowrap;gap:7px;overflow-x:auto;margin-top:8px;padding:2px 2px 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.food-opts::-webkit-scrollbar{height:5px}
+.food-opts::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.fo{position:relative;flex:0 0 auto;display:block;min-height:46px;padding:8px 12px 8px 32px;border:1.5px solid var(--line);border-radius:13px;background:var(--card);cursor:pointer;transition:border-color .15s,background .15s}
+.fo input{position:absolute;left:10px;top:12px;width:16px;height:16px;margin:0;accent-color:var(--pine)}
+.fo-body{display:flex;flex-direction:column;gap:1px;white-space:nowrap}
+.fo-name{font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.3}
+.fo-menu{font-size:12px;font-weight:600;color:var(--ink2);line-height:1.35}
+.fo-meta{font-size:11px;color:var(--ink3);line-height:1.35}
+.fo.on{border-color:var(--pine);background:var(--pine-soft)}
+.fo.on .fo-name{color:var(--pine)}
+.fo input:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+.item.done .food-opts,.item.done .drives{opacity:.62}
+
 /* ========================= RESPONSIVE ========================= */
 @media (max-width:600px){
   .b-grid{grid-template-columns:1fr}
@@ -457,9 +490,18 @@ main{max-width:920px;margin:0 auto;padding:16px 14px calc(56px + env(safe-area-i
       </div>
       <div class="b-note" style="margin-top:8px">
         <b>이동</b>
-        <span>파주 출발 기준 약 3시간 5분 · 247km — 26일 오전 민둥산 산행을 위해 이른 출발</span>
+        <span>일산(일산동구청) 출발 약 3시간 1분 · 237.4km / 문산(문산역) 출발 약 3시간 7분 · 257.6km — 26일 오전 민둥산 산행을 위해 이른 출발 (TMAP 자동차 · 06:30 기준)</span>
       </div>
     </section>
+
+    <div class="team-pick">
+      <span class="tp-label" id="teamLabel">팀별 보기</span>
+      <div class="team-bar" role="group" aria-label="팀별 일정 보기">
+        <button class="tchip active" type="button" data-team="all" aria-pressed="true">전체</button>
+        <button class="tchip" type="button" data-team="ilsan" aria-pressed="false">일산팀</button>
+        <button class="tchip" type="button" data-team="munsan" aria-pressed="false">문산팀</button>
+      </div>
+    </div>
 
     <div class="dayjump" aria-label="일차 바로가기">
       <button class="dj" type="button" data-jump="d1" style="--c:var(--d1)"><i></i>1일차 <small>12/26 토</small></button>
@@ -522,7 +564,7 @@ main{max-width:920px;margin:0 auto;padding:16px 14px calc(56px + env(safe-area-i
   </section>
 
   <footer class="foot">
-    <p class="foot-note">체크 · 메모 · 일정 추가는 이 브라우저에 자동 저장됩니다.<br>기기를 바꿀 때는 아래 <b>내보내기</b>로 백업 파일을 옮겨 <b>불러오기</b> 하세요.</p>
+    <p class="foot-note">체크 · 메모 · 일정 추가 · 팀 보기 · 식당 선택은 이 브라우저에 자동 저장됩니다.<br>이동 시간·거리는 TMAP 자동차 경로 기준(2026-12-21 조회 · 출발 시각 교통 예측).<br>기기를 바꿀 때는 아래 <b>내보내기</b>로 백업 파일을 옮겨 <b>불러오기</b> 하세요.</p>
     <div class="foot-actions">
       <button class="fbtn" type="button" data-export>상태 내보내기</button>
       <button class="fbtn" type="button" data-import>불러오기</button>
@@ -541,64 +583,771 @@ main{max-width:920px;margin:0 auto;padding:16px 14px calc(56px + env(safe-area-i
         + memory/topics/jeongseon-winter-hike/TOPIC.md
    ========================================================= */
 var DAYS = [
-  {
-    id:'d1', no:1, date:'12-26', wd:'토', area:'정선읍 · 남면 · 사북', theme:'민둥산(오전) · 동박골식당 · 아라리촌 · M650 박물관 · 크리스마스 마켓 · 강원랜드',
-    items:[
-      {id:'d1-hike', time:'오전', kind:'hike', title:'민둥산', sub:'증산초교 들머리', chips:['왕복 6.2km','약 2시간 15분','숙소에서 차 3분 · 1.1km'], note:'오르막 1시간 15분 · 내리막 50분. 파주 출발 기준 약 3시간 5분 · 247km — 오전 산행을 위해 아침 일찍 출발. 그늘이 적어 점심 전에 오르는 편이 좋다.'},
-      {id:'d1-food', time:'점심', kind:'food', title:'동박골식당', sub:'곤드레밥', foodsLabel:'다른 후보', foods:[
-        {name:'산능이본가', note:'사북 · 능이백숙', hours:'10:00–22:00'},
-        {name:'함백산실비식당', note:'고한', hours:'16:00–03:00'},
-        {name:'고향한우촌', note:'사북', hours:'11:00–22:00'}
-      ]},
-      {id:'d1-sight', time:'오후', kind:'sight', title:'아라리촌', chips:['입장 2,000원 · 상품권 환급','매일 09:00–18:00','정선읍 애산로 37']},
-      {id:'d1-m650', time:'오후', kind:'sight', title:'M650 박물관', sub:'옛 사북석탄유물보존관 재개장', chips:['10:00–18:00 (입장마감 17:00)','2·4주 화 휴관 → 토요일 영업','성인 12,000원 · 갱차 포함 16,000원','숙소에서 차 약 10분 · 5.5km'], note:'사북읍 하이원길 57-3. 2026년 10월 복합문화공간으로 재개장. 리조트 카지노·투숙객은 입장권 30% 할인.'},
-      {id:'d1-xmas', time:'저녁', kind:'sight', title:'하이원 2026 크리스마스 마켓', sub:'산타·요정 퍼레이드', chips:['12/27까지 · 그랜드호텔 4층 페스타 플라자','퍼레이드 12/24–26 → 26일이 마지막 날','스노우월드(12/24 개장)·강원랜드와 같은 단지'], note:'하이원 굿즈·상품 팝업 부스, 눈사람 퍼팅 홀인원 챌린지, 크리스마스 포토존. 퍼레이드는 외국인 공연단이 호텔 곳곳을 돌며 진행.'},
-      {id:'d1-casino', time:'저녁', kind:'casino', title:'강원랜드', chips:['10:00–익일 06:00','숙소에서 차 15분 · 8.0km'], note:'사북읍 하이원길 265. 입장 신분증(주민등록증·운전면허증) 필수, 입장세 9,000원 현금만.'}
-    ]
+ {
+  "id": "d1",
+  "no": 1,
+  "date": "12-26",
+  "wd": "토",
+  "area": "정선읍 · 남면 · 사북",
+  "theme": "민둥산(오전) · 점심 식당 · 아라리촌 · M650 박물관 · 크리스마스 마켓 · 강원랜드",
+  "items": [
+   {
+    "id": "d1-dep-ilsan",
+    "time": "오전 출발",
+    "kind": "move",
+    "team": "ilsan",
+    "title": "일산 출발 → 정선 숙소",
+    "sub": "일산동구청 기준",
+    "chips": [
+     "06:30 출발",
+     "약 09:30 도착 예상",
+     "오전 민둥산 산행"
+    ],
+    "drives": [
+     {
+      "min": 181,
+      "km": 237.4,
+      "from": "일산(일산동구청)",
+      "to": "정선 숙소"
+     }
+    ],
+    "note": "일산동구청(고양시 일산동구 중앙로 1256) 기준. 06:30 출발 시 약 3시간 1분 뒤 도착 예상."
+   },
+   {
+    "id": "d1-dep-munsan",
+    "time": "오전 출발",
+    "kind": "move",
+    "team": "munsan",
+    "title": "문산 출발 → 정선 숙소",
+    "sub": "문산역 기준",
+    "chips": [
+     "06:30 출발",
+     "약 09:37 도착 예상",
+     "오전 민둥산 산행"
+    ],
+    "drives": [
+     {
+      "min": 187,
+      "km": 257.6,
+      "from": "문산(문산역)",
+      "to": "정선 숙소"
+     }
+    ],
+    "note": "문산역(파주시 문산읍 문산역로 94) 기준. 06:30 출발 시 약 3시간 7분 뒤 도착 예상."
+   },
+   {
+    "id": "d1-hike",
+    "time": "오전",
+    "kind": "hike",
+    "title": "민둥산",
+    "sub": "증산초교 들머리",
+    "chips": [
+     "왕복 6.2km",
+     "약 2시간 15분"
+    ],
+    "drives": [
+     {
+      "min": 3,
+      "km": 1.2,
+      "from": "숙소",
+      "to": "증산초교 들머리"
+     }
+    ],
+    "note": "오르막 1시간 15분 · 내리막 50분. 그늘이 적어 점심 전에 오르는 편이 좋다."
+   },
+   {
+    "id": "d1-food",
+    "time": "점심",
+    "kind": "food",
+    "title": "점심 식당",
+    "sub": "4곳 중 선택",
+    "inFrom": "민둥산 증산초교",
+    "opts": [
+     {
+      "name": "동박골식당",
+      "menu": "곤드레밥",
+      "meta": "정선읍 · 09:00–20:00",
+      "in": {
+       "min": 33,
+       "km": 24.1
+      },
+      "out": {
+       "min": 6,
+       "km": 2.2
+      }
+     },
+     {
+      "name": "산능이본가",
+      "menu": "능이백숙",
+      "meta": "사북 · 10:00–22:00",
+      "in": {
+       "min": 11,
+       "km": 7.4
+      },
+      "out": {
+       "min": 41,
+       "km": 29.3
+      }
+     },
+     {
+      "name": "함백산실비식당",
+      "menu": "숯불구이 · 매콤닭갈비",
+      "meta": "고한 · 16:00–03:00",
+      "in": {
+       "min": 13,
+       "km": 11.2
+      },
+      "out": {
+       "min": 41,
+       "km": 32.5
+      }
+     },
+     {
+      "name": "고향한우촌",
+      "menu": "한우구이",
+      "meta": "사북 · 11:00–22:00",
+      "in": {
+       "min": 12,
+       "km": 7.5
+      },
+      "out": {
+       "min": 42,
+       "km": 29.5
+      }
+     }
+    ],
+    "note": "라디오로 고른 식당은 이 브라우저에 저장되고, 위·아래 🚗 이동 시간도 고른 식당 기준으로 바뀐다."
+   },
+   {
+    "id": "d1-sight",
+    "time": "오후",
+    "kind": "sight",
+    "title": "아라리촌",
+    "chips": [
+     "입장 2,000원 · 상품권 환급",
+     "매일 09:00–18:00",
+     "정선읍 애산로 37"
+    ],
+    "inOpt": {
+     "item": "d1-food",
+     "leg": "out",
+     "to": "아라리촌"
+    }
+   },
+   {
+    "id": "d1-m650",
+    "time": "오후",
+    "kind": "sight",
+    "title": "M650 박물관",
+    "sub": "옛 사북석탄유물보존관 재개장",
+    "chips": [
+     "10:00–18:00 (입장마감 17:00)",
+     "2·4주 화 휴관 → 토요일 영업",
+     "성인 12,000원 · 갱차 포함 16,000원",
+     "사북읍 하이원길 57-3"
+    ],
+    "drives": [
+     {
+      "min": 38,
+      "km": 28.7,
+      "from": "아라리촌",
+      "to": "M650 박물관"
+     }
+    ],
+    "note": "2026년 10월 복합문화공간으로 재개장. 리조트 카지노·투숙객은 입장권 30% 할인."
+   },
+   {
+    "id": "d1-xmas",
+    "time": "저녁",
+    "kind": "sight",
+    "title": "하이원 2026 크리스마스 마켓",
+    "sub": "산타·요정 퍼레이드",
+    "chips": [
+     "12/27까지 · 그랜드호텔 4층 페스타 플라자",
+     "퍼레이드 12/24–26 → 26일이 마지막 날",
+     "스노우월드(12/24 개장)·강원랜드와 같은 단지"
+    ],
+    "drives": [
+     {
+      "min": 6,
+      "km": 2.7,
+      "from": "M650 박물관",
+      "to": "하이원 그랜드호텔"
+     }
+    ],
+    "note": "하이원 굿즈·상품 팝업 부스, 눈사람 퍼팅 홀인원 챌린지, 크리스마스 포토존. 퍼레이드는 외국인 공연단이 호텔 곳곳을 돌며 진행."
+   },
+   {
+    "id": "d1-casino",
+    "time": "저녁",
+    "kind": "casino",
+    "title": "강원랜드",
+    "chips": [
+     "10:00–익일 06:00"
+    ],
+    "drives": [
+     {
+      "min": 2,
+      "km": 0.7,
+      "from": "하이원 그랜드호텔",
+      "to": "강원랜드"
+     },
+     {
+      "min": 15,
+      "km": 7.5,
+      "from": "강원랜드",
+      "to": "숙소"
+     }
+    ],
+    "note": "사북읍 하이원길 265. 입장 신분증(주민등록증·운전면허증) 필수, 입장세 9,000원 현금만."
+   }
+  ]
+ },
+ {
+  "id": "d2",
+  "no": 2,
+  "date": "12-27",
+  "wd": "일",
+  "area": "정선 화암면 · 태백",
+  "theme": "호텔 조식 · 태백산 유일사(오전) · 점심 식당 · 철암탄광역사촌 · 태백 어반스케치 · 화암동굴 · 강원랜드",
+  "themeByTeam": {
+   "ilsan": "호텔 조식 · 태백산 유일사(오전) · 점심 식당 · 철암탄광역사촌 · 태백 어반스케치 · 화암동굴 · 강원랜드",
+   "munsan": "서울 경유 후 정선 복귀(오전 산행 제외) · 점심부터 합류 · 철암탄광역사촌 · 태백 어반스케치 · 화암동굴 · 강원랜드"
   },
-  {
-    id:'d2', no:2, date:'12-27', wd:'일', area:'정선 화암면 · 태백', theme:'호텔 조식 · 태백산 유일사(오전) · 화선식당 · 철암탄광역사촌 · 태백 어반스케치 · 화암동굴 · 강원랜드',
-    items:[
-      {id:'d2-breakfast', time:'오전', kind:'food', title:'정선메이플관광호텔 조식', chips:['현장 추가','산행 전 든든히 식사','이후 07:30–08:00 태백산 출발'], note:'예약에 조식이 불포함(식사 불포함) — 프런트/현장에서 조식 추가 결제 후 이용. 운영 시간·요금은 체크인 시 확인.'},
-      {id:'d2-hike', time:'오전', kind:'hike', title:'태백산 — 유일사 코스', chips:['숙소에서 차 54분 · 39.5km','편도 7.5km','약 4시간','유일사 → 장군봉 → 천제단 → 당골'], note:'07:30–08:00 출발. 당골로 내려오면 버스·택시로 유일사 차량을 회수. 원점회귀를 원하면 유일사 왕복으로.'},
-      {id:'d2-food', time:'점심', kind:'food', title:'화선식당', sub:'청국장 · 백반', chips:['07:00–20:00'], foodsLabel:'태백 물닭갈비', foods:[
-        {name:'태백산물닭갈비', note:'태백 · 물닭갈비', hours:'일 13:30–21:00'},
-        {name:'대명닭갈비', note:'태백 · 닭갈비', hours:'매일 11:00–21:00'}
-      ]},
-      {id:'d2-coalvillage', time:'오후', kind:'sight', title:'철암탄광역사촌', sub:'생활사박물관·아트하우스', chips:['무료','10:00–17:00','1·3주 월 휴관 → 일요일 영업','태백시 동태백로 404','태백 시내에서 차 약 27분'], note:'옛 탄광촌의 까치발 건물 6동을 아트하우스·생활사박물관으로 꾸몄다.'},
-      {id:'d2-sketch', time:'오후', kind:'sight', title:'「태백 어반스케치」 전시회', sub:'초록뿔언덕 사슴목장 카페 1층', chips:['12/19–31','11:00–20:00 연중무휴','태백시 고원로 369','태백 시내에서 차 약 9분'], note:'태백 어반스케치 모임 ‘2B야! 놀자!’ 7번째 전시회. 태백산 하산 후 커피와 함께 잠깐 쉬어 가는 코스.'},
-      {id:'d2-sight', time:'오후', kind:'sight', title:'화암동굴', chips:['입장 7,000원','09:30–16:30','수요일 휴무 → 일요일 영업']},
-      {id:'d2-casino', time:'저녁', kind:'casino', title:'강원랜드', chips:['10:00–익일 06:00','숙소에서 차 15분'], note:'입장 안내는 준비물 탭의 강원랜드 체크 참고.'}
+  "items": [
+   {
+    "id": "d2-breakfast",
+    "time": "오전",
+    "kind": "food",
+    "team": "ilsan",
+    "title": "정선메이플관광호텔 조식",
+    "chips": [
+     "현장 추가",
+     "산행 전 든든히 식사",
+     "이후 07:30–08:00 태백산 출발"
+    ],
+    "note": "예약에 조식이 불포함(식사 불포함) — 프런트/현장에서 조식 추가 결제 후 이용. 운영 시간·요금은 체크인 시 확인."
+   },
+   {
+    "id": "d2-hike",
+    "time": "오전",
+    "kind": "hike",
+    "team": "ilsan",
+    "title": "태백산 — 유일사 코스",
+    "chips": [
+     "편도 7.5km",
+     "약 4시간",
+     "유일사 → 장군봉 → 천제단 → 당골"
+    ],
+    "drives": [
+     {
+      "min": 52,
+      "km": 39.5,
+      "from": "숙소",
+      "to": "유일사탐방지원센터"
+     },
+     {
+      "min": 9,
+      "km": 6.8,
+      "from": "당골광장",
+      "to": "유일사탐방지원센터",
+      "tag": "하산 후 차량 회수"
+     }
+    ],
+    "note": "07:30–08:00 출발. 당골로 내려오면 버스·택시로 유일사 차량을 회수. 원점회귀를 원하면 유일사 왕복으로."
+   },
+   {
+    "id": "d2-seoul",
+    "time": "오전",
+    "kind": "move",
+    "team": "munsan",
+    "title": "서울 경유 후 정선 복귀",
+    "sub": "오전 산행 제외",
+    "chips": [
+     "서울역 기준 왕복",
+     "오전 일정 제외 — 점심부터 합류"
+    ],
+    "drives": [
+     {
+      "min": 175,
+      "km": 222.9,
+      "from": "숙소",
+      "to": "서울역"
+     },
+     {
+      "min": 177,
+      "km": 212.5,
+      "from": "서울역",
+      "to": "숙소"
+     }
+    ],
+    "note": "문산팀은 12/27 오전 서울에 들렀다가 정선으로 복귀한다. 호텔 조식·태백산 산행은 일산팀 일정이라 문산팀 보기에서는 숨겨진다. 점심 식당부터 합류."
+   },
+   {
+    "id": "d2-food",
+    "time": "점심",
+    "kind": "food",
+    "title": "점심 식당",
+    "sub": "3곳 중 선택",
+    "inFrom": "유일사탐방지원센터",
+    "opts": [
+     {
+      "name": "화선식당",
+      "menu": "청국장 · 백반",
+      "meta": "고한읍 · 07:00–20:00",
+      "in": {
+       "min": 44,
+       "km": 28.2
+      },
+      "out": {
+       "min": 47,
+       "km": 29.5
+      }
+     },
+     {
+      "name": "태백산물닭갈비",
+      "menu": "물닭갈비",
+      "meta": "태백 황지 · 일 13:30–21:00",
+      "in": {
+       "min": 21,
+       "km": 10.8
+      },
+      "out": {
+       "min": 28,
+       "km": 14.0
+      }
+     },
+     {
+      "name": "대명닭갈비",
+      "menu": "닭갈비",
+      "meta": "태백 황지 · 11:00–21:00",
+      "in": {
+       "min": 18,
+       "km": 10.7
+      },
+      "out": {
+       "min": 24,
+       "km": 13.5
+      }
+     }
+    ],
+    "note": "라디오로 고른 식당은 이 브라우저에 저장되고, 위·아래 🚗 이동 시간도 고른 식당 기준으로 바뀐다."
+   },
+   {
+    "id": "d2-coalvillage",
+    "time": "오후",
+    "kind": "sight",
+    "title": "철암탄광역사촌",
+    "sub": "생활사박물관·아트하우스",
+    "chips": [
+     "무료",
+     "10:00–17:00",
+     "1·3주 월 휴관 → 일요일 영업",
+     "태백시 동태백로 404"
+    ],
+    "inOpt": {
+     "item": "d2-food",
+     "leg": "out",
+     "to": "철암탄광역사촌"
+    },
+    "note": "옛 탄광촌의 까치발 건물 6동을 아트하우스·생활사박물관으로 꾸몄다."
+   },
+   {
+    "id": "d2-sketch",
+    "time": "오후",
+    "kind": "sight",
+    "title": "「태백 어반스케치」 전시회",
+    "sub": "초록뿔언덕 사슴목장 카페 1층",
+    "chips": [
+     "12/19–31",
+     "11:00–20:00 연중무휴",
+     "태백시 고원로 369"
+    ],
+    "drives": [
+     {
+      "min": 29,
+      "km": 15.5,
+      "from": "철암탄광역사촌",
+      "to": "초록뿔언덕 사슴목장"
+     }
+    ],
+    "note": "태백 어반스케치 모임 ‘2B야! 놀자!’ 7번째 전시회. 태백산 하산 후 커피와 함께 잠깐 쉬어 가는 코스."
+   },
+   {
+    "id": "d2-sight",
+    "time": "오후",
+    "kind": "sight",
+    "title": "화암동굴",
+    "chips": [
+     "입장 7,000원",
+     "09:30–16:30",
+     "수요일 휴무 → 일요일 영업"
+    ],
+    "drives": [
+     {
+      "min": 61,
+      "km": 40.6,
+      "from": "초록뿔언덕 사슴목장",
+      "to": "화암동굴"
+     }
     ]
-  },
-  {
-    id:'d3', no:3, date:'12-28', wd:'월', area:'태백 동점동 · 고한', theme:'호텔 조식 · 함백산 만항재(오전) · 이모네식당 · 영월 젊은달 와이파크 · 구문소 · 강원랜드',
-    items:[
-      {id:'d3-breakfast', time:'오전', kind:'food', title:'정선메이플관광호텔 조식', chips:['현장 추가','산행 전 든든히 식사','이후 08:00–08:30 함백산 출발'], note:'예약에 조식이 불포함(식사 불포함) — 프런트/현장에서 조식 추가 결제 후 이용. 운영 시간·요금은 체크인 시 확인.'},
-      {id:'d3-hike', time:'오전', kind:'hike', title:'함백산 — 만항재 왕복', chips:['숙소에서 차 24분 · 18.1km','왕복 6.2km','3시간~3시간 30분','정상 1,573m'], note:'08:00–08:30 출발. 해발 1,330m 고개라 도로 결빙·정체를 피해 아침 일찍. 만항재 → 기원단 → 정상. 12/15 이후 기상특보가 없으면 두문동재 능선(8.7km · 약 4시간 50분)도 가능.'},
-      {id:'d3-food', time:'점심', kind:'food', title:'이모네식당', sub:'24시 백반', foodsLabel:'고한 후보', foods:[
-        {name:'함백산돌솥밥', note:'고한', hours:'11:00–20:00'},
-        {name:'구공탄구이', note:'고한', hours:'12:30–24:00'}
-      ]},
-      {id:'d3-wipark', time:'오후', kind:'sight', title:'영월 젊은달 와이파크', sub:'대형 설치미술관', chips:['연중무휴 → 월요일 영업','10:00–18:00 (입장마감 17:00)','성인 15,000원 · 디지털 관광주민증 3,000원 할인','숙소에서 차 약 67분 · 63.5km'], note:'영월군 주천면 송학주천로 1467-9. 월요일 휴관하는 곳이 많은 날 열려 있는 미술관. 숙소 왕복 약 2시간 15분이고 구문소(태백)와는 반대 방향이라, 오후에는 둘 중 하나만 고르는 편이 좋다.'},
-      {id:'d3-sight', time:'오후', kind:'sight', title:'구문소 & 고생대자연사박물관', chips:['구문소 무료','박물관 2,000원','09:00–18:00'], note:'태백시 동점동 · 태백로 2249'},
-      {id:'d3-casino', time:'저녁', kind:'casino', title:'강원랜드', chips:['10:00–익일 06:00','숙소에서 차 15분']}
+   },
+   {
+    "id": "d2-casino",
+    "time": "저녁",
+    "kind": "casino",
+    "title": "강원랜드",
+    "chips": [
+     "10:00–익일 06:00"
+    ],
+    "drives": [
+     {
+      "min": 44,
+      "km": 24.7,
+      "from": "화암동굴",
+      "to": "강원랜드"
+     },
+     {
+      "min": 14,
+      "km": 7.5,
+      "from": "강원랜드",
+      "to": "숙소"
+     }
+    ],
+    "note": "입장 안내는 준비물 탭의 강원랜드 체크 참고."
+   }
+  ]
+ },
+ {
+  "id": "d3",
+  "no": 3,
+  "date": "12-28",
+  "wd": "월",
+  "area": "태백 동점동 · 고한",
+  "theme": "호텔 조식 · 함백산 만항재(오전) · 점심 식당 · 영월 젊은달 와이파크 · 구문소 · 강원랜드",
+  "items": [
+   {
+    "id": "d3-breakfast",
+    "time": "오전",
+    "kind": "food",
+    "title": "정선메이플관광호텔 조식",
+    "chips": [
+     "현장 추가",
+     "산행 전 든든히 식사",
+     "이후 08:00–08:30 함백산 출발"
+    ],
+    "note": "예약에 조식이 불포함(식사 불포함) — 프런트/현장에서 조식 추가 결제 후 이용. 운영 시간·요금은 체크인 시 확인."
+   },
+   {
+    "id": "d3-hike",
+    "time": "오전",
+    "kind": "hike",
+    "title": "함백산 — 만항재 왕복",
+    "chips": [
+     "왕복 6.2km",
+     "3시간~3시간 30분",
+     "정상 1,573m"
+    ],
+    "drives": [
+     {
+      "min": 30,
+      "km": 19.4,
+      "from": "숙소",
+      "to": "만항재 주차장"
+     }
+    ],
+    "note": "08:00–08:30 출발. 해발 1,330m 고개라 도로 결빙·정체를 피해 아침 일찍. 만항재 → 기원단 → 정상. 12/15 이후 기상특보가 없으면 두문동재 능선(8.7km · 약 4시간 50분)도 가능."
+   },
+   {
+    "id": "d3-food",
+    "time": "점심",
+    "kind": "food",
+    "title": "점심 식당",
+    "sub": "3곳 중 선택",
+    "inFrom": "만항재 주차장",
+    "opts": [
+     {
+      "name": "이모네식당",
+      "menu": "24시 백반",
+      "meta": "태백역 인근 · 24시간",
+      "in": {
+       "min": 40,
+       "km": 23.4
+      },
+      "out": {
+       "min": 97,
+       "km": 88.4
+      },
+      "alt": {
+       "min": 30,
+       "km": 14.4
+      }
+     },
+     {
+      "name": "함백산돌솥밥",
+      "menu": "곤드레돌솥밥 정식",
+      "meta": "고한읍 · 11:00–20:00",
+      "in": {
+       "min": 21,
+       "km": 9.5
+      },
+      "out": {
+       "min": 77,
+       "km": 74.8
+      },
+      "alt": {
+       "min": 49,
+       "km": 29.8
+      }
+     },
+     {
+      "name": "구공탄구이",
+      "menu": "숯불구이 · 양푼찜갈비",
+      "meta": "고한읍 · 12:30–24:00",
+      "in": {
+       "min": 23,
+       "km": 10.2
+      },
+      "out": {
+       "min": 78,
+       "km": 73.2
+      },
+      "alt": {
+       "min": 54,
+       "km": 31.6
+      }
+     }
+    ],
+    "note": "라디오로 고른 식당은 이 브라우저에 저장되고, 위·아래 🚗 이동 시간도 고른 식당 기준으로 바뀐다."
+   },
+   {
+    "id": "d3-wipark",
+    "time": "오후",
+    "kind": "sight",
+    "title": "영월 젊은달 와이파크",
+    "sub": "대형 설치미술관",
+    "chips": [
+     "연중무휴 → 월요일 영업",
+     "10:00–18:00 (입장마감 17:00)",
+     "성인 15,000원 · 디지털 관광주민증 3,000원 할인",
+     "영월군 주천면 송학주천로 1467-9"
+    ],
+    "inOpt": {
+     "item": "d3-food",
+     "leg": "out",
+     "to": "젊은달 와이파크"
+    },
+    "drives": [
+     {
+      "min": 67,
+      "km": 63.7,
+      "from": "젊은달 와이파크",
+      "to": "숙소",
+      "tag": "와이파크만 갈 때"
+     }
+    ],
+    "note": "월요일 휴관하는 곳이 많은 날 열려 있는 미술관. 구문소(태백)와는 반대 방향이라, 오후에는 둘 중 하나만 고르는 편이 좋다."
+   },
+   {
+    "id": "d3-sight",
+    "time": "오후",
+    "kind": "sight",
+    "title": "구문소 & 고생대자연사박물관",
+    "chips": [
+     "구문소 무료",
+     "박물관 2,000원",
+     "09:00–18:00"
+    ],
+    "inOpt": {
+     "item": "d3-food",
+     "leg": "alt",
+     "to": "구문소",
+     "tag": "와이파크 대신 택1"
+    },
+    "drives": [
+     {
+      "min": 125,
+      "km": 104.5,
+      "from": "젊은달 와이파크",
+      "to": "구문소",
+      "tag": "둘 다 갈 때"
+     }
+    ],
+    "note": "태백시 동점동 · 태백로 2249"
+   },
+   {
+    "id": "d3-casino",
+    "time": "저녁",
+    "kind": "casino",
+    "title": "강원랜드",
+    "chips": [
+     "10:00–익일 06:00"
+    ],
+    "drives": [
+     {
+      "min": 57,
+      "km": 34.7,
+      "from": "구문소",
+      "to": "강원랜드"
+     },
+     {
+      "min": 14,
+      "km": 7.5,
+      "from": "강원랜드",
+      "to": "숙소"
+     }
     ]
-  },
-  {
-    id:'d4', no:4, date:'12-29', wd:'화', area:'태백 소도동 · 정선읍 · 귀가', theme:'호텔 조식 · 체크아웃 · 태백석탄박물관 · 정선읍 · 아리랑박물관 · 귀가',
-    items:[
-      {id:'d4-breakfast', time:'오전', kind:'food', title:'정선메이플관광호텔 조식', chips:['현장 추가','체크아웃 전','이후 체크아웃 12:00 이전'], note:'예약에 조식이 불포함(식사 불포함) — 프런트/현장에서 조식 추가 결제 후 이용. 운영 시간·요금은 체크인 시 확인.'},
-      {id:'d4-out', time:'오전', kind:'move', title:'체크아웃', chips:['12:00 이전']},
-      {id:'d4-sight', time:'오전', kind:'sight', title:'태백석탄박물관', chips:['무료','09:00–18:00','월요일 휴관 → 화요일 영업'], note:'태백시 천제단길 195'},
-      {id:'d4-food', time:'점심', kind:'food', title:'미담', sub:'쌀국수', foodsLabel:'정선읍 후보', foods:[
-        {name:'회동집', note:'아리랑시장 · 콧등치기·모둠전·곤드레밥', hours:'09:00–18:00 · 수 휴무'},
-        {name:'나전역 카페', note:'정선 북평면', hours:'매일 10:30–19:00'}
-      ]},
-      {id:'d4-arimuseum', time:'오후', kind:'sight', title:'아리랑박물관 특별전', sub:'「석탄산업유산의 기억, 빛을 캐던 사람들」', chips:['화–일 09:00–18:00 (입장마감 17:30)','월 휴관 · 점심시간 12–13시','2,000원 · 지역상품권 전액 환급','정선읍 애산로 51 · 회동집에서 차 4분'], note:'정선 탄광촌 광부와 가족들의 노동·생활사를 6개 주제로 조명하고, 광차 시뮬레이터를 체험할 수 있다. 2027-06-30까지 전시.'},
-      {id:'d4-home', time:'오후', kind:'move', title:'정선읍 → 나전역 카페 → 귀가'}
+   }
+  ]
+ },
+ {
+  "id": "d4",
+  "no": 4,
+  "date": "12-29",
+  "wd": "화",
+  "area": "태백 소도동 · 정선읍 · 귀가",
+  "theme": "호텔 조식 · 체크아웃 · 태백석탄박물관 · 점심 식당 · 아리랑박물관 · 나전역 카페 · 귀가",
+  "items": [
+   {
+    "id": "d4-breakfast",
+    "time": "오전",
+    "kind": "food",
+    "title": "정선메이플관광호텔 조식",
+    "chips": [
+     "현장 추가",
+     "체크아웃 전",
+     "이후 체크아웃 12:00 이전"
+    ],
+    "note": "예약에 조식이 불포함(식사 불포함) — 프런트/현장에서 조식 추가 결제 후 이용. 운영 시간·요금은 체크인 시 확인."
+   },
+   {
+    "id": "d4-out",
+    "time": "오전",
+    "kind": "move",
+    "title": "체크아웃",
+    "chips": [
+     "12:00 이전"
     ]
-  }
+   },
+   {
+    "id": "d4-sight",
+    "time": "오전",
+    "kind": "sight",
+    "title": "태백석탄박물관",
+    "chips": [
+     "무료",
+     "09:00–18:00",
+     "월요일 휴관 → 화요일 영업"
+    ],
+    "drives": [
+     {
+      "min": 52,
+      "km": 36.2,
+      "from": "숙소",
+      "to": "태백석탄박물관"
+     }
+    ],
+    "note": "태백시 천제단길 195"
+   },
+   {
+    "id": "d4-food",
+    "time": "점심",
+    "kind": "food",
+    "title": "점심 식당",
+    "sub": "3곳 중 선택",
+    "inFrom": "태백석탄박물관",
+    "opts": [
+     {
+      "name": "미담",
+      "menu": "쌀국수",
+      "meta": "정선읍 봉양리",
+      "in": {
+       "min": 81,
+       "km": 59.2
+      },
+      "out": {
+       "min": 5,
+       "km": 1.5
+      }
+     },
+     {
+      "name": "회동집",
+      "menu": "콧등치기 · 모둠전 · 곤드레밥",
+      "meta": "아리랑시장 · 09:00–18:00 · 수 휴무",
+      "in": {
+       "min": 81,
+       "km": 59.3
+      },
+      "out": {
+       "min": 5,
+       "km": 1.4
+      }
+     },
+     {
+      "name": "나전역 카페",
+      "menu": "카페",
+      "meta": "정선 북평면 · 10:30–19:00",
+      "in": {
+       "min": 96,
+       "km": 69.5
+      },
+      "out": {
+       "min": 19,
+       "km": 11.9
+      }
+     }
+    ],
+    "note": "라디오로 고른 식당은 이 브라우저에 저장되고, 위·아래 🚗 이동 시간도 고른 식당 기준으로 바뀐다."
+   },
+   {
+    "id": "d4-arimuseum",
+    "time": "오후",
+    "kind": "sight",
+    "title": "아리랑박물관 특별전",
+    "sub": "「석탄산업유산의 기억, 빛을 캐던 사람들」",
+    "chips": [
+     "화–일 09:00–18:00 (입장마감 17:30)",
+     "월 휴관 · 점심시간 12–13시",
+     "2,000원 · 지역상품권 전액 환급",
+     "정선읍 애산로 51"
+    ],
+    "inOpt": {
+     "item": "d4-food",
+     "leg": "out",
+     "to": "아리랑박물관"
+    },
+    "note": "정선 탄광촌 광부와 가족들의 노동·생활사를 6개 주제로 조명하고, 광차 시뮬레이터를 체험할 수 있다. 2027-06-30까지 전시."
+   },
+   {
+    "id": "d4-home",
+    "time": "오후",
+    "kind": "move",
+    "title": "아리랑박물관 → 나전역 카페 → 귀가",
+    "drives": [
+     {
+      "min": 20,
+      "km": 11.9,
+      "from": "아리랑박물관",
+      "to": "나전역 카페"
+     },
+     {
+      "min": 200,
+      "km": 235.8,
+      "from": "나전역 카페",
+      "to": "일산(일산동구청)",
+      "tag": "일산팀 귀가"
+     },
+     {
+      "min": 202,
+      "km": 246.6,
+      "from": "나전역 카페",
+      "to": "문산(문산역)",
+      "tag": "문산팀 귀가"
+     }
+    ]
+   }
+  ]
+ }
 ];
 
 var TRAILS = [
@@ -695,6 +1444,7 @@ function esc(s){ return String(s === null || s === undefined ? '' : s).replace(/
 function isDone(id){ return store.get('chk.' + id) === '1'; }
 function setDone(id, on){ if(on) store.set('chk.' + id, '1'); else store.del('chk.' + id); }
 var DAY_BY_ID = {}; DAYS.forEach(function(d){ DAY_BY_ID[d.id] = d; });
+var ITEM_BY_ID = {}; DAYS.forEach(function(d){ d.items.forEach(function(it){ ITEM_BY_ID[it.id] = it; }); });
 
 /* 커스텀 일정 */
 function customIds(dayId){ try{ return JSON.parse(store.get('idx.' + dayId, '[]')) || []; }catch(e){ return []; } }
@@ -758,6 +1508,75 @@ function initDday(){
 }
 
 /* =========================================================
+   팀 필터 · 식당 라디오 · 이동구간
+   ========================================================= */
+var TEAM = 'all';
+function teamOf(it){ return it.team || 'common'; }
+function itemVisible(it){ return TEAM === 'all' || teamOf(it) === 'common' || teamOf(it) === TEAM; }
+function dayVisibleItems(day){ return dayItems(day).filter(itemVisible); }
+function syncTeamUI(){
+  $$('.tchip').forEach(function(b){
+    var on = b.dataset.team === TEAM;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  DAYS.forEach(function(d){
+    var el = document.querySelector('[data-theme-for="' + d.id + '"]');
+    if(el) el.textContent = (TEAM !== 'all' && d.themeByTeam && d.themeByTeam[TEAM]) ? d.themeByTeam[TEAM] : d.theme;
+  });
+}
+function setTeam(t){
+  TEAM = (t === 'ilsan' || t === 'munsan') ? t : 'all';
+  store.set('team', TEAM);
+  syncTeamUI();
+  DAYS.forEach(function(d){ renderDayItems(d.id); });
+  flashSaved(TEAM === 'all' ? '전체 일정 보기' : (TEAM === 'ilsan' ? '일산팀 일정만 보기' : '문산팀 일정만 보기'));
+}
+function selectedOpt(itemId){
+  var it = ITEM_BY_ID[itemId];
+  if(!it || !it.opts || !it.opts.length) return null;
+  var idx = parseInt(store.get('food.' + itemId, '0'), 10);
+  if(isNaN(idx) || idx < 0 || idx >= it.opts.length) idx = 0;
+  return it.opts[idx];
+}
+function fmtDur(m){ m = Math.max(0, Math.round(m)); if(m < 60) return '약 ' + m + '분'; var h = Math.floor(m / 60), r = m % 60; return '약 ' + h + '시간' + (r ? ' ' + r + '분' : ''); }
+function fmtKm(km){ return (Math.round(km * 10) / 10).toFixed(1) + 'km'; }
+function optsHtml(it){
+  var sel = it.opts.indexOf(selectedOpt(it.id));
+  var h = '<div class="food-opts" role="radiogroup" aria-label="' + esc(it.title) + ' — 식당 ' + it.opts.length + '곳">';
+  it.opts.forEach(function(o, i){
+    var on = i === sel;
+    h += '<label class="fo' + (on ? ' on' : '') + '">' +
+      '<input type="radio" name="food-' + esc(it.id) + '" value="' + i + '"' + (on ? ' checked' : '') + ' data-food="' + esc(it.id) + '">' +
+      '<span class="fo-body"><span class="fo-name">' + esc(o.name) + '</span>' +
+      (o.menu ? '<span class="fo-menu">' + esc(o.menu) + '</span>' : '') +
+      (o.meta ? '<span class="fo-meta">' + esc(o.meta) + '</span>' : '') +
+      '</span></label>';
+  });
+  return h + '</div>';
+}
+function driveObjs(it){
+  var out = [];
+  if(it.inFrom){
+    var o = selectedOpt(it.id);
+    if(o && o.in) out.push({from: it.inFrom, to: o.name, min: o.in.min, km: o.in.km});
+  }
+  if(it.inOpt){
+    var src = selectedOpt(it.inOpt.item);
+    if(src && src[it.inOpt.leg]) out.push({from: src.name, to: it.inOpt.to, min: src[it.inOpt.leg].min, km: src[it.inOpt.leg].km, tag: it.inOpt.tag});
+  }
+  (it.drives || []).forEach(function(d){ out.push(d); });
+  return out;
+}
+function driveHtml(it){
+  var ds = driveObjs(it);
+  if(!ds.length) return '';
+  return '<div class="drives">' + ds.map(function(d){
+    return '<div class="drive-line"><span class="dr-car" aria-hidden="true">🚗</span><span class="dr-txt">' + esc(d.from) + ' → ' + esc(d.to) + (d.tag ? ' <em class="dr-tag">' + esc(d.tag) + '</em>' : '') + ' · ' + fmtDur(d.min) + ' · ' + fmtKm(d.km) + '</span></div>';
+  }).join('') + '</div>';
+}
+
+/* =========================================================
    일정 탭 렌더링
    ========================================================= */
 function dayItems(day){
@@ -769,26 +1588,24 @@ function dayItems(day){
 function itemHtml(it){
   var done = isDone(it.id);
   var k = KIND[it.kind] || KIND.etc;
-  var h = '<div class="item' + (done ? ' done' : '') + '" data-item="' + esc(it.id) + '">';
+  var tm = teamOf(it);
+  var tml = tm === 'ilsan' ? '일산팀' : (tm === 'munsan' ? '문산팀' : '공통');
+  var h = '<div class="item' + (done ? ' done' : '') + '" data-item="' + esc(it.id) + '" data-item-team="' + tm + '">';
   h += '<button class="tick" type="button" data-check="' + esc(it.id) + '" aria-pressed="' + done + '" aria-label="완료 표시: ' + esc(it.title) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 12.6l4.2 4.2L18.8 7.2"/></svg></button>';
   h += '<div class="it-body">';
   h += '<div class="it-top">';
   if(it.time) h += '<span class="it-time">' + esc(it.time) + '</span>';
   h += '<span class="kind ' + k.cls + '">' + k.label + '</span>';
+  h += '<span class="tb tb-' + tm + '">' + tml + '</span>';
   if(it._custom) h += '<span class="kind k-custom">직접 추가</span>';
   h += '</div>';
   h += '<h4 class="it-title">' + esc(it.title) + (it.sub ? ' <span class="it-sub">' + esc(it.sub) + '</span>' : '') + '</h4>';
   if(it.chips && it.chips.length){
     h += '<div class="chips">' + it.chips.map(function(c){ return '<span class="chip">' + esc(c) + '</span>'; }).join('') + '</div>';
   }
+  if(it.opts && it.opts.length) h += optsHtml(it);
+  h += driveHtml(it);
   if(it.note) h += '<p class="it-note">' + esc(it.note) + '</p>';
-  if(it.foods && it.foods.length){
-    h += '<div class="foods"><div class="foods-label">' + esc(it.foodsLabel || '후보') + '</div><ul>';
-    it.foods.forEach(function(f){
-      h += '<li><span class="food-n">' + esc(f.name) + '</span><span class="food-d">' + esc(f.note || '') + '</span><span class="food-h">' + esc(f.hours || '') + '</span></li>';
-    });
-    h += '</ul></div>';
-  }
   h += '</div>';
   if(it._custom){
     h += '<div class="it-actions">';
@@ -809,7 +1626,7 @@ function dayCardHtml(day){
       '<div class="day-meta"><h3>' + day.date.replace('-', '/') + ' <span>' + day.wd + '요일</span></h3><p>' + esc(day.area) + '</p></div>' +
       '<div class="day-prog" data-prog="' + day.id + '"><b>0/0</b><span class="prog"><i></i></span></div>' +
     '</header>' +
-    '<div class="day-theme">' + esc(day.theme) + '</div>' +
+    '<div class="day-theme" data-theme-for="' + day.id + '">' + esc(day.theme) + '</div>' +
     '<div class="items" id="items-' + day.id + '"></div>' +
     '<div class="day-foot">' +
       '<label class="memo-label" for="memo-' + day.id + '">메모</label>' +
@@ -845,12 +1662,12 @@ function renderDays(){
 function renderDayItems(dayId){
   var day = DAY_BY_ID[dayId]; if(!day) return;
   var host = document.getElementById('items-' + dayId); if(!host) return;
-  host.innerHTML = dayItems(day).map(itemHtml).join('');
+  host.innerHTML = dayVisibleItems(day).map(itemHtml).join('');
   updateDayProg(dayId);
 }
 function updateDayProg(dayId){
   var day = DAY_BY_ID[dayId]; if(!day) return;
-  var items = dayItems(day);
+  var items = dayVisibleItems(day);
   var done = items.filter(function(it){ return isDone(it.id); }).length;
   var box = document.querySelector('[data-prog="' + dayId + '"]');
   if(!box) return;
@@ -1336,8 +2153,9 @@ function switchTab(name){
    이벤트
    ========================================================= */
 document.addEventListener('click', function(e){
-  var t = e.target.closest('[data-tab],[data-jump],[data-check],[data-add],[data-edit],[data-del],[data-copy],[data-zoom],[data-filter],[data-theme-toggle],[data-cancel],[data-export],[data-import],[data-reset],[data-cedit],[data-cdel]');
+  var t = e.target.closest('[data-team],[data-tab],[data-jump],[data-check],[data-add],[data-edit],[data-del],[data-copy],[data-zoom],[data-filter],[data-theme-toggle],[data-cancel],[data-export],[data-import],[data-reset],[data-cedit],[data-cdel]');
   if(!t) return;
+  if(t.dataset.team !== undefined){ setTeam(t.dataset.team); return; }
   if(t.dataset.tab !== undefined){ switchTab(t.dataset.tab); return; }
   if(t.dataset.jump){ var el = document.getElementById('day-' + t.dataset.jump); if(el && el.scrollIntoView) el.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
   if(t.dataset.check){ toggleCheck(t.dataset.check); return; }
@@ -1373,6 +2191,13 @@ document.addEventListener('input', function(e){
 
 document.addEventListener('change', function(e){
   var t = e.target;
+  if(t.matches && t.matches('input[data-food]')){
+    store.set('food.' + t.dataset.food, t.value);
+    var card = t.closest('.day');
+    if(card) renderDayItems(card.id.replace('day-', ''));
+    flashSaved('식당 선택 저장됨');
+    return;
+  }
   if(t.id === 'importFile'){ importStateFile(t.files && t.files[0]); t.value = ''; }
   if(t.id === 'ckForm') {} /* noop */
 });
@@ -1384,10 +2209,13 @@ document.addEventListener('change', function(e){
   var curTheme = document.documentElement.getAttribute('data-theme') || 'light';
   applyTheme(curTheme);
   initDday();
+  var savedTeam = store.get('team', 'all');
+  TEAM = (savedTeam === 'ilsan' || savedTeam === 'munsan') ? savedTeam : 'all';
   renderDays();
   renderTrails();
   renderChecks();
   renderPlaceList();
+  syncTeamUI();
   var last = null;
   try{ last = sessionStorage.getItem('jgb.tab'); }catch(e){}
   switchTab(last && document.getElementById('tab-' + last) ? last : 'day');
